@@ -1,0 +1,11 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(q.clone())
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id", "t0"."score" AS "score"
+FROM ((SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id", CAST($1 AS bigint) AS "score" FROM "book" AS "t0" WHERE "t0"."author_id" = CAST($2 AS bigint)) UNION (SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id", CAST($3 AS bigint) AS "score" FROM "book" AS "t0" WHERE EXISTS (SELECT 1 FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" AND "t1"."rating" >= CAST($4 AS bigint)) ORDER BY "t0"."id" LIMIT 10)) AS "t0"
+INNER JOIN "author" AS "author" ON "author"."id" = "t0"."author_id"
+WHERE "author"."name" = $5
+ORDER BY "t0"."score" DESC, "t0"."id"
+LIMIT 5
+-- [Int(0), Int(4), Int(20), Int(4), Text("Zola")]

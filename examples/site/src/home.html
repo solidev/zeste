@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ tr!(self.frame, "La bibliothèque") }}</h1>
+<p>{{ tr!(self.frame, "{n} livre", "{n} livres", n = self.books) }}</p>
+<ul>
+{%- for (title, url) in news %}
+  <li><a href="{{ url }}">{{ title }}</a></li>
+{%- endfor %}
+</ul>
+{% endblock %}

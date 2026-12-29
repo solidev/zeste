@@ -1,0 +1,35 @@
+[package]
+name = "zeste-storage"
+description = "zeste's files: stored on a disk or S3, served with ranges, signed addresses"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["storage", "s3", "files", "upload", "zeste"]
+categories = ["filesystem", "web-programming"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+s3 = ["object_store/aws"]
+
+[dependencies]
+zeste-core = { workspace = true, features = ["postgres"] }
+tokio = { workspace = true, features = ["net", "sync", "time", "rt", "fs"] }
+tracing.workspace = true
+object_store = { version = "0.14", default-features = false, features = ["fs"] }
+futures-util = { version = "0.3", default-features = false }
+jiff.workspace = true
+hmac = "0.13"
+sha2 = "0.11"
+# A file stored as it comes (`put_stream`): its content's SHA-1, as an
+# upload's key has it.
+sha1 = "0.10"
+
+[dev-dependencies]
+tokio.workspace = true

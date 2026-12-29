@@ -1,0 +1,317 @@
+# zeste's messages in French: DRF's, Django's, django-filter's own French
+# where zeste's English is theirs, zeste's own sentences translated.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "This field may not be null."
+msgstr "Ce champ ne peut être nul."
+
+msgid "This field may not be blank."
+msgstr "Ce champ ne peut être vide."
+
+msgid "Ensure this field has no more than {max} characters."
+msgstr "Assurez-vous que ce champ comporte au plus {max} caractères."
+
+msgid "Ensure this value is greater than or equal to {min}."
+msgstr "Assurez-vous que cette valeur est supérieure ou égale à {min}."
+
+msgid "Ensure this value is less than or equal to {max}."
+msgstr "Assurez-vous que cette valeur est inférieure ou égale à {max}."
+
+msgid "\"{value}\" is not a valid choice."
+msgstr "\"{value}\" n'est pas un choix valide."
+
+msgid "Select a valid choice."
+msgstr "Sélectionnez un choix valide."
+
+msgid "A valid integer is required."
+msgstr "Un nombre entier valide est requis."
+
+msgid "A valid number is required."
+msgstr "Un nombre valide est requis."
+
+msgid "Must be a valid boolean."
+msgstr "Doit être un booléen valide."
+
+msgid "Not a valid string."
+msgstr "Chaîne de caractères invalide."
+
+msgid "Invalid data. Expected a dictionary, but got {kind}."
+msgstr "Donnée invalide. Attendait un dictionnaire, a reçu {kind}."
+
+msgid "Expected a list of items but got type \"{kind}\"."
+msgstr "Attendait une liste d'éléments mais a reçu \"{kind}\"."
+
+msgid "Invalid value."
+msgstr "Valeur invalide."
+
+msgid "Expected a date as YYYY-MM-DD."
+msgstr "Une date est attendue, au format AAAA-MM-JJ."
+
+msgid "Expected a time as HH:MM or HH:MM:SS."
+msgstr "Une heure est attendue, au format HH:MM ou HH:MM:SS."
+
+msgid "Expected a date and time without an offset, as YYYY-MM-DDTHH:MM:SS."
+msgstr "Une date et une heure sans décalage horaire sont attendues, au format AAAA-MM-JJTHH:MM:SS."
+
+msgid "Expected a moment with its offset, as YYYY-MM-DDTHH:MM:SSZ or …+01:00."
+msgstr "Un instant avec son décalage horaire est attendu, au format AAAA-MM-JJTHH:MM:SSZ ou …+01:00."
+
+msgid "An object with this value already exists."
+msgstr "Un objet avec cette valeur existe déjà."
+
+msgid "The fields {fields} must make a unique set."
+msgstr "Les champs {fields} doivent former un ensemble unique."
+
+msgid "Invalid pk \"{value}\" - object does not exist."
+msgstr "Clé primaire \"{value}\" non valide - l'objet n'existe pas."
+
+msgid "Expected a `{prefix}_…` key."
+msgstr "Une clé `{prefix}_…` est attendue."
+
+msgid "Expected a `{prefix}_…` key, not {sent}."
+msgstr "Une clé `{prefix}_…` est attendue, pas {sent}."
+
+msgid "Expected a JSON object."
+msgstr "Un objet JSON est attendu."
+
+msgid "Unreadable body."
+msgstr "Corps illisible."
+
+msgid "Request body too large."
+msgstr "Corps de la requête trop volumineux."
+
+msgid "This parameter is required."
+msgstr "Ce paramètre est obligatoire."
+
+msgid "This filter is not supported."
+msgstr "Ce filtre n'est pas pris en charge."
+
+msgid "Enter a number."
+msgstr "Saisissez un nombre."
+
+msgid "Enter a comma-separated list of numbers."
+msgstr "Saisissez une liste de nombres séparés par des virgules."
+
+msgid "Enter true, false, 1 or 0."
+msgstr "Saisissez true, false, 1 ou 0."
+
+msgid "Enter true or false."
+msgstr "Saisissez true ou false."
+
+msgid "Enter a comma-separated list of true or false."
+msgstr "Saisissez une liste de true ou false séparés par des virgules."
+
+msgid "Expected a comma-separated list of dates, each as YYYY-MM-DD."
+msgstr "Une liste de dates séparées par des virgules est attendue, chacune au format AAAA-MM-JJ."
+
+msgid "Expected a comma-separated list of times, each as HH:MM or HH:MM:SS."
+msgstr "Une liste d'heures séparées par des virgules est attendue, chacune au format HH:MM ou HH:MM:SS."
+
+msgid "Expected a comma-separated list of dates and times without an offset, each as YYYY-MM-DDTHH:MM:SS."
+msgstr "Une liste de dates et heures sans décalage horaire, séparées par des virgules, est attendue, chacune au format AAAA-MM-JJTHH:MM:SS."
+
+msgid "Expected a comma-separated list of moments with their offset, each as YYYY-MM-DDTHH:MM:SSZ or …+01:00."
+msgstr "Une liste d'instants avec leur décalage horaire, séparés par des virgules, est attendue, chacun au format AAAA-MM-JJTHH:MM:SSZ ou …+01:00."
+
+msgid "Enter a valid duration."
+msgstr "Saisissez une durée valide."
+
+msgid "Enter a comma-separated list of durations."
+msgstr "Saisissez une liste de durées séparées par des virgules."
+
+msgid "Enter a valid UUID."
+msgstr "Saisissez un UUID valide."
+
+msgid "Enter a comma-separated list of UUIDs."
+msgstr "Saisissez une liste d'UUID séparés par des virgules."
+
+msgid "Enter a valid value."
+msgstr "Saisissez une valeur valide."
+
+msgid "Enter a comma-separated list of valid values."
+msgstr "Saisissez une liste de valeurs valides séparées par des virgules."
+
+msgid "Expected one of: {values}."
+msgstr "Valeurs attendues : {values}."
+
+msgid "Unknown field(s): {names}."
+msgstr "Champ(s) inconnu(s) : {names}."
+
+msgid "Unknown filter(s) for `{here}`: {names}."
+msgstr "Filtre(s) inconnu(s) pour `{here}` : {names}."
+
+msgid "`limit` is how many rows a page holds, from 1 to {max}: `{raw}` is not."
+msgstr "`limit` est le nombre de lignes d'une page, de 1 à {max} : `{raw}` n'en est pas un."
+
+msgid "`offset` is how many rows to skip, from 0: `{raw}` is not."
+msgstr "`offset` est le nombre de lignes à sauter, à partir de 0 : `{raw}` n'en est pas un."
+
+msgid "`{param}`: {problem}."
+msgstr "`{param}` : {problem}."
+
+msgid "`{path}`: the filter `{name}` is given two values, `{first}` and `{second}`."
+msgstr "`{path}` : le filtre `{name}` reçoit deux valeurs, `{first}` et `{second}`."
+
+msgid "`{field}` is an alias of {of}: it takes no selection and no filters; give them to the field."
+msgstr "`{field}` est un alias de {of} : il ne prend ni sélection ni filtres ; donnez-les au champ."
+
+msgid "`{field}` is not a nested field: there are no fields to choose inside."
+msgstr "`{field}` n'est pas un champ imbriqué : il n'a pas de champs à choisir."
+
+msgid "`{field}` takes no filters: only a nested list that names them does."
+msgstr "`{field}` ne prend pas de filtres : seule une liste imbriquée qui les nomme en prend."
+
+msgid "`{path}`: {inner}"
+msgstr "`{path}` : {inner}"
+
+msgid "`omit`: `{item}` has filters, which mean nothing there."
+msgstr "`omit` : `{item}` a des filtres, qui n'y ont pas de sens."
+
+msgid "{n}: more than this list answers ({max}). Filter it."
+msgstr "{n} : plus que ce que cette liste renvoie ({max}). Filtrez-la."
+
+msgid "{count} rows: more than an export answers ({max}). Filter it."
+msgstr "{count} lignes : plus que ce qu'un export renvoie ({max}). Filtrez-le."
+
+msgid "`cursor` is not one this list gave: send back a page's `next` or `prev` as it is, or start again without `cursor`."
+msgstr "`cursor` n'est pas un curseur donné par cette liste : renvoyez tel quel le `next` ou le `prev` d'une page, ou recommencez sans `cursor`."
+
+msgid "This cursor was given for the ordering `{given}`; the request asks for `{asked}`. Keep the ordering while following the cursors, or start again without `cursor`."
+msgstr "Ce curseur a été donné pour le tri `{given}` ; la requête demande `{asked}`. Gardez le tri en suivant les curseurs, ou recommencez sans `cursor`."
+
+msgid "`page=last`: this list does not count its rows, so it has no last page; follow `next` from the first."
+msgstr "`page=last` : cette liste ne compte pas ses lignes, elle n'a donc pas de dernière page ; suivez `next` depuis la première."
+
+msgid "Invalid regular expression: {cause}."
+msgstr "Expression régulière invalide : {cause}."
+
+msgid "No export named {name}."
+msgstr "Aucun export nommé {name}."
+
+msgid "Expected `really`."
+msgstr "`really` est attendu."
+
+msgid "Authentication credentials were not provided or are invalid."
+msgstr "Informations d'authentification non fournies ou incorrectes."
+
+msgid "You do not have permission to perform this action."
+msgstr "Vous n'avez pas la permission d'effectuer cette action."
+
+msgid "Not found."
+msgstr "Pas trouvé."
+
+msgid "Method not allowed."
+msgstr "Méthode non autorisée."
+
+msgid "Internal server error."
+msgstr "Une erreur du serveur est survenue."
+
+msgid "Service unavailable."
+msgstr "Service temporairement indisponible, réessayez plus tard."
+
+msgid "Request was throttled. Expected available in {n} second."
+msgid_plural "Request was throttled. Expected available in {n} seconds."
+msgstr[0] "Requête ralentie. Disponible à nouveau dans {n} seconde."
+msgstr[1] "Requête ralentie. Disponible à nouveau dans {n} secondes."
+
+msgid "This object cannot be deleted: {by} still refers to it."
+msgstr "Cet objet ne peut pas être supprimé : {by} y fait encore référence."
+
+msgid "An object with these values already exists ({name})."
+msgstr "Un objet avec ces valeurs existe déjà ({name})."
+
+msgid "A referenced object does not exist, or this one is still referenced ({name})."
+msgstr "Un objet référencé n'existe pas, ou celui-ci est encore référencé ({name})."
+
+msgid "A required value is missing ({name})."
+msgstr "Une valeur obligatoire manque ({name})."
+
+msgid "These values are not allowed ({name})."
+msgstr "Ces valeurs ne sont pas permises ({name})."
+
+msgid "CSRF: this request comes from {origin}, not from this site."
+msgstr "CSRF : cette requête vient de {origin}, pas de ce site."
+
+msgid "Not a file's key: {key}."
+msgstr "Pas une clé de fichier : {key}."
+
+msgid "`flags` is a list of strings."
+msgstr "`flags` est une liste de chaînes."
+
+msgid "Send `flag` (a string) or `flags` (a list)."
+msgstr "Envoyez `flag` (une chaîne) ou `flags` (une liste)."
+
+msgid "A flag has 1 to 30 characters."
+msgstr "Un drapeau a de 1 à 30 caractères."
+
+msgid "Invalid JSON at line {line}, column {column}: {problem}."
+msgstr "JSON invalide à la ligne {line}, colonne {column} : {problem}."
+
+msgid "the text is not JSON"
+msgstr "ce texte n'est pas du JSON"
+
+msgid "it ends too soon"
+msgstr "il se termine trop tôt"
+
+msgid "a value is not of the expected type"
+msgstr "une valeur n'est pas du type attendu"
+
+msgid "it could not be read"
+msgstr "il n'a pas pu être lu"
+
+msgid "Invalid form: {problem}."
+msgstr "Formulaire invalide : {problem}."
+
+msgid "no boundary"
+msgstr "pas de séparateur (boundary)"
+
+msgid "no part"
+msgstr "aucune partie"
+
+msgid "a part's line"
+msgstr "la ligne d'une partie"
+
+msgid "a part's headers"
+msgstr "les en-têtes d'une partie"
+
+msgid "a part's end"
+msgstr "la fin d'une partie"
+
+msgid "a part without a name"
+msgstr "une partie sans nom"
+
+msgid "a text that is not UTF-8"
+msgstr "un texte qui n'est pas en UTF-8"
+
+msgid "a `{c}` is missing"
+msgstr "il manque un `{c}`"
+
+msgid "unexpected `{c}`"
+msgstr "`{c}` inattendu"
+
+msgid "more than {max} levels"
+msgstr "plus de {max} niveaux"
+
+msgid "more than {max} names"
+msgstr "plus de {max} noms"
+
+msgid "a name is missing before `{c}`"
+msgstr "il manque un nom avant `{c}`"
+
+msgid "a name is missing"
+msgstr "il manque un nom"
+
+msgid "a filter without `=`: `{text}`"
+msgstr "un filtre sans `=` : `{text}`"
+
+msgid "a filter without a name: `{text}`"
+msgstr "un filtre sans nom : `{text}`"

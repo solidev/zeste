@@ -1,0 +1,7 @@
+<h1>{{ tr!(self, "Titre <b>") }}</h1>
+<ul>
+{%- for left in lefts %}
+  <li>{{ tr!(self.page, "{n} pain restant", "{n} pains restants", n = left) }}</li>
+{%- endfor %}
+</ul>
+<section>{{ tr!(self, id = "accueil.intro")|safe }}</section>

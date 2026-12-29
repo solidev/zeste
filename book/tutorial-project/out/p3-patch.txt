@@ -1,0 +1,9 @@
+PATCH /books/1 {"year": 1966}
+status: 200
+{"id":1,"title":"Dune","year":1966,"author":1}
+{
+  "id": 1,
+  "title": "Dune",
+  "year": 1966,
+  "author": 1
+}

@@ -1,0 +1,10 @@
+[package]
+name = "network-models"
+description = "Railway sample, network: the models"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste = { workspace = true, features = ["markdown", "images"] }
+jiff.workspace = true

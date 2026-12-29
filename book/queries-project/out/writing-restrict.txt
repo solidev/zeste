@@ -1,0 +1,2 @@
+database: ERROR: update or delete on table "fleet_train" violates RESTRICT setting of foreign key constraint "timetable_journey_train_id_fkey" on table "timetable_journey"
+DETAIL: Key (id)=(1) is referenced from table "timetable_journey".

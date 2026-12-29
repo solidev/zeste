@@ -1,0 +1,2 @@
+$ zeste migrate
+applied catalog 0002_book_status

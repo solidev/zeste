@@ -1,0 +1,6 @@
+# The shared askama templates of zeste's tests (a layout that
+# tests/templates_beside.rs extends): an application's shared ones live in
+# its crate's `templates/`, askama's default; a page's template is beside
+# its Rust (`#[zeste::template("list.html")]`).
+[general]
+dirs = ["tests/templates"]

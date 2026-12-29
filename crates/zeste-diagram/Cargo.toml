@@ -1,0 +1,19 @@
+[package]
+name = "zeste-diagram"
+description = "zeste's diagrams of an application's models, in D2, Mermaid, Graphviz or PlantUML, and the command `zeste diagram`"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["diagram", "erd", "mermaid", "graphviz", "zeste"]
+categories = ["visualization", "development-tools"]
+
+[dependencies]
+zeste-core.workspace = true
+
+[dev-dependencies]
+# The doctests write `zeste::diagram::…`: the facade.
+zeste = { path = "../zeste", features = ["diagram"] }

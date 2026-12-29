@@ -1,0 +1,6 @@
+("Paris Montparnasse", 1, Some(28), None)
+("Rennes", 1, Some(10), None)
+("Brest", 1, Some(10), None)
+("Quimper", 2, Some(10), Some(6))
+("Toulouse Matabiau", 1, Some(13), None)
+("Milano Centrale", 1, Some(24), None)

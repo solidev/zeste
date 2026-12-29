@@ -1,0 +1,5 @@
+$ zeste make
+lending 0001_initial
+    create lending_loan
+    key lending_loan.book_id
+    key lending_loan.borrower_id

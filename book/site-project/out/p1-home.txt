@@ -1,0 +1,20 @@
+GET /
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>The library</title>
+</head>
+<body>
+  <nav><a href="/">Home</a></nav>
+  <main>
+<h1>The library</h1>
+<p>5 books on the shelves.</p>
+
+  </main>
+</body>
+</html>

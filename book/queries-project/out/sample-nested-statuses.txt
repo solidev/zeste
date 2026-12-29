@@ -1,0 +1,6 @@
+GET /regions/3/stations/3/notes 200
+GET /regions/2/stations/3/notes 404
+GET /stations/99/notes 404
+GET /trains/1/wagons 401
+GET /wagons 404
+GET /trains/1/wagons (alice) 200

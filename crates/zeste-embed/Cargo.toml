@@ -1,0 +1,34 @@
+[package]
+name = "zeste-embed"
+description = "zeste's embeddings: vector columns filled from an application's texts, search by meaning with pgvector"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["embeddings", "pgvector", "search", "vector", "zeste"]
+categories = ["database", "web-programming"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+openai = ["dep:reqwest"]
+# Vectors filled by a job.
+jobs = ["dep:zeste-jobs"]
+
+[dependencies]
+zeste-core = { workspace = true, features = ["postgres", "vector"] }
+zeste-macros = { workspace = true, features = ["embed"] }
+zeste-jobs = { workspace = true, optional = true }
+tokio = { workspace = true, features = ["net", "sync", "time", "rt"] }
+tracing.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+reqwest = { version = "0.13", optional = true, default-features = false, features = ["rustls", "multipart", "json"] }
+
+[dev-dependencies]
+tokio.workspace = true

@@ -1,0 +1,11 @@
+---
+source: crates/zeste/tests/derive.rs
+expression: sql(q)
+---
+WITH RECURSIVE "shelf_tree"("start", "key", "depth", "level", "seen") AS (SELECT "t0"."id", "t0"."id", CAST(0 AS bigint), CAST(NULL AS bigint), ARRAY["t0"."id"] FROM "lib_shelf" AS "t0" WHERE "t0"."id" IN (CAST($1 AS bigint)) UNION ALL SELECT "shelf_tree"."start", "t0"."id", ("shelf_tree"."depth" + 1), ("shelf_tree"."level" + 1), ("shelf_tree"."seen" || "t0"."id") FROM "lib_shelf" AS "t0" INNER JOIN "shelf_tree" ON "t0"."parent_id" = "shelf_tree"."key" WHERE ("t0"."id" <> ALL("shelf_tree"."seen")))
+SELECT "t0"."id", "t0"."parent_id"
+FROM "lib_shelf" AS "t0"
+INNER JOIN "lib_shelf" AS "parent" ON "parent"."id" = "t0"."parent_id"
+INNER JOIN "lib_shelf" AS "parent__parent" ON "parent__parent"."id" = "parent"."parent_id"
+WHERE "t0"."id" IN (SELECT "shelf_tree"."key" FROM "shelf_tree") AND "parent__parent"."id" IS NOT NULL
+-- [Int(3)]

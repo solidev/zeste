@@ -1,0 +1,12 @@
+[package]
+name = "timetable-models"
+description = "Railway sample, timetable: the models"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste.workspace = true
+jiff.workspace = true
+network-models = { path = "../../network/network-models" }
+fleet-models = { path = "../../fleet/fleet-models" }

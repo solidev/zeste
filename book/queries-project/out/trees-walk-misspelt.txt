@@ -1,0 +1,6 @@
+error[E0599]: no method named `strat` found for struct `DescentColumns<M>` in the current scope
+   --> src/trees.rs:168:23
+168 |     let _ = below.c().strat();
+    |                       ^^^^^
+help: there is a method `start` with a similar name
+168 -     let _ = below.c().strat();

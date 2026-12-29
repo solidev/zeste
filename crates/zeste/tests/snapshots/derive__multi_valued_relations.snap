@@ -1,0 +1,8 @@
+---
+source: crates/zeste/tests/derive.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."name", "t0"."born"
+FROM "lib_author" AS "t0"
+WHERE EXISTS (SELECT 1 FROM "lib_book" AS "t1" WHERE "t1"."author_id" = "t0"."id" AND ("t1"."pages" > CAST($1 AS bigint) AND "t1"."type" = $2)) AND EXISTS (SELECT 1 FROM "lib_book" AS "t1" WHERE "t1"."author_id" = "t0"."id" AND EXISTS (SELECT 1 FROM "lib_tag" AS "t2" INNER JOIN "lib_book_tags" AS "tags_through" ON "tags_through"."tag_code" = "t2"."code" WHERE "tags_through"."book_id" = "t1"."id" AND "t2"."label" = $3))
+-- [Int(500), Text("novel"), Text("sea")]

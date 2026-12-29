@@ -1,0 +1,4 @@
+$ zeste add model lending Loan borrowed_on:Date returned_on:Option<Date>
+  wrote crates/lending/lending-models/src/loan.rs
+  edited crates/lending/lending-models/src/lib.rs
+No migration is written: `zeste make` writes it, once Loan is what it should be.

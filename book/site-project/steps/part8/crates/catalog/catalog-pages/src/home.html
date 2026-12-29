@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>The library</h1>
+<p>{{ books }} book{{ books|pluralize }}, {{ lent }} lent.</p>
+<h2>New on the shelves</h2>
+<ul>
+{%- for (title, url) in newest %}
+  <li><a href="{{ url }}">{{ title }}</a></li>
+{%- endfor %}
+</ul>
+{% endblock %}

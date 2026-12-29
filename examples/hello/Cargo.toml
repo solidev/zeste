@@ -1,0 +1,15 @@
+[package]
+name = "hello"
+description = "An example of zeste, the least: a model, its migration, its resource, the command line"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+# axum: the server `serve` runs.
+zeste = { workspace = true, features = ["axum"] }
+
+[dev-dependencies]
+# The tests' client and #[zeste::test].
+zeste = { workspace = true, features = ["testing"] }
+serde_json.workspace = true

@@ -1,0 +1,6 @@
+error[E0277]: a `std::option::Option<i64>` cannot be read as a `std::option::Option<i32>`
+   --> src/expressions.rs:36:54
+ 36 |     let _: Vec<(Option<i32>, Option<i32>)> = db.rows(&query.clone().into_select()).await?;
+    |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this reads a `std::option::Option<i64>`
+    = help: the trait `zeste::zeste_query::ReadAs<std::option::Option<i64>>` is not implemented for `std::option::Option<i32>`
+    = note: read it as a `std::option::Option<i64>`: a value that may be null is an `Option` already, and one that is never null may be read as an `Option` of it

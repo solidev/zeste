@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="{{ layout.lang }}">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}{{ tr!(self.layout, "The library") }}{% endblock %}</title>
+</head>
+<body>
+  <nav><a href="{{ layout.home }}">{{ tr!(self.layout, "Home") }}</a></nav>
+  <main>
+  {%- block content %}{% endblock %}
+  </main>
+</body>
+</html>

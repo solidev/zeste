@@ -1,0 +1,11 @@
+$ zeste add pages catalog Book
+  wrote crates/catalog/catalog-pages/src/books/mod.rs
+  wrote crates/catalog/catalog-pages/src/books/list.html
+  wrote crates/catalog/catalog-pages/src/books/detail.html
+  wrote crates/catalog/catalog-pages/src/books/form.html
+  wrote crates/catalog/catalog-pages/src/books/delete.html
+  wrote crates/catalog/catalog-pages/templates/fields.html
+  edited crates/catalog/catalog-pages/src/lib.rs
+  edited crates/catalog/catalog-pages/src/lib.rs
+  edited crates/catalog/catalog-models/src/book.rs
+  edited crates/catalog/catalog-models/Cargo.toml

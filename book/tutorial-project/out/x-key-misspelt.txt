@@ -1,0 +1,12 @@
+$ zeste check
+warning: unused import: `BookId`
+ --> crates/lending/lending-models/src/loan.rs:3:28
+  |
+3 | use catalog_models::{Book, BookId};
+  |                            ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+lending_loan.book_id points to catalog_book but its type holds the keys of a table no model has (a misspelt name?): name catalog_book's key (`zeste::table_key!("catalog_book")` or its model's alias)
+error: configuration: migrations: the schema does not hold together
+[exit 1]

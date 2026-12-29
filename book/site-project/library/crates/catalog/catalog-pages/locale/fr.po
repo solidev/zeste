@@ -1,0 +1,145 @@
+# The French of catalog-pages: written by a translator in the file
+# `zeste messages` created ("Add a book" is not translated yet).
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/account.rs:36
+msgid "Signed in as user {id}, a librarian."
+msgstr "Connecté en tant qu'utilisateur {id}, bibliothécaire."
+
+#: src/account.rs:37
+msgid "Signed in as user {id}, a member."
+msgstr "Connecté en tant qu'utilisateur {id}, membre."
+
+#: src/contact.rs:11
+msgid "Your message, please."
+msgstr "Votre message, s'il vous plaît."
+
+#: src/contact.rs:15
+msgid "Thank you."
+msgstr "Merci."
+
+#: src/books/delete.html:3
+msgid "Delete {title}"
+msgstr "Supprimer {title}"
+
+#: src/books/delete.html:7
+msgid "Delete {title}?"
+msgstr "Supprimer {title} ?"
+
+#: src/books/delete.html:8 src/books/detail.html:13
+msgid "Delete"
+msgstr "Supprimer"
+
+#: src/books/detail.html:9
+msgid "Borrow it"
+msgstr "L'emprunter"
+
+#: src/books/detail.html:11
+msgid "Lent."
+msgstr "Prêté."
+
+#: src/books/detail.html:13
+msgid "Change"
+msgstr "Modifier"
+
+#: src/books/form.html:4 src/books/form.html:7
+msgid "A book"
+msgstr "Un livre"
+
+#: src/books/form.html:10 src/books/list.html:10
+msgid "Title"
+msgstr "Titre"
+
+#: src/books/form.html:11
+msgid "In its URL"
+msgstr "Dans son URL"
+
+#: src/books/form.html:12 src/books/list.html:11
+msgid "Year"
+msgstr "Année"
+
+#: src/books/form.html:13
+msgid "Author"
+msgstr "Auteur"
+
+#: src/books/form.html:14
+msgid "On the shelves"
+msgstr "En rayon"
+
+#: src/books/form.html:15
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/books/list.html:3 src/books/list.html:6
+msgid "Books"
+msgstr "Livres"
+
+#: src/books/list.html:8
+msgid "Search"
+msgstr "Chercher"
+
+#: src/books/list.html:15
+msgid "No book."
+msgstr "Aucun livre."
+
+#: src/books/list.html:20
+msgid "page {page} of {pages}"
+msgstr "page {page} sur {pages}"
+
+#: src/books/list.html:23
+msgid "Add a book"
+msgstr ""
+
+#: src/home.html:4 templates/base.html:5
+msgid "The library"
+msgstr "La bibliothèque"
+
+#: src/home.html:5
+msgid "{n} book"
+msgid_plural "{n} books"
+msgstr[0] "{n} livre"
+msgstr[1] "{n} livres"
+
+#: src/home.html:5
+msgid "{n} lent"
+msgid_plural "{n} lent"
+msgstr[0] "{n} prêté"
+msgstr[1] "{n} prêtés"
+
+#. the heading of the newest books.
+#: src/home.html:7
+msgid "New on the shelves"
+msgstr "Nouveautés"
+
+#. An id: the master's text is in locale/en.po.
+#: src/home.html:13
+msgid "home.opening"
+msgstr ""
+"<p>La bibliothèque est ouverte du mardi au samedi, de dix heures à dix-huit heures.</p>\n"
+"<p>Un membre emprunte trois livres à la fois, pour trois semaines.</p>"
+
+#: src/sign_in.html:3 src/sign_in.html:6 src/sign_in.html:12
+msgid "Sign in"
+msgstr "Connexion"
+
+#: src/sign_in.html:8
+msgid "Wrong name or password."
+msgstr "Nom ou mot de passe incorrect."
+
+#: src/sign_in.html:9
+msgid "Name"
+msgstr "Nom"
+
+#: src/sign_in.html:10
+msgid "Password"
+msgstr "Mot de passe"
+
+#: templates/base.html:8
+msgid "Home"
+msgstr "Accueil"

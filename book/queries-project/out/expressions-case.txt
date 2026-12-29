@@ -1,0 +1,6 @@
+(6, "seats", 50)
+(1, "seats", 4)
+(2, "seats", 2)
+(3, "sleeper", 1)
+(4, "freight", 0)
+(5, "freight", 0)

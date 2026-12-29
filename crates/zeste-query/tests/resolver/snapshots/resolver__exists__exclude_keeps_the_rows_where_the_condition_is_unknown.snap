@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/exists.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."book_id", "t0"."rating", "t0"."status"
+FROM "review" AS "t0"
+WHERE ("t0"."status" = $1) IS NOT TRUE AND ("t0"."status" = $2 AND "t0"."rating" < CAST($3 AS bigint)) IS NOT TRUE AND NOT ("t0"."status" = $4) AND NOT ("t0"."status" IS NULL)
+-- [Text("spam"), Text("draft"), Int(2), Text("hidden")]

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{%- import "fields.html" as f %}
+{% block title %}@MODEL@{% endblock %}
+{% block content %}
+<h1>@MODEL@</h1>
+<form method="post">
+  {% for error in form.non_field_errors() %}<p class="error">{{ error }}</p>{% endfor %}
+@FIELDS@  <button>Save</button>
+</form>
+{% endblock %}

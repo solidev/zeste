@@ -1,0 +1,37 @@
+{
+  "title": "The railway: Booking",
+  "groups": [
+    {
+      "name": "Booking",
+      "tags": [
+        "reservations"
+      ]
+    }
+  ],
+  "paths": [
+    "/journeys/{journey}/reservations",
+    "/journeys/{journey}/reservations/{id}",
+    "/journeys/{journey}/reservations/{id}/cancel",
+    "/journeys/{journey}/reservations/{id}/scans",
+    "/journeys/{journey}/reservations/{id}/scans/{name}",
+    "/journeys/{journey}/reservations/{id}/ticket",
+    "/reservations",
+    "/reservations/{id}",
+    "/reservations/{id}/cancel",
+    "/reservations/{id}/scans",
+    "/reservations/{id}/scans/{name}",
+    "/reservations/{id}/ticket"
+  ],
+  "schemas": [
+    "CursorNav",
+    "CursorNav_page_of_ReservationOut",
+    "Error",
+    "FieldErrors",
+    "JourneyBrief",
+    "PassengerOut",
+    "Referenced",
+    "ReservationIn",
+    "ReservationIn_in_journey",
+    "ReservationOut"
+  ]
+}

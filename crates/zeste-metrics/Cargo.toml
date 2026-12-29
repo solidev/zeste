@@ -1,0 +1,16 @@
+[package]
+name = "zeste-metrics"
+description = "zeste's metrics for Prometheus: the calls and the SQL statements, at /metrics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["prometheus", "metrics", "monitoring", "zeste"]
+categories = ["web-programming", "development-tools::profiling"]
+
+[dependencies]
+zeste-core = { workspace = true, features = ["postgres"] }
+prometheus-client = "0.24"

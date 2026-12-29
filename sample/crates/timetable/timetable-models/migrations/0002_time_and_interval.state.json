@@ -1,0 +1,153 @@
+{
+  "tables": [
+    {
+      "name": "timetable_journey",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "code",
+          "sql_type": "character varying(12)",
+          "unique": "timetable_journey_code_key"
+        },
+        {
+          "name": "status",
+          "sql_type": "character varying(10)",
+          "default": "'planned'"
+        },
+        {
+          "name": "train_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "fleet_train",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "timetable_journey_train_id_fkey",
+            "index": "timetable_journey_train_id_idx"
+          }
+        },
+        {
+          "name": "driver_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "fleet_driver",
+            "column": "id",
+            "on_delete": "set_null",
+            "name": "timetable_journey_driver_id_fkey",
+            "index": "timetable_journey_driver_id_idx"
+          }
+        },
+        {
+          "name": "origin_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "network_station",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "timetable_journey_origin_id_fkey",
+            "index": "timetable_journey_origin_id_idx"
+          }
+        },
+        {
+          "name": "destination_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "network_station",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "timetable_journey_destination_id_fkey",
+            "index": "timetable_journey_destination_id_idx"
+          }
+        },
+        {
+          "name": "departs_at",
+          "sql_type": "timestamp with time zone"
+        },
+        {
+          "name": "arrives_at",
+          "sql_type": "timestamp with time zone"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "timetable_journey_status_idx",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "timetable_journey_origin_id_departs_at_idx",
+          "columns": [
+            "origin_id",
+            "departs_at"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "timetable_journey_times_check",
+          "sql": "arrives_at > departs_at"
+        }
+      ]
+    },
+    {
+      "name": "timetable_stop",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "journey_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "timetable_journey",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "timetable_stop_journey_id_fkey",
+            "index": "timetable_stop_journey_id_idx"
+          }
+        },
+        {
+          "name": "station_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "network_station",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "timetable_stop_station_id_fkey",
+            "index": "timetable_stop_station_id_idx"
+          }
+        },
+        {
+          "name": "rank",
+          "sql_type": "integer"
+        },
+        {
+          "name": "arrives_at",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "dwell",
+          "sql_type": "interval",
+          "nullable": true
+        }
+      ],
+      "uniques": [
+        {
+          "name": "timetable_stop_journey_id_rank_key",
+          "columns": [
+            "journey_id",
+            "rank"
+          ]
+        }
+      ]
+    }
+  ]
+}

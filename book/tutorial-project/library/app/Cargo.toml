@@ -1,0 +1,19 @@
+[package]
+name = "app"
+description = "The application: its domains put together, and its commands"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+zeste-auth.workspace = true
+zeste = { workspace = true, features = ["axum"] }
+catalog-models = { path = "../crates/catalog/catalog-models" }
+catalog-api = { path = "../crates/catalog/catalog-api" }
+lending-models = { path = "../crates/lending/lending-models" }
+lending-api = { path = "../crates/lending/lending-api" }
+
+[dev-dependencies]
+# The tests' client and #[zeste::test] (`zeste::testing`).
+zeste = { workspace = true, features = ["testing"] }
+serde_json.workspace = true

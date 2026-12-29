@@ -1,0 +1,4 @@
+{% extends "beside_base.html" %}
+{% block content %}<h1>{{ title }}</h1>
+{% block rows %}<ul>{% for book in books %}{% include "row.html" %}{% endfor %}</ul>{% endblock %}
+{% include "parts/note.html" %}{% include "../shared.html" %}{% endblock %}

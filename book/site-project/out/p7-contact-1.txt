@@ -1,0 +1,6 @@
+POST /contact  message=Hello
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<p>Thank you.</p>

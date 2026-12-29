@@ -1,0 +1,5 @@
+Hello {{ username }},
+
+your seat on journey {{ journey }} is booked: reservation {{ code }}.
+
+The railway

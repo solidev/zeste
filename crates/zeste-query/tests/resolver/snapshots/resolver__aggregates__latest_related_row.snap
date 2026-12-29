@@ -1,0 +1,9 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(q)
+---
+SELECT "t0"."id", (SELECT "t1"."rating" FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" ORDER BY "t1"."id" DESC LIMIT 1) AS "latest_rating"
+FROM "book" AS "t0"
+WHERE (SELECT "t1"."rating" FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" ORDER BY "t1"."id" DESC LIMIT 1) >= CAST($1 AS bigint) OR (SELECT "t1"."rating" FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" ORDER BY "t1"."id" DESC LIMIT 1) IS NULL
+ORDER BY (SELECT "t1"."rating" FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" ORDER BY "t1"."id" DESC LIMIT 1) DESC
+-- [Int(4)]

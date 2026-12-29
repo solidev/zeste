@@ -1,0 +1,43 @@
+{
+  "tables": [
+    {
+      "name": "zeste_auth_code",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "user_id",
+          "sql_type": "bigint"
+        },
+        {
+          "name": "hash",
+          "sql_type": "character varying(64)"
+        },
+        {
+          "name": "expires",
+          "sql_type": "timestamp with time zone"
+        },
+        {
+          "name": "attempts",
+          "sql_type": "integer",
+          "default": "0"
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "zeste_auth_code_user_id_idx",
+          "columns": [
+            "user_id"
+          ]
+        }
+      ]
+    }
+  ]
+}

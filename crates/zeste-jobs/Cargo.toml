@@ -1,0 +1,37 @@
+[package]
+name = "zeste-jobs"
+description = "zeste's background jobs, queued and scheduled, on PostgreSQL alone"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["jobs", "queue", "cron", "postgresql", "zeste"]
+categories = ["asynchronous", "web-programming"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+# `Test::jobs`'s counterpart for a test: `t.jobs().run_all()`.
+testing = ["zeste-core/testing"]
+
+[dependencies]
+zeste-core = { workspace = true, features = ["postgres"] }
+tokio = { workspace = true, features = ["net", "sync", "time", "rt", "signal", "process"] }
+tokio-util = { version = "0.7", default-features = false }
+tracing.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+jiff.workspace = true
+croner = { version = "5.1", default-features = false, features = ["std", "jiff"] }
+
+# A run's child processes: their group signalled (killpg).
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", default-features = false, features = ["std", "process"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util"] }

@@ -1,0 +1,20 @@
+GET /books/dune
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dune</title>
+</head>
+<body>
+  <nav><a href="/">Home</a></nav>
+  <main>
+<h1>Dune</h1>
+<p>Frank Herbert, 1965.</p>
+
+  </main>
+</body>
+</html>

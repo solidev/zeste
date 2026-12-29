@@ -1,0 +1,23 @@
+{
+  "parameters": {
+    "cursor": "cursor",
+    "pagesize": "page_size"
+  },
+  "nav": {
+    "size": 2,
+    "next": "eyJvIjoiLWlkIiwiayI6InUiLCJ2IjpbIjAwMDAwMDAwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDIwNCJdLCJkIjoibiJ9",
+    "prev": null
+  },
+  "results": [
+    {
+      "id": "00000000-0000-7000-8000-000000000205",
+      "code": "R0005",
+      "status": "booked"
+    },
+    {
+      "id": "00000000-0000-7000-8000-000000000204",
+      "code": "R0004",
+      "status": "booked"
+    }
+  ]
+}

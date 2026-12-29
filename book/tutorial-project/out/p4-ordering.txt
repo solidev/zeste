@@ -1,0 +1,34 @@
+GET /books?published_after=1966&ordering=-year&fields=title,year
+status: 200
+{"parameters":{"page":"page","pagesize":"page_size"},"nav":{"size":100,"page":1,"next":null,"prev":null,"count":3,"pages":1},"results":[{"id":2,"title":"The Dispossessed","year":1974},{"id":4,"title":"The Left Hand of Darkness","year":1969},{"id":3,"title":"A Wizard of Earthsea","year":1968}]}
+{
+  "parameters": {
+    "page": "page",
+    "pagesize": "page_size"
+  },
+  "nav": {
+    "size": 100,
+    "page": 1,
+    "next": null,
+    "prev": null,
+    "count": 3,
+    "pages": 1
+  },
+  "results": [
+    {
+      "id": 2,
+      "title": "The Dispossessed",
+      "year": 1974
+    },
+    {
+      "id": 4,
+      "title": "The Left Hand of Darkness",
+      "year": 1969
+    },
+    {
+      "id": 3,
+      "title": "A Wizard of Earthsea",
+      "year": 1968
+    }
+  ]
+}

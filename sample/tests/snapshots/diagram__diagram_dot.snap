@@ -1,0 +1,73 @@
+---
+source: sample/tests/diagram.rs
+expression: source
+---
+digraph models {
+    graph [rankdir=LR, fontname="Helvetica"];
+    node [shape=plain, fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10, dir=both];
+    subgraph "cluster_network" {
+        label="network";
+        "network_region" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>network_region</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="parent_id" align="left">parent_id <i>FK</i></td></tr></table>>];
+        "network_station" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>network_station</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="region_id" align="left">region_id <i>FK</i></td></tr><tr><td port="manager_id" align="left">manager_id <i>FK</i></td></tr></table>>];
+        "network_line" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>network_line</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="logo_id" align="left">logo_id <i>FK</i></td></tr></table>>];
+        "network_image" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>network_image</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr></table>>];
+        "network_note" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>network_note</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="station_id" align="left">station_id <i>FK</i></td></tr></table>>];
+        "network_reply" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>network_reply</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="note_id" align="left">note_id <i>FK</i></td></tr></table>>];
+        "network_operator" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>network_operator</b></td></tr><tr><td port="code" align="left">code <i>PK</i></td></tr></table>>];
+        "network_line_grant" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>network_line_grant</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="target_id" align="left">target_id <i>FK</i></td></tr><tr><td port="user_id" align="left">user_id <i>FK</i></td></tr><tr><td port="group_id" align="left">group_id <i>FK</i></td></tr></table>>];
+        "network_region_grant" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>network_region_grant</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="target_id" align="left">target_id <i>FK</i></td></tr><tr><td port="user_id" align="left">user_id <i>FK</i></td></tr><tr><td port="group_id" align="left">group_id <i>FK</i></td></tr></table>>];
+    }
+    subgraph "cluster_accounts" {
+        label="accounts";
+        "accounts_user" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>accounts_user</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="home_station_id" align="left">home_station_id <i>FK</i></td></tr></table>>];
+        "accounts_group" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>accounts_group</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr></table>>];
+    }
+    subgraph "cluster_fleet" {
+        label="fleet";
+        "fleet_train" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>fleet_train</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="depot_id" align="left">depot_id <i>FK</i></td></tr></table>>];
+        "fleet_wagon" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>fleet_wagon</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="train_id" align="left">train_id <i>FK</i></td></tr></table>>];
+        "fleet_driver" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>fleet_driver</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="user_id" align="left">user_id <i>FK</i></td></tr></table>>];
+    }
+    subgraph "cluster_timetable" {
+        label="timetable";
+        "timetable_journey" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>timetable_journey</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="train_id" align="left">train_id <i>FK</i></td></tr><tr><td port="driver_id" align="left">driver_id <i>FK</i></td></tr><tr><td port="origin_id" align="left">origin_id <i>FK</i></td></tr><tr><td port="destination_id" align="left">destination_id <i>FK</i></td></tr></table>>];
+        "timetable_stop" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>timetable_stop</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="journey_id" align="left">journey_id <i>FK</i></td></tr><tr><td port="station_id" align="left">station_id <i>FK</i></td></tr></table>>];
+    }
+    subgraph "cluster_booking" {
+        label="booking";
+        "booking_passenger" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>booking_passenger</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="user_id" align="left">user_id <i>FK</i></td></tr></table>>];
+        "booking_goods" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>booking_goods</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr></table>>];
+        "booking_reservation" [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="lightgrey"><b>booking_reservation</b></td></tr><tr><td port="id" align="left">id <i>PK</i></td></tr><tr><td port="journey_id" align="left">journey_id <i>FK</i></td></tr><tr><td port="wagon_id" align="left">wagon_id <i>FK</i></td></tr><tr><td port="passenger_id" align="left">passenger_id <i>FK</i></td></tr><tr><td port="goods_id" align="left">goods_id <i>FK</i></td></tr><tr><td port="booked_by_id" align="left">booked_by_id <i>FK</i></td></tr></table>>];
+    }
+    "network_region":"parent_id" -> "network_region":"id" [label="parent (children) [cascade]", arrowtail=crow, arrowhead=teeodot];
+    "network_station":"region_id" -> "network_region":"id" [label="region (stations) [restrict]", arrowtail=crow, arrowhead=teetee];
+    "network_station":"manager_id" -> "accounts_user":"id" [label="manager (managed_stations) [set_null]", arrowtail=crow, arrowhead=teeodot, style=dashed];
+    "network_line":"logo_id" -> "network_image":"id" [label="logo [set_null]", arrowtail=crow, arrowhead=teeodot];
+    "network_line" -> "network_image" [label="images, through network_line_images", arrowtail=crow, arrowhead=crow];
+    "network_note":"station_id" -> "network_station":"id" [label="station [cascade]", arrowtail=crow, arrowhead=teetee];
+    "network_reply":"note_id" -> "network_note":"id" [label="note [cascade]", arrowtail=crow, arrowhead=teetee];
+    "network_line_grant":"target_id" -> "network_line":"id" [label="target [cascade]", arrowtail=crow, arrowhead=teetee];
+    "network_line_grant":"user_id" -> "accounts_user":"id" [label="user_id, unfollowed [cascade]", arrowtail=crow, arrowhead=teeodot, style=dotted];
+    "network_line_grant":"group_id" -> "accounts_group":"id" [label="group_id, unfollowed [cascade]", arrowtail=crow, arrowhead=teeodot, style=dotted];
+    "network_region_grant":"target_id" -> "network_region":"id" [label="target [cascade]", arrowtail=crow, arrowhead=teetee];
+    "network_region_grant":"user_id" -> "accounts_user":"id" [label="user_id, unfollowed [cascade]", arrowtail=crow, arrowhead=teeodot, style=dotted];
+    "network_region_grant":"group_id" -> "accounts_group":"id" [label="group_id, unfollowed [cascade]", arrowtail=crow, arrowhead=teeodot, style=dotted];
+    "accounts_user":"home_station_id" -> "network_station":"id" [label="home_station (residents) [set_null]", arrowtail=crow, arrowhead=teeodot];
+    "accounts_user" -> "accounts_group" [label="groups, through accounts_user_groups", arrowtail=crow, arrowhead=crow];
+    "fleet_train":"depot_id" -> "network_station":"id" [label="depot (depot_trains) [restrict]", arrowtail=crow, arrowhead=teetee];
+    "fleet_wagon":"train_id" -> "fleet_train":"id" [label="train (wagons) [cascade]", arrowtail=crow, arrowhead=teetee];
+    "fleet_driver":"user_id" -> "accounts_user":"id" [label="user (drivers) [set_null]", arrowtail=crow, arrowhead=teeodot];
+    "timetable_journey":"train_id" -> "fleet_train":"id" [label="train (journeys) [restrict]", arrowtail=crow, arrowhead=teetee];
+    "timetable_journey":"driver_id" -> "fleet_driver":"id" [label="driver (journeys) [set_null]", arrowtail=crow, arrowhead=teeodot];
+    "timetable_journey":"origin_id" -> "network_station":"id" [label="origin (departures) [restrict]", arrowtail=crow, arrowhead=teetee];
+    "timetable_journey":"destination_id" -> "network_station":"id" [label="destination (arrivals) [restrict]", arrowtail=crow, arrowhead=teetee];
+    "timetable_stop":"journey_id" -> "timetable_journey":"id" [label="journey (stops) [cascade]", arrowtail=crow, arrowhead=teetee];
+    "timetable_stop":"station_id" -> "network_station":"id" [label="station (stops) [restrict]", arrowtail=crow, arrowhead=teetee];
+    "booking_passenger":"user_id" -> "accounts_user":"id" [label="user (passengers) [set_null]", arrowtail=crow, arrowhead=teeodot];
+    "booking_reservation":"journey_id" -> "timetable_journey":"id" [label="journey (reservations) [cascade]", arrowtail=crow, arrowhead=teetee];
+    "booking_reservation":"wagon_id" -> "fleet_wagon":"id" [label="wagon (reservations) [restrict]", arrowtail=crow, arrowhead=teetee];
+    "booking_reservation":"passenger_id" -> "booking_passenger":"id" [label="passenger (reservations) [cascade]", arrowtail=crow, arrowhead=teeodot];
+    "booking_reservation":"goods_id" -> "booking_goods":"id" [label="goods (reservations) [cascade]", arrowtail=crow, arrowhead=teeodot];
+    "booking_reservation":"booked_by_id" -> "accounts_user":"id" [label="booked_by (reservations) [set_null]", arrowtail=crow, arrowhead=teeodot];
+}

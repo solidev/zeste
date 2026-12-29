@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/writes.rs
+expression: u.to_sql().unwrap().to_string()
+---
+UPDATE "book" AS "t0"
+SET "title" = $1, "editor_id" = "t0"."author_id"
+WHERE "t0"."id" IN (CAST($2 AS bigint), CAST($3 AS bigint)) AND EXISTS (SELECT 1 FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" AND "t1"."rating" < CAST($4 AS bigint))
+-- [Text("Sans titre"), Int(1), Int(2), Int(2)]

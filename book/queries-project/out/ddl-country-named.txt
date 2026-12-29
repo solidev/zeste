@@ -1,0 +1,3 @@
+CREATE TABLE "lab_country_named" (
+    "code" character varying(2) CONSTRAINT "lab_country_code_pk" PRIMARY KEY
+);

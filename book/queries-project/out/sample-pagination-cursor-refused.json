@@ -1,0 +1,3 @@
+{
+  "detail": "This cursor was given for the ordering `-id`; the request asks for `code`. Keep the ordering while following the cursors, or start again without `cursor`."
+}

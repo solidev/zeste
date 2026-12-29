@@ -1,0 +1,1 @@
+the branches of a union have the same extra values, in the same order: ["score"] and []

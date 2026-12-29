@@ -1,0 +1,393 @@
+{
+  "extensions": [
+    "postgis",
+    "unaccent"
+  ],
+  "tables": [
+    {
+      "name": "railway_region",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(100)",
+          "unique": "railway_region_name_key"
+        }
+      ]
+    },
+    {
+      "name": "railway_station",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "code",
+          "sql_type": "character varying(8)",
+          "unique": "railway_station_code_key"
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "city",
+          "sql_type": "character varying(100)"
+        },
+        {
+          "name": "status",
+          "sql_type": "character varying(10)",
+          "default": "'open'"
+        },
+        {
+          "name": "platforms",
+          "sql_type": "integer",
+          "default": "0"
+        },
+        {
+          "name": "opened",
+          "sql_type": "date",
+          "nullable": true
+        },
+        {
+          "name": "position",
+          "sql_type": "geography(Point,4326)",
+          "nullable": true
+        },
+        {
+          "name": "region_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_region",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "railway_station_region_id_fkey",
+            "index": "railway_station_region_id_idx"
+          }
+        },
+        {
+          "name": "manager_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "auth_user",
+            "column": "id",
+            "on_delete": "set_null",
+            "name": "railway_station_manager_id_fkey",
+            "index": "railway_station_manager_id_idx"
+          }
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        },
+        {
+          "name": "flags",
+          "sql_type": "character varying(30)[]",
+          "default": "'{}'"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "railway_station_status_idx",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "railway_station_position_idx",
+          "columns": [
+            "position"
+          ],
+          "sql": "USING gist (\"position\")"
+        }
+      ]
+    },
+    {
+      "name": "railway_note",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "station_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_station",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "railway_note_station_id_fkey",
+            "index": "railway_note_station_id_idx"
+          }
+        },
+        {
+          "name": "text",
+          "sql_type": "text"
+        }
+      ]
+    },
+    {
+      "name": "railway_train",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "number",
+          "sql_type": "character varying(10)",
+          "unique": "railway_train_number_key"
+        },
+        {
+          "name": "kind",
+          "sql_type": "character varying(10)"
+        },
+        {
+          "name": "station_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_station",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "railway_train_station_id_fkey",
+            "index": "railway_train_station_id_idx"
+          }
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        },
+        {
+          "name": "flags",
+          "sql_type": "character varying(30)[]",
+          "default": "'{}'"
+        }
+      ]
+    },
+    {
+      "name": "railway_wagon",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "train_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_train",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "railway_wagon_train_id_fkey",
+            "index": "railway_wagon_train_id_idx"
+          }
+        },
+        {
+          "name": "position",
+          "sql_type": "integer"
+        },
+        {
+          "name": "seats",
+          "sql_type": "integer"
+        }
+      ],
+      "uniques": [
+        {
+          "name": "railway_wagon_train_id_position_key",
+          "columns": [
+            "train_id",
+            "position"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "railway_journey",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "code",
+          "sql_type": "character varying(12)",
+          "unique": "railway_journey_code_key"
+        },
+        {
+          "name": "train_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_train",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "railway_journey_train_id_fkey",
+            "index": "railway_journey_train_id_idx"
+          }
+        },
+        {
+          "name": "origin_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_station",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "railway_journey_origin_id_fkey",
+            "index": "railway_journey_origin_id_idx"
+          }
+        },
+        {
+          "name": "destination_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_station",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "railway_journey_destination_id_fkey",
+            "index": "railway_journey_destination_id_idx"
+          }
+        },
+        {
+          "name": "departs_at",
+          "sql_type": "timestamp with time zone"
+        },
+        {
+          "name": "departed",
+          "sql_type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "driver_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "auth_user",
+            "column": "id",
+            "on_delete": "set_null",
+            "name": "railway_journey_driver_id_fkey",
+            "index": "railway_journey_driver_id_idx"
+          }
+        },
+        {
+          "name": "controller_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "auth_user",
+            "column": "id",
+            "on_delete": "set_null",
+            "name": "railway_journey_controller_id_fkey",
+            "index": "railway_journey_controller_id_idx"
+          }
+        }
+      ]
+    },
+    {
+      "name": "railway_delay",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "journey_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_journey",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "railway_delay_journey_id_fkey",
+            "index": "railway_delay_journey_id_idx"
+          }
+        },
+        {
+          "name": "minutes",
+          "sql_type": "integer"
+        },
+        {
+          "name": "reported",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "railway_delay_reported_idx",
+          "columns": [
+            "reported"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "railway_reservation",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "journey_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_journey",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "railway_reservation_journey_id_fkey",
+            "index": "railway_reservation_journey_id_idx"
+          }
+        },
+        {
+          "name": "seat",
+          "sql_type": "integer"
+        },
+        {
+          "name": "status",
+          "sql_type": "character varying(10)",
+          "default": "'booked'"
+        },
+        {
+          "name": "booked_by_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "auth_user",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "railway_reservation_booked_by_id_fkey",
+            "index": "railway_reservation_booked_by_id_idx"
+          }
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "railway_reservation_seat_idx",
+          "columns": [
+            "journey_id",
+            "seat"
+          ],
+          "unique": true,
+          "condition": "status = 'booked'"
+        }
+      ]
+    }
+  ]
+}

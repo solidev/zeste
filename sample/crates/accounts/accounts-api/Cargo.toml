@@ -1,0 +1,13 @@
+[package]
+name = "accounts-api"
+description = "Railway sample, accounts: what a signed-in user reads and changes of themselves"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+accounts-models = { path = "../accounts-models" }
+network-models = { path = "../../network/network-models" }

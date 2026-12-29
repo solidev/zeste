@@ -1,0 +1,5 @@
+error: the model has no column `nope`
+   --> src/lab.rs:265:17
+265 | #[unique(on(id, nope))]
+    |                 ^^^^
+

@@ -1,0 +1,10 @@
+---
+source: crates/zeste-query/tests/resolver/writes.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id"
+FROM "book" AS "t0"
+INNER JOIN "author" AS "editor" ON "editor"."id" = "t0"."editor_id"
+WHERE "editor"."name" = $1
+FOR UPDATE OF "t0"
+-- [Text("Hetzel")]

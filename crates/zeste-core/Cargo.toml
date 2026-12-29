@@ -1,0 +1,103 @@
+[package]
+name = "zeste-core"
+description = "zeste's core: the application's command line, the tests' tools, health checks, behaviours; what plugins depend on"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["django", "rest", "plugin", "testing", "zeste"]
+categories = ["web-programming"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+[lib]
+name = "zeste_core"
+
+[features]
+default = ["postgres", "cli"]
+postgres = ["zeste-query/postgres", "zeste-db/postgres"]
+# Web framework adapters of zeste-api; enable one or both. `serve` uses the
+# one enabled (actix-web when both are).
+actix = ["zeste-api/actix", "dep:actix-web"]
+axum = ["zeste-api/axum", "dep:axum"]
+# The commands of an application (`zeste::cli`): migrations, checks,
+# OpenAPI, serving.
+cli = ["postgres", "dep:tokio", "dep:tracing", "dep:tracing-subscriber"]
+# Lists exported as xlsx (`zeste::export::Xlsx`, rust_xlsxwriter); CSV is
+# in `zeste::api::export`.
+xlsx = ["dep:rust_xlsxwriter", "dep:jiff"]
+# `/status` and `/ready`: `zeste::health`.
+health = ["postgres", "dep:tokio", "dep:tracing", "dep:serde_json", "dep:futures-util", "futures-util/alloc"]
+# Behaviours resources share (tracking, flags, compiled columns):
+# `zeste::behaviours`; `markdown` adds `Content`, markdown to HTML.
+behaviours = ["postgres", "dep:jiff", "dep:serde_json"]
+markdown = ["behaviours", "dep:comrak"]
+# What an application's tests use (`zeste::testing`): the client, `#[zeste::test]`,
+# the answers held to the OpenAPI document. Asked for in `[dev-dependencies]`.
+testing = ["postgres", "dep:tokio", "dep:serde_json", "dep:serde", "dep:jsonschema", "dep:serde_ignored"]
+# `numeric` columns, as `zeste::db::types::Decimal`.
+decimal = ["zeste-db/decimal", "zeste-api/decimal"]
+# Nested routes (drf-nested-routers): `nested(under = …, by = …)` on
+# `#[resource]`, `/trains/{train}/wagons`. Without it `nested(..)` does
+# not compile, and none of its code is built.
+nested-routes = ["zeste-api/nested-routes", "zeste-macros/nested-routes"]
+# Trigram similarity on texts (`similarity`, `word_similarity`), from
+# PostgreSQL's extension `pg_trgm`, which `zeste check` then wants a domain
+# to declare (`.extension("pg_trgm")`). Without it the methods are
+# refused when the code compiles, with a sentence.
+trigram = ["zeste-query/trigram", "zeste-api/trigram"]
+# Translated fields and languages: `#[zeste::i18n]`, `#[derive(Languages)]`,
+# `i18n = one`, a request's languages (`Application::languages`).
+i18n = ["zeste-query/i18n", "zeste-api/i18n", "zeste-macros/i18n"]
+# pgvector's search (`zeste::query::vector`): the distances between
+# vectors as typed expressions (`cosine_distance`, `l2_distance`, …),
+# vector indexes (`#[index(hnsw(..))]`), a query's scan settings. `zeste
+# check` then wants a domain to declare the extension
+# (`.extension("vector")`). The types `Vector` and `HalfVec` read and
+# write without it.
+vector = ["zeste-query/vector", "zeste-api/vector", "zeste-macros/vector"]
+
+[dependencies]
+zeste-query.workspace = true
+zeste-db.workspace = true
+zeste-api.workspace = true
+zeste-macros.workspace = true
+tokio = { workspace = true, optional = true, features = ["net", "sync", "time", "rt"] }
+tracing = { workspace = true, optional = true }
+jiff = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+futures-util = { version = "0.3", optional = true, default-features = false }
+comrak = { version = "0.59", optional = true, default-features = false }
+rust_xlsxwriter = { version = "0.102", optional = true, default-features = false, features = ["constant_memory"] }
+tracing-subscriber = { version = "0.3", optional = true, features = ["env-filter", "fmt", "json"] }
+actix-web = { workspace = true, optional = true }
+axum = { workspace = true, optional = true }
+# The tests' client: each answer checked against the OpenAPI document (3.1,
+# JSON Schema 2020-12), and the unknown keys of an answer read back.
+jsonschema = { version = "0.64", optional = true, default-features = false }
+serde_ignored = { version = "0.1", optional = true }
+
+
+[dev-dependencies]
+# The doctests write `zeste::…` (what the derives write too): the facade.
+zeste = { path = "../zeste", features = ["testing"] }
+serde.workspace = true
+# The views' tests, through the axum router.
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+# A page's template, in the pages' tests.
+askama = "0.16"
+# Streamed bodies made in tests (`stream::iter`).
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+insta.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+# The pagination's tests write cursors by hand.
+base64 = "0.22"
+jiff.workspace = true

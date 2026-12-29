@@ -1,0 +1,10 @@
+$ zeste check
+error[E0080]: evaluation panicked: `hide(borower)`: `borower` is not a field of the resource's output
+  --> crates/lending/lending-api/src/loans/views.rs:36:52
+   |
+36 | #[mode(LoanMode::Own, query = Loan::of(user), hide(borower))]
+   |                                                    ^^^^^^^ evaluation of `loans::views::_` failed here
+
+For more information about this error, try `rustc --explain E0080`.
+error: could not compile `lending-api` (lib) due to 1 previous error
+[exit 101]

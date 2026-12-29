@@ -1,0 +1,6 @@
+POST /books {"title": "Children of Dune", "year": 1976, "author": 1}
+status: 403
+{"detail":"You do not have permission to perform this action."}
+{
+  "detail": "You do not have permission to perform this action."
+}

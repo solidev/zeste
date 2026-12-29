@@ -1,0 +1,4 @@
+$ zeste check
+catalog: add catalog_book.status
+error: configuration: migrations: the models have changes without a migration
+[exit 1]

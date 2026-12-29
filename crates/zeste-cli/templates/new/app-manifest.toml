@@ -1,0 +1,13 @@
+[package]
+name = "app"
+description = "The application: its domains put together, and its commands"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+zeste = {{ workspace = true, features = ["{feature}"] }}
+{own}
+[dev-dependencies]
+# The tests' client and #[zeste::test] (`zeste::testing`).
+zeste = {{ workspace = true, features = ["testing"] }}

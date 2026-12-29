@@ -1,0 +1,16 @@
+Library (axum) listening on http://127.0.0.1:8080
+2026-12-28T19:41:14.970666Z  INFO request{method=POST resource="authors" operation="create"}: zeste::request: answered status=201 ms=4.116417
+2026-12-28T19:41:14.989110Z  INFO request{method=POST resource="authors" operation="create"}: zeste::request: answered status=201 ms=3.0556569999999996
+2026-12-28T19:41:15.010834Z  INFO request{method=POST resource="books" operation="create"}: zeste::request: answered status=201 ms=4.4970110000000005
+2026-12-28T19:41:15.029807Z  INFO request{method=POST resource="books" operation="create"}: zeste::request: answered status=201 ms=4.046687
+2026-12-28T19:41:15.051416Z  INFO request{method=POST resource="books" operation="create"}: zeste::request: answered status=201 ms=4.1406979999999995
+2026-12-28T19:41:15.070331Z  INFO request{method=POST resource="books" operation="create"}: zeste::request: answered status=400 ms=1.9673680000000002
+2026-12-28T19:41:15.100070Z  INFO request{method=POST resource="books" operation="create"}: zeste::request: answered status=400 ms=8.940731
+2026-12-28T19:41:15.131773Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=12.293811999999999
+2026-12-28T19:41:15.154869Z  INFO request{method=GET resource="books" operation="retrieve" id="1"}: zeste::request: answered status=200 ms=1.911968
+2026-12-28T19:41:15.177348Z  INFO request{method=GET resource="books" operation="retrieve" id="99"}: zeste::request: answered status=404 ms=1.580735
+2026-12-28T19:41:15.201691Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=3.818364
+2026-12-28T19:41:15.226338Z  INFO request{method=GET resource="authors" operation="list"}: zeste::request: answered status=200 ms=3.777084
+2026-12-28T19:41:15.247164Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=400 ms=0.21565199999999998
+2026-12-28T19:41:15.272741Z  INFO request{method=PATCH resource="books" operation="partial_update" id="1"}: zeste::request: answered status=200 ms=4.39188
+2026-12-28T19:41:15.297420Z  INFO request{method=DELETE resource="authors" operation="destroy" id="1"}: zeste::request: answered status=409 ms=3.882616

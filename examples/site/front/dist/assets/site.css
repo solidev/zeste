@@ -1,0 +1,3 @@
+/* What the front end's build would write here. */
+body { font-family: serif; max-width: 60rem; margin: auto; }
+.error { color: #a00; }

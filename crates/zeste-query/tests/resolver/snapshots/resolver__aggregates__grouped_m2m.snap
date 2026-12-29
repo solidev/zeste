@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(q)
+---
+SELECT "t0"."id", COALESCE("tags_g0"."v0", 0) AS "tags"
+FROM "book" AS "t0"
+LEFT JOIN (SELECT "tags_through"."book_id" AS "k", COUNT(*) AS "v0" FROM "tag" AS "t0" INNER JOIN "book_tags" AS "tags_through" ON "tags_through"."tag_id" = "t0"."id" GROUP BY 1) AS "tags_g0" ON "tags_g0"."k" = "t0"."id"
+ORDER BY COALESCE("tags_g0"."v0", 0) DESC

@@ -1,0 +1,11 @@
+$ zeste routes
+(the pages)
+  /books                                   GET   the page `books:list`, staff or anyone
+  /books/{id}                              GET   the page `books:detail`, staff or anyone
+  /books/new                               GET   the page `books:create`, staff
+  /books/new                               POST  the page `books:create_sent`, staff
+  /books/{id}/edit                         GET   the page `books:update`, staff
+  /books/{id}/edit                         POST  the page `books:update_sent`, staff
+  /books/{id}/delete                       GET   the page `books:delete`, staff
+  /books/{id}/delete                       POST  the page `books:delete_sent`, staff
+  /                                        GET   the page `home`

@@ -1,0 +1,7 @@
+---
+source: sample/tests/db/reading.rs
+expression: "query.only(&[\"id\", \"name\"]).to_sql().unwrap().to_string()"
+---
+SELECT "t0"."id", "t0"."name"
+FROM "network_station" AS "t0"
+ORDER BY "t0"."id"

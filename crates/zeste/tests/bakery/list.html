@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+
+{% block title %}Nos pains · {{ super() }}{% endblock %}
+
+{% block content %}
+<h1>Nos pains</h1>
+<ul>
+{%- for bread in breads %}
+  <li class="{{ loop.cycle(["odd", "even"]) }}">
+    {{ loop.index }}. <a href="{{ bread.url }}">{{ bread.name }}</a>
+    {{ m::price(bread.cents) }}
+    {%- if bread.organic %} <em>bio</em>{% endif %}
+  </li>
+{%- else %}
+  <li>Plus de pain aujourd'hui.</li>
+{%- endfor %}
+</ul>
+{% endblock %}

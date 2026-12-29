@@ -1,0 +1,1 @@
+Train { id: 102, number: "TGV1", name: "Le Mistral", kind: "passenger", status: "active", depot_id: 1 }

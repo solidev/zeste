@@ -1,0 +1,4 @@
+GET /books/new
+302 Found
+content-type: text/html; charset=utf-8
+location: /sign-in?next=%2Fbooks%2Fnew

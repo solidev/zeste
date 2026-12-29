@@ -1,0 +1,1 @@
+$ zeste openapi --out ../out/p3-openapi.json

@@ -1,0 +1,11 @@
+[package]
+name = "doc-examples"
+description = "The API documentation's examples held to the example projects they are copied from (make docs-check)"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[[bin]]
+name = "doc-examples"
+path = "src/main.rs"
+doc = false

@@ -1,0 +1,2 @@
+WHERE FALSE
+-- params: []

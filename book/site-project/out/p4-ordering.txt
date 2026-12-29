@@ -1,0 +1,34 @@
+GET /books?ordering=-year
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Books</title>
+</head>
+<body>
+  <nav><a href="/">Home</a></nav>
+  <main>
+<h1>Books</h1>
+
+<form><input name="search" value=""><button>Search</button></form>
+<table>
+  <tr><th><a href="/books?ordering=title">Title</a></th>
+      <th><a href="/books?ordering=year">Year</a></th></tr>
+  <tr><td><a href="/books/children-of-dune">Children of Dune</a></td><td>1976</td></tr>
+  <tr><td><a href="/books/the-dispossessed">The Dispossessed</a></td><td>1974</td></tr>
+  <tr><td><a href="/books/the-left-hand-of-darkness">The Left Hand of Darkness</a></td><td>1969</td></tr>
+</table>
+<p>
+  
+  page 1 of 2
+  <a href="/books?ordering=-year&#38;page=2">→</a>
+</p>
+<p><a href="/books/new">Add a book</a></p>
+
+  </main>
+</body>
+</html>

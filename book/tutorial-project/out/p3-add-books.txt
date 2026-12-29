@@ -1,0 +1,7 @@
+$ zeste add resource catalog Book --rule anyone
+  wrote crates/catalog/catalog-api/src/books/mod.rs
+  wrote crates/catalog/catalog-api/src/books/serializers.rs
+  wrote crates/catalog/catalog-api/src/books/filters.rs
+  wrote crates/catalog/catalog-api/src/books/views.rs
+  edited crates/catalog/catalog-api/src/lib.rs
+  edited crates/catalog/catalog-api/src/lib.rs

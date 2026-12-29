@@ -1,0 +1,313 @@
+---
+source: crates/zeste/tests/messages.rs
+expression: table
+---
+required
+  en: This field is required.
+  fr: Ce champ est obligatoire.
+null
+  en: This field may not be null.
+  fr: Ce champ ne peut être nul.
+blank
+  en: This field may not be blank.
+  fr: Ce champ ne peut être vide.
+max_length
+  en: Ensure this field has no more than 3 characters.
+  fr: Assurez-vous que ce champ comporte au plus 3 caractères.
+min_value
+  en: Ensure this value is greater than or equal to 1.
+  fr: Assurez-vous que cette valeur est supérieure ou égale à 1.
+max_value
+  en: Ensure this value is less than or equal to 3.
+  fr: Assurez-vous que cette valeur est inférieure ou égale à 3.
+invalid_choice
+  en: "lost" is not a valid choice.
+  fr: "lost" n'est pas un choix valide.
+invalid_choice
+  en: Select a valid choice.
+  fr: Sélectionnez un choix valide.
+invalid
+  en: A valid integer is required.
+  fr: Un nombre entier valide est requis.
+invalid
+  en: A valid number is required.
+  fr: Un nombre valide est requis.
+invalid
+  en: Must be a valid boolean.
+  fr: Doit être un booléen valide.
+invalid
+  en: Not a valid string.
+  fr: Chaîne de caractères invalide.
+not_a_dict
+  en: Invalid data. Expected a dictionary, but got str.
+  fr: Donnée invalide. Attendait un dictionnaire, a reçu str.
+not_a_list
+  en: Expected a list of items but got type "str".
+  fr: Attendait une liste d'éléments mais a reçu "str".
+invalid
+  en: Invalid value.
+  fr: Valeur invalide.
+invalid
+  en: Expected a date as YYYY-MM-DD.
+  fr: Une date est attendue, au format AAAA-MM-JJ.
+invalid
+  en: Expected a time as HH:MM or HH:MM:SS.
+  fr: Une heure est attendue, au format HH:MM ou HH:MM:SS.
+invalid
+  en: Expected a date and time without an offset, as YYYY-MM-DDTHH:MM:SS.
+  fr: Une date et une heure sans décalage horaire sont attendues, au format AAAA-MM-JJTHH:MM:SS.
+invalid
+  en: Expected a moment with its offset, as YYYY-MM-DDTHH:MM:SSZ or …+01:00.
+  fr: Un instant avec son décalage horaire est attendu, au format AAAA-MM-JJTHH:MM:SSZ ou …+01:00.
+unique
+  en: An object with this value already exists.
+  fr: Un objet avec cette valeur existe déjà.
+unique
+  en: The fields a, b must make a unique set.
+  fr: Les champs a, b doivent former un ensemble unique.
+does_not_exist
+  en: Invalid pk "lost" - object does not exist.
+  fr: Clé primaire "lost" non valide - l'objet n'existe pas.
+invalid
+  en: Expected a `stor_…` key.
+  fr: Une clé `stor_…` est attendue.
+invalid
+  en: Expected a `stor_…` key, not 10.
+  fr: Une clé `stor_…` est attendue, pas 10.
+parse_error
+  en: Expected a JSON object.
+  fr: Un objet JSON est attendu.
+parse_error
+  en: Invalid JSON at line 1, column 7: it ends too soon.
+  fr: JSON invalide à la ligne 1, colonne 7 : il se termine trop tôt.
+invalid
+  en: the text is not JSON
+  fr: ce texte n'est pas du JSON
+invalid
+  en: it ends too soon
+  fr: il se termine trop tôt
+invalid
+  en: a value is not of the expected type
+  fr: une valeur n'est pas du type attendu
+invalid
+  en: it could not be read
+  fr: il n'a pas pu être lu
+parse_error
+  en: Invalid form: no part.
+  fr: Formulaire invalide : aucune partie.
+invalid
+  en: no boundary
+  fr: pas de séparateur (boundary)
+invalid
+  en: no part
+  fr: aucune partie
+invalid
+  en: a part's line
+  fr: la ligne d'une partie
+invalid
+  en: a part's headers
+  fr: les en-têtes d'une partie
+invalid
+  en: a part's end
+  fr: la fin d'une partie
+invalid
+  en: a part without a name
+  fr: une partie sans nom
+invalid
+  en: a text that is not UTF-8
+  fr: un texte qui n'est pas en UTF-8
+parse_error
+  en: Unreadable body.
+  fr: Corps illisible.
+too_large
+  en: Request body too large.
+  fr: Corps de la requête trop volumineux.
+required
+  en: This parameter is required.
+  fr: Ce paramètre est obligatoire.
+unknown
+  en: This filter is not supported.
+  fr: Ce filtre n'est pas pris en charge.
+invalid
+  en: Enter a number.
+  fr: Saisissez un nombre.
+invalid
+  en: Enter a comma-separated list of numbers.
+  fr: Saisissez une liste de nombres séparés par des virgules.
+invalid
+  en: Enter true, false, 1 or 0.
+  fr: Saisissez true, false, 1 ou 0.
+invalid
+  en: Enter true or false.
+  fr: Saisissez true ou false.
+invalid
+  en: Enter a comma-separated list of true or false.
+  fr: Saisissez une liste de true ou false séparés par des virgules.
+invalid
+  en: Expected a comma-separated list of dates, each as YYYY-MM-DD.
+  fr: Une liste de dates séparées par des virgules est attendue, chacune au format AAAA-MM-JJ.
+invalid
+  en: Expected a comma-separated list of times, each as HH:MM or HH:MM:SS.
+  fr: Une liste d'heures séparées par des virgules est attendue, chacune au format HH:MM ou HH:MM:SS.
+invalid
+  en: Expected a comma-separated list of dates and times without an offset, each as YYYY-MM-DDTHH:MM:SS.
+  fr: Une liste de dates et heures sans décalage horaire, séparées par des virgules, est attendue, chacune au format AAAA-MM-JJTHH:MM:SS.
+invalid
+  en: Expected a comma-separated list of moments with their offset, each as YYYY-MM-DDTHH:MM:SSZ or …+01:00.
+  fr: Une liste d'instants avec leur décalage horaire, séparés par des virgules, est attendue, chacun au format AAAA-MM-JJTHH:MM:SSZ ou …+01:00.
+invalid
+  en: Enter a valid duration.
+  fr: Saisissez une durée valide.
+invalid
+  en: Enter a comma-separated list of durations.
+  fr: Saisissez une liste de durées séparées par des virgules.
+invalid
+  en: Enter a valid UUID.
+  fr: Saisissez un UUID valide.
+invalid
+  en: Enter a comma-separated list of UUIDs.
+  fr: Saisissez une liste d'UUID séparés par des virgules.
+invalid
+  en: Enter a valid value.
+  fr: Saisissez une valeur valide.
+invalid
+  en: Enter a comma-separated list of valid values.
+  fr: Saisissez une liste de valeurs valides séparées par des virgules.
+invalid_choice
+  en: Expected one of: a, b.
+  fr: Valeurs attendues : a, b.
+unknown
+  en: Unknown field(s): nmae.
+  fr: Champ(s) inconnu(s) : nmae.
+unknown
+  en: Unknown filter(s) for `lines`: nmae.
+  fr: Filtre(s) inconnu(s) pour `lines` : nmae.
+invalid
+  en: `limit` is how many rows a page holds, from 1 to 3: `x` is not.
+  fr: `limit` est le nombre de lignes d'une page, de 1 à 3 : `x` n'en est pas un.
+invalid
+  en: `offset` is how many rows to skip, from 0: `x` is not.
+  fr: `offset` est le nombre de lignes à sauter, à partir de 0 : `x` n'en est pas un.
+invalid
+  en: `fields`: a `)` is missing.
+  fr: `fields` : il manque un `)`.
+invalid
+  en: a `)` is missing
+  fr: il manque un `)`
+invalid
+  en: unexpected `)`
+  fr: `)` inattendu
+invalid
+  en: more than 3 levels
+  fr: plus de 3 niveaux
+invalid
+  en: more than 3 names
+  fr: plus de 3 noms
+invalid
+  en: a name is missing before `)`
+  fr: il manque un nom avant `)`
+invalid
+  en: a name is missing
+  fr: il manque un nom
+invalid
+  en: a filter without `=`: `name`
+  fr: un filtre sans `=` : `name`
+invalid
+  en: a filter without a name: `name`
+  fr: un filtre sans nom : `name`
+invalid
+  en: `lines`: the filter `export` is given two values, `1` and `2`.
+  fr: `lines` : le filtre `export` reçoit deux valeurs, `1` et `2`.
+invalid
+  en: `lines` is an alias of `a`: it takes no selection and no filters; give them to the field.
+  fr: `lines` est un alias de `a` : il ne prend ni sélection ni filtres ; donnez-les au champ.
+invalid
+  en: `lines` is not a nested field: there are no fields to choose inside.
+  fr: `lines` n'est pas un champ imbriqué : il n'a pas de champs à choisir.
+invalid
+  en: `lines` takes no filters: only a nested list that names them does.
+  fr: `lines` ne prend pas de filtres : seule une liste imbriquée qui les nomme en prend.
+invalid
+  en: `lines`: Unknown field(s): nmae.
+  fr: `lines` : Champ(s) inconnu(s) : nmae.
+invalid
+  en: `omit`: `lines` has filters, which mean nothing there.
+  fr: `omit` : `lines` a des filtres, qui n'y ont pas de sens.
+invalid
+  en: 2: more than this list answers (3). Filter it.
+  fr: 2 : plus que ce que cette liste renvoie (3). Filtrez-la.
+invalid
+  en: 12 rows: more than an export answers (3). Filter it.
+  fr: 12 lignes : plus que ce qu'un export renvoie (3). Filtrez-le.
+invalid
+  en: `cursor` is not one this list gave: send back a page's `next` or `prev` as it is, or start again without `cursor`.
+  fr: `cursor` n'est pas un curseur donné par cette liste : renvoyez tel quel le `next` ou le `prev` d'une page, ou recommencez sans `cursor`.
+invalid
+  en: This cursor was given for the ordering `title`; the request asks for `-title`. Keep the ordering while following the cursors, or start again without `cursor`.
+  fr: Ce curseur a été donné pour le tri `title` ; la requête demande `-title`. Gardez le tri en suivant les curseurs, ou recommencez sans `cursor`.
+invalid
+  en: `page=last`: this list does not count its rows, so it has no last page; follow `next` from the first.
+  fr: `page=last` : cette liste ne compte pas ses lignes, elle n'a donc pas de dernière page ; suivez `next` depuis la première.
+invalid
+  en: Invalid regular expression: missing a closing bracket.
+  fr: Expression régulière invalide : missing a closing bracket.
+invalid
+  en: No export named export.
+  fr: Aucun export nommé export.
+invalid
+  en: Expected `really`.
+  fr: `really` est attendu.
+not_authenticated
+  en: Authentication credentials were not provided or are invalid.
+  fr: Informations d'authentification non fournies ou incorrectes.
+permission_denied
+  en: You do not have permission to perform this action.
+  fr: Vous n'avez pas la permission d'effectuer cette action.
+not_found
+  en: Not found.
+  fr: Pas trouvé.
+method_not_allowed
+  en: Method not allowed.
+  fr: Méthode non autorisée.
+error
+  en: Internal server error.
+  fr: Une erreur du serveur est survenue.
+unavailable
+  en: Service unavailable.
+  fr: Service temporairement indisponible, réessayez plus tard.
+throttled
+  en: Request was throttled. Expected available in 1 second.
+  fr: Requête ralentie. Disponible à nouveau dans 1 seconde.
+throttled
+  en: Request was throttled. Expected available in 2 seconds.
+  fr: Requête ralentie. Disponible à nouveau dans 2 secondes.
+protected
+  en: This object cannot be deleted: contracts_contract.client_id still refers to it.
+  fr: Cet objet ne peut pas être supprimé : contracts_contract.client_id y fait encore référence.
+unique
+  en: An object with these values already exists (export).
+  fr: Un objet avec ces valeurs existe déjà (export).
+protected
+  en: A referenced object does not exist, or this one is still referenced (export).
+  fr: Un objet référencé n'existe pas, ou celui-ci est encore référencé (export).
+invalid
+  en: A required value is missing (export).
+  fr: Une valeur obligatoire manque (export).
+invalid
+  en: These values are not allowed (export).
+  fr: Ces valeurs ne sont pas permises (export).
+permission_denied
+  en: CSRF: this request comes from https://evil.example, not from this site.
+  fr: CSRF : cette requête vient de https://evil.example, pas de ce site.
+invalid
+  en: Not a file's key: nope.
+  fr: Pas une clé de fichier : nope.
+invalid
+  en: `flags` is a list of strings.
+  fr: `flags` est une liste de chaînes.
+invalid
+  en: Send `flag` (a string) or `flags` (a list).
+  fr: Envoyez `flag` (une chaîne) ou `flags` (une liste).
+invalid
+  en: A flag has 1 to 30 characters.
+  fr: Un drapeau a de 1 à 30 caractères.

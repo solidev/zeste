@@ -1,0 +1,8 @@
+---
+source: crates/zeste-api/tests/backends.rs
+expression: "searched(\"search=100%25_sûr\").unwrap()"
+---
+SELECT "t0"."id", "t0"."title", "t0"."isbn"
+FROM "book" AS "t0"
+WHERE upper(unaccent("t0"."title")) LIKE upper(unaccent($1)) OR upper("t0"."isbn") LIKE upper($2) OR EXISTS (SELECT 1 FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" AND upper("t1"."author") LIKE upper($3))
+-- [Text("%100\\%\\_sûr%"), Text("100\\%\\_sûr%"), Text("100\\%\\_sûr")]

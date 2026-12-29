@@ -1,0 +1,14 @@
+[package]
+name = "booking-ops"
+description = "Railway sample, booking: booking and cancelling"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+booking-models = { path = "../../booking/booking-models" }
+timetable-models = { path = "../../timetable/timetable-models" }
+fleet-models = { path = "../../fleet/fleet-models" }

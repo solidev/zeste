@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tr!(self.layout, "Books") }}{% endblock %}
+
+{% block content %}
+<h1>{{ tr!(self.layout, "Books") }}</h1>
+{% if let Some(problem) = list.problem.as_deref() %}<p class="warning">{{ problem }}</p>{% endif %}
+<form><input name="search" value="{{ list.search }}"><button>{{ tr!(self.layout, "Search") }}</button></form>
+<table>
+  <tr><th><a href="{{ list.order_url("title") }}">{{ tr!(self.layout, "Title") }}</a></th>
+      <th><a href="{{ list.order_url("year") }}">{{ tr!(self.layout, "Year") }}</a></th></tr>
+  {%- for line in list.rows %}
+  <tr><td><a href="{{ line.url }}">{{ line.title }}</a></td><td>{{ line.year }}</td></tr>
+  {%- else %}
+  <tr><td colspan="2">{{ tr!(self.layout, "No book.") }}</td></tr>
+  {%- endfor %}
+</table>
+<p>
+  {% if let Some(url) = list.prev_url() %}<a href="{{ url }}">←</a>{% endif %}
+  {{ tr!(self.layout, "page {page} of {pages}", page = self.list.nav.page, pages = self.list.nav.pages.unwrap_or(1)) }}
+  {% if let Some(url) = list.next_url() %}<a href="{{ url }}">→</a>{% endif %}
+</p>
+<p><a href="{{ new }}">{{ tr!(self.layout, "Add a book") }}</a></p>
+{% endblock %}

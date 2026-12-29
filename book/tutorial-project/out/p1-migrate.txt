@@ -1,0 +1,2 @@
+$ zeste migrate
+Nothing to apply.

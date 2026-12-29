@@ -1,0 +1,2 @@
+database: ERROR: column busy.staton does not exist
+HINT: Perhaps you meant to reference the column "busy.station".

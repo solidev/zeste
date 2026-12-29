@@ -1,0 +1,1 @@
+database: error deserializing column 1: `old` is not a choice of `book_queries::lab::StrictLabel` (urgent, later, private): the column holds a value from before its choices; add `#[choice(other)] Other(String)` to the type to keep such values

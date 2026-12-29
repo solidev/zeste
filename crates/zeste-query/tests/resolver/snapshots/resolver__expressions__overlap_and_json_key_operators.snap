@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/expressions.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id"
+FROM "book" AS "t0"
+WHERE "t0"."genres" && $1 AND "t0"."seasons" @> $2 AND "t0"."extra" ? $3 AND "t0"."extra" ?| $4
+-- [TextArray(["roman", "conte"]), IntArray([1, 2]), Text("isbn"), TextArray(["doi", "ark"])]

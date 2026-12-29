@@ -1,0 +1,20 @@
+[package]
+name = "zeste-django"
+description = "zeste's interoperability with Django: its date formats and time zones in serializers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["django", "interop", "serializer", "date", "zeste"]
+categories = ["web-programming", "date-and-time"]
+
+[dependencies]
+zeste-core = { workspace = true, features = ["postgres"] }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+zeste = { path = "../zeste", features = ["django"] }

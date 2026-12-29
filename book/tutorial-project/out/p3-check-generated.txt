@@ -1,0 +1,2 @@
+$ zeste check
+Every model has its migration.

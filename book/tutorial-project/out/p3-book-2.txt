@@ -1,0 +1,9 @@
+POST /books {"title": "The Dispossessed", "year": 1974, "author": 2}
+status: 201
+{"id":2,"title":"The Dispossessed","year":1974,"author":2}
+{
+  "id": 2,
+  "title": "The Dispossessed",
+  "year": 1974,
+  "author": 2
+}

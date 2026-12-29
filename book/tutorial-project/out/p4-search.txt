@@ -1,0 +1,31 @@
+GET /books?search=guin&fields=title
+status: 200
+{"parameters":{"page":"page","pagesize":"page_size"},"nav":{"size":100,"page":1,"next":null,"prev":null,"count":3,"pages":1},"results":[{"id":3,"title":"A Wizard of Earthsea"},{"id":2,"title":"The Dispossessed"},{"id":4,"title":"The Left Hand of Darkness"}]}
+{
+  "parameters": {
+    "page": "page",
+    "pagesize": "page_size"
+  },
+  "nav": {
+    "size": 100,
+    "page": 1,
+    "next": null,
+    "prev": null,
+    "count": 3,
+    "pages": 1
+  },
+  "results": [
+    {
+      "id": 3,
+      "title": "A Wizard of Earthsea"
+    },
+    {
+      "id": 2,
+      "title": "The Dispossessed"
+    },
+    {
+      "id": 4,
+      "title": "The Left Hand of Darkness"
+    }
+  ]
+}

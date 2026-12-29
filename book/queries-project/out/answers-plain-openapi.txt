@@ -1,0 +1,64 @@
+{
+  "paths": {
+    "/notes/summary": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "The action's answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotesSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NotesSummary": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The station's code."
+          },
+          "standing": {
+            "$ref": "#/components/schemas/Standing"
+          },
+          "replies": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "The replies, by the text of the note they answer."
+          },
+          "latest": {
+            "type": "string",
+            "description": "The last reply; absent when there is none."
+          }
+        },
+        "required": [
+          "code",
+          "standing",
+          "replies"
+        ],
+        "description": "How the notes on a station stand."
+      },
+      "Standing": {
+        "type": "string",
+        "enum": [
+          "unanswered",
+          "answered"
+        ],
+        "description": "Whether the station's notes have replies.\n\n- `unanswered`: No note has a reply yet.\n- `answered`: At least one note has a reply."
+      }
+    }
+  }
+}

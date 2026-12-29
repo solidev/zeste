@@ -1,0 +1,14 @@
+{
+  "1": [
+    {
+      "code": "PAR",
+      "name": "Paris Montparnasse"
+    }
+  ],
+  "3": [
+    {
+      "code": "BRE",
+      "name": "Brest"
+    }
+  ]
+}

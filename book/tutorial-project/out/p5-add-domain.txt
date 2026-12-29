@@ -1,0 +1,11 @@
+$ zeste add domain lending
+domain lending
+  wrote crates/lending/lending-models/Cargo.toml
+  wrote crates/lending/lending-models/src/lib.rs
+  wrote crates/lending/lending-models/migrations/embedded.rs
+  edited app/Cargo.toml
+  edited app/src/lib.rs
+  wrote crates/lending/lending-api/Cargo.toml
+  wrote crates/lending/lending-api/src/lib.rs
+  edited app/Cargo.toml
+  edited app/src/lib.rs

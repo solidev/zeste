@@ -1,0 +1,16 @@
+# The master's catalogue: English, the language of the code. It holds the
+# ids' texts only (a long text kept out of the templates); `zeste messages`
+# adds their places.
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/home.html:13
+msgid "home.opening"
+msgstr ""
+"<p>The library is open from Tuesday to Saturday, ten to six.</p>\n"
+"<p>Members borrow three books at a time, for three weeks.</p>"

@@ -1,0 +1,124 @@
+{
+  "extensions": [
+    "unaccent"
+  ],
+  "tables": [
+    {
+      "name": "library_category",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "slug",
+          "sql_type": "character varying(50)",
+          "unique": "library_category_slug_key"
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(100)"
+        }
+      ]
+    },
+    {
+      "name": "library_book",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "title",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "slug",
+          "sql_type": "character varying(200)",
+          "unique": "library_book_slug_key"
+        },
+        {
+          "name": "year",
+          "sql_type": "integer"
+        },
+        {
+          "name": "category_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "library_category",
+            "column": "id",
+            "name": "library_book_category_id_fkey",
+            "index": "library_book_category_id_idx"
+          }
+        },
+        {
+          "name": "available",
+          "sql_type": "boolean",
+          "default": "true"
+        }
+      ]
+    },
+    {
+      "name": "library_article",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "title_fr",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "title_en",
+          "sql_type": "character varying(200)",
+          "nullable": true
+        },
+        {
+          "name": "title_es",
+          "sql_type": "character varying(200)",
+          "nullable": true
+        },
+        {
+          "name": "slug_fr",
+          "sql_type": "character varying(200)",
+          "unique": "library_article_slug_fr_key"
+        },
+        {
+          "name": "slug_en",
+          "sql_type": "character varying(200)",
+          "nullable": true,
+          "unique": "library_article_slug_en_key"
+        },
+        {
+          "name": "slug_es",
+          "sql_type": "character varying(200)",
+          "nullable": true,
+          "unique": "library_article_slug_es_key"
+        },
+        {
+          "name": "body_fr",
+          "sql_type": "text"
+        },
+        {
+          "name": "body_en",
+          "sql_type": "text",
+          "nullable": true
+        },
+        {
+          "name": "body_es",
+          "sql_type": "text",
+          "nullable": true
+        },
+        {
+          "name": "published",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+---
+source: crates/zeste-query/tests/resolver/joins.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "author"."name" AS "author__name", "author__country"."code" AS "author__country__code"
+FROM "book" AS "t0"
+INNER JOIN "author" AS "author" ON "author"."id" = "t0"."author_id"
+LEFT JOIN "country" AS "author__country" ON "author__country"."id" = "author"."country_id"
+WHERE "author"."name" = $1
+-- [Text("Hugo")]

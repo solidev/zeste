@@ -1,0 +1,23 @@
+$ zeste routes
+(the application)
+  /auth/token                              POST
+  /auth/token/refresh                      POST
+  /auth/me                                 GET
+  /auth/password                           POST
+  /auth/logout                             POST
+  /auth/logout/all                         POST
+(the pages)
+  /                                        GET   the page `home`
+  /books                                   GET   the page `books:list`, staff or anyone
+  /books/{slug}                            GET   the page `books:detail`, staff or anyone
+  /books/new                               GET   the page `books:create`, staff
+  /books/new                               POST  the page `books:create_sent`, staff
+  /books/{slug}/edit                       GET   the page `books:update`, staff
+  /books/{slug}/edit                       POST  the page `books:update_sent`, staff
+  /books/{slug}/delete                     GET   the page `books:delete`, staff
+  /books/{slug}/delete                     POST  the page `books:delete_sent`, staff
+  /books/{slug}/borrow                     POST  the page `books:borrow`, staff or signed in
+  /authors/{slug}                          GET   the page `authors:detail`, anyone
+  /sign-in                                 GET   the page `sign_in`
+  /account                                 GET   the page `account`, signed in, personal
+  /contact                                 POST  the page `contact`

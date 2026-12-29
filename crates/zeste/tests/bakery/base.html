@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <title>{% block title %}La boulangerie{% endblock %}</title>
+</head>
+<body>
+  <nav>{{ menu }}</nav>
+  <main>
+  {%- block content %}{% endblock -%}
+  </main>
+  {% include "footer.html" %}
+</body>
+</html>

@@ -1,0 +1,44 @@
+# zeste diagram
+"auth": {
+  "auth_user": {
+    shape: sql_table
+    style.opacity: 0.5
+  }
+}
+"catalog": {
+  "catalog_author": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "name"
+  }
+  "catalog_book": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "title"
+    "year"
+    "author_id" {constraint: foreign_key}
+    "status"
+  }
+}
+"lending": {
+  "lending_loan": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "book_id" {constraint: foreign_key}
+    "borrower_id" {constraint: foreign_key}
+    "borrowed_on"
+    "returned_on"
+  }
+}
+"catalog"."catalog_book"."author_id" -> "catalog"."catalog_author"."id": "author (books)" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"lending"."lending_loan"."book_id" -> "catalog"."catalog_book"."id": "book (loans)" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"lending"."lending_loan"."borrower_id" -> "auth"."auth_user": "borrower (loans)" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}

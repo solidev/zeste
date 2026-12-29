@@ -1,0 +1,26 @@
+GET /sign-in?next=%2Fbooks%2Fnew
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sign in</title>
+</head>
+<body>
+  <nav><a href="/">Home</a></nav>
+  <main>
+<h1>Sign in</h1>
+<form method="post" action="/auth/token">
+  
+  <label>Name <input name="username"></label>
+  <label>Password <input name="password" type="password"></label>
+  <input type="hidden" name="next" value="/books/new">
+  <button>Sign in</button>
+</form>
+
+  </main>
+</body>
+</html>

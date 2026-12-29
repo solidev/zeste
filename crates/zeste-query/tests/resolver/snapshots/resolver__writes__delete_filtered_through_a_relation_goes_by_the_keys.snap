@@ -1,0 +1,7 @@
+---
+source: crates/zeste-query/tests/resolver/writes.rs
+expression: d.to_sql().unwrap().to_string()
+---
+DELETE FROM "book" AS "t0"
+WHERE "t0"."id" IN (SELECT "t1"."id" FROM "book" AS "t1" INNER JOIN "author" AS "t1__author" ON "t1__author"."id" = "t1"."author_id" WHERE "t1__author"."name" = $1)
+-- [Text("Hugo")]

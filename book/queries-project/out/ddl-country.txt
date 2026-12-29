@@ -1,0 +1,4 @@
+CREATE TABLE "lab_country" (
+    "code" character varying(2) PRIMARY KEY,
+    "name" text NOT NULL
+);

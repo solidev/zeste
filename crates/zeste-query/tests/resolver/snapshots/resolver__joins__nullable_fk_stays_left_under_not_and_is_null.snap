@@ -1,0 +1,9 @@
+---
+source: crates/zeste-query/tests/resolver/joins.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id"
+FROM "book" AS "t0"
+LEFT JOIN "author" AS "editor" ON "editor"."id" = "t0"."editor_id"
+WHERE ("editor"."name" = $1) IS NOT TRUE AND "editor"."country_id" IS NULL
+-- [Text("Hetzel")]

@@ -1,0 +1,13 @@
+[package]
+name = "zeste-translate-library"
+description = "zeste-translate's tests: a library's catalogue, written in English, matched by code from an application whose languages it does not know"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+# A library: built for other workspaces, its catalogues matched by code.
+[package.metadata.zeste]
+source_language = "en"
+
+[dependencies]
+zeste = { path = "../../../zeste", default-features = false, features = ["translate"] }

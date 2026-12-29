@@ -1,0 +1,6 @@
+error[E0308]: `?` operator has incompatible types
+   --> src/trees.rs:121:30
+121 |     let _: Vec<(i64, i64)> = db.rows(&Region::ancestry(vec![3, 4]).with_start()).await?;
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Vec<(i64, i64)>`, found `Vec<(Id<...>, ...)>`
+    = note: `?` operator cannot convert from `Vec<(zeste::prelude::Id<TableKey<13862559719924658106, i64>>, zeste::prelude::Id<TableKey<13862559719924658106, i64>>)>` to `Vec<(i64, i64)>`
+    = note: expected struct `Vec<(i64, i64)>`

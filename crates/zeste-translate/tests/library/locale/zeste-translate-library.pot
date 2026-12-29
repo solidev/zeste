@@ -1,0 +1,23 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/lib.rs
+msgid "Hello {name}"
+msgstr ""
+
+#: src/lib.rs
+msgid "{n:>3} on the shelf"
+msgstr ""
+
+#: src/lib.rs
+msgid "Shelf"
+msgstr ""
+
+#: src/lib.rs
+msgid "{n} book left"
+msgid_plural "{n} books left"
+msgstr[0] ""
+msgstr[1] ""

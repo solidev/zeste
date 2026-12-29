@@ -1,0 +1,6 @@
+error[E0277]: `zeste::prelude::Query<Station, (zeste::prelude::Id<TableKey<11418860347264034834, i64>>,)>` and `zeste::prelude::Query<Region, (std::string::String,)>` are not two branches of one union
+   --> src/ctes.rs:186:65
+186 |     let _ = Query::<Station>::new().select(Station::id()).union(Query::<Region>::new().select(Region::name()));
+    |                                                           ----- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ they do not read the same rows
+    |                                                           |
+    |                                                           required by a bound introduced by this call

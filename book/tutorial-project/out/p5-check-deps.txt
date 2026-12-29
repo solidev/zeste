@@ -1,0 +1,12 @@
+$ zeste check
+error[E0432]: unresolved import `catalog_models`
+ --> crates/lending/lending-api/src/loans/views.rs:3:5
+  |
+3 | use catalog_models::{Book, BookStatus};
+  |     ^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `catalog_models`
+  |
+  = help: if you wanted to use a crate named `catalog_models`, use `cargo add catalog_models` to add it to your `Cargo.toml`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `lending-api` (lib) due to 1 previous error
+[exit 101]

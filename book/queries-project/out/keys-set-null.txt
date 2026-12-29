@@ -1,0 +1,5 @@
+error: `on_delete = set_null` needs a nullable key: make the field an `Option`
+   --> src/lab.rs:209:110
+209 | #[derive(Debug, Clone, Model)] #[model(table = "lab_n2")] pub struct N2 { pub id: i64, #[fk(Tag, on_delete = set_null)] pub tag_id:...
+    |                                                                                                              ^^^^^^^^
+

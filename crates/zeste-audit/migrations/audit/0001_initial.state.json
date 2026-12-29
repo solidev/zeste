@@ -1,0 +1,96 @@
+{
+  "tables": [
+    {
+      "name": "zeste_audit",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "timestamp",
+          "sql_type": "timestamp with time zone"
+        },
+        {
+          "name": "method",
+          "sql_type": "character varying(10)"
+        },
+        {
+          "name": "url",
+          "sql_type": "character varying(4096)"
+        },
+        {
+          "name": "resource",
+          "sql_type": "character varying(255)"
+        },
+        {
+          "name": "operation",
+          "sql_type": "character varying(50)"
+        },
+        {
+          "name": "object",
+          "sql_type": "character varying(255)",
+          "nullable": true
+        },
+        {
+          "name": "params",
+          "sql_type": "jsonb"
+        },
+        {
+          "name": "status",
+          "sql_type": "integer"
+        },
+        {
+          "name": "duration",
+          "sql_type": "bigint"
+        },
+        {
+          "name": "user_id",
+          "sql_type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "ips",
+          "sql_type": "character varying(45)[]"
+        },
+        {
+          "name": "user_agent",
+          "sql_type": "text",
+          "nullable": true
+        },
+        {
+          "name": "referrer",
+          "sql_type": "character varying(1024)",
+          "nullable": true
+        },
+        {
+          "name": "data",
+          "sql_type": "jsonb",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "zeste_audit_timestamp_idx",
+          "columns": [
+            "timestamp"
+          ]
+        },
+        {
+          "name": "zeste_audit_user_id_idx",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "zeste_audit_resource_timestamp_idx",
+          "columns": [
+            "resource",
+            "timestamp"
+          ]
+        }
+      ]
+    }
+  ]
+}

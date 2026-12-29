@@ -1,0 +1,6 @@
+GET /account
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: private, no-store
+
+<p>Signed in as user 1, a member.</p>

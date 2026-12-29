@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="{{ frame.lang }}">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}{{ tr!(self.frame, "La bibliothèque") }}{% endblock %}</title>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  {{ frame.menu }}
+  <main>
+  {%- block content %}{% endblock %}
+  </main>
+  {% if frame.signed_in %}<p>{{ tr!(self.frame, "Vous êtes connecté.") }}</p>{% endif %}
+</body>
+</html>

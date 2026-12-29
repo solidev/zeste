@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<form method="post" action="{{ action }}">
+  <input name="name" value="{{ name }}">
+  {% if let Some(error) = errors.name %}<p class="error">{{ error }}</p>{% endif %}
+  <input name="count" value="{{ count }}">
+  {% if let Some(error) = errors.count %}<p class="error">{{ error }}</p>{% endif %}
+  <button>Commander</button>
+</form>
+{% endblock %}

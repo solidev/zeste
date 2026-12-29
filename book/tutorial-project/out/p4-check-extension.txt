@@ -1,0 +1,4 @@
+$ zeste check
+/books: its search needs the extension `unaccent`, which no domain declares: add `.extension("unaccent")` to the domain of its models
+error: the resources need extensions no domain declares, have options no plugin reads, paths taken twice, operations that do not say who may call them, or orderings a cursor cannot follow
+[exit 1]

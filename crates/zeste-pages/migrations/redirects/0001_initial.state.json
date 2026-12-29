@@ -1,0 +1,25 @@
+{
+  "tables": [
+    {
+      "name": "zeste_redirect",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "character varying(2048)",
+          "primary_key": true,
+          "manual_key": true
+        },
+        {
+          "name": "target",
+          "sql_type": "character varying(2048)",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "sql_type": "integer",
+          "default": "301"
+        }
+      ]
+    }
+  ]
+}

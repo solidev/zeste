@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Hello {name}"
+msgstr "Bonjour {name}"
+
+msgid "Shelf"
+msgstr "Rayon"
+
+msgid "{n} book left"
+msgid_plural "{n} books left"
+msgstr[0] "{n} livre restant"
+msgstr[1] "{n} livres restants"

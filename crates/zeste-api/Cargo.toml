@@ -1,0 +1,77 @@
+[package]
+name = "zeste-api"
+description = "zeste's HTTP layer: resources, serializers, inputs, filters, pagination, permissions, OpenAPI, on actix-web or axum"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["rest", "api", "openapi", "django", "zeste"]
+categories = ["web-programming::http-server"]
+# Not in the archive: the tests, which run in the workspace.
+exclude = ["/tests"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+# A library's catalogue (zeste's messages to clients, in English, its
+# translations in `locale/`): matched by the language's code, built for
+# any application's languages.
+[package.metadata.zeste]
+source_language = "en"
+
+[features]
+# The pipeline knows no web framework. Each adapter is a feature; both can be
+# enabled at once.
+default = []
+actix = ["dep:actix-web", "dep:actix-cors"]
+axum = ["dep:axum", "dep:tower-http"]
+# `numeric` fields in inputs and outputs.
+decimal = ["zeste-db/decimal"]
+# Nested routes: `zeste::api::nesting`.
+nested-routes = []
+# Trigram similarity (zeste-query's): `check` wants `pg_trgm` declared.
+trigram = []
+# pgvector (`zeste check` wants the extension `vector`).
+vector = ["zeste-query/vector"]
+# Languages: a request's (`Application::languages`, `ctx.langs()`).
+i18n = ["zeste-query/i18n"]
+
+[dependencies]
+zeste-query = { workspace = true, features = ["postgres"] }
+# zeste's own messages (`Msg`): `#[derive(Translate)]`, its `locale/`.
+zeste-macros = { workspace = true, features = ["translate"] }
+zeste-db = { workspace = true, features = ["postgres"] }
+actix-web = { workspace = true, optional = true }
+axum = { workspace = true, optional = true }
+# CORS (`cors`), applied by each adapter around the whole application.
+tower-http = { version = "0.6", optional = true, features = ["cors"] }
+actix-cors = { version = "0.7", optional = true }
+serde.workspace = true
+serde_json.workspace = true
+# Where a JSON field's value did not read: its key's error.
+serde_path_to_error = "0.1"
+jiff.workspace = true
+form_urlencoded = "1"
+tracing.workspace = true
+# Files sent in a form or in JSON: their content, and their key.
+base64 = "0.22"
+sha1 = "0.10"
+# The questions a command asks (`createsuperuser`), a password without echo.
+rpassword = "7.4"
+# A body sent as it is made (`Answer::streamed`): its pieces.
+bytes = "1"
+futures-core = "0.3"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+# Server-sent events: the keep-alive and the end of a stream; an upload
+# written to a file as it comes (`Part::save_to`), a body handed over from
+# actix-web's thread (`sync`).
+tokio = { version = "1", features = ["time", "fs", "io-util", "sync"] }
+# A multipart body read as it comes (`Uploads`): axum's own parser.
+multer = "3"
+
+[dev-dependencies]
+insta.workspace = true

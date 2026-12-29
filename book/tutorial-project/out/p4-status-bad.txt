@@ -1,0 +1,8 @@
+GET /books?status=lost
+status: 400
+{"status":["Enter a valid value."]}
+{
+  "status": [
+    "Enter a valid value."
+  ]
+}

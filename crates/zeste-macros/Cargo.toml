@@ -1,0 +1,44 @@
+[package]
+name = "zeste-macros"
+description = "zeste's derives and attribute macros: models, resources, serializers, inputs, filters, pages, translations"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["derive", "macro", "orm", "zeste"]
+categories = ["development-tools::procedural-macro-helpers", "web-programming"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+[lib]
+proc-macro = true
+
+[features]
+# `nested(..)` on `#[resource]`: refused with a sentence without it.
+nested-routes = []
+# `similar(..)` on `#[resource]`: refused with a sentence without it.
+vector = []
+# `#[embed]` and `#[embeddings]` on a model: refused with a sentence without it.
+embed = []
+# `#[zeste::i18n]`, `#[derive(Languages)]`, `i18n = one`: refused with a
+# sentence without it.
+i18n = []
+# `tr!`, `#[derive(Translate)]`, `#[derive(HasLanguage)]`, choices'
+# labels translated: the catalogues (`locale/<code>.po`) read when the code
+# compiles, by zeste-po. On for every application: zeste-api's own messages
+# are translated (a library's catalogue, needing no languages).
+translate = ["dep:zeste-po"]
+
+[dependencies]
+zeste-po = { workspace = true, optional = true }
+syn = { version = "2", features = ["full"] }
+quote = "1"
+proc-macro2 = { version = "1", features = ["span-locations"] }
+
+[dev-dependencies]
+zeste-query = { path = "../zeste-query" }

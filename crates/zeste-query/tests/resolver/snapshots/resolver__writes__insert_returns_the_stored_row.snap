@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/writes.rs
+expression: i.to_sql().unwrap().to_string()
+---
+INSERT INTO "book" ("title", "author_id", "editor_id")
+VALUES ($1, $2, NULL)
+RETURNING "id", "title", "author_id", "editor_id"
+-- [Text("Notre-Dame"), Int(3)]

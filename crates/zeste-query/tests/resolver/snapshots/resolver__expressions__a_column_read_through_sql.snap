@@ -1,0 +1,7 @@
+---
+source: crates/zeste-query/tests/resolver/expressions.rs
+expression: sql(q.clone())
+---
+SELECT "t0"."id", ST_AsGeoJSON("t0"."geom")::jsonb AS "geom"
+FROM "zone" AS "t0"
+WHERE "t0"."geom" IS NOT NULL

@@ -1,0 +1,7 @@
+---
+source: crates/zeste-query/tests/resolver/writes.rs
+expression: sql(q)
+---
+SELECT DISTINCT ON ("t0"."author_id") "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id"
+FROM "book" AS "t0"
+ORDER BY "t0"."author_id", "t0"."title" DESC

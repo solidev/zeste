@@ -1,0 +1,31 @@
+# zeste-translate's tests: the Spanish of some of their texts (the others
+# fall back to the master's).
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Ingrédients"
+msgstr "Ingredientes"
+
+msgid "{n} pain restant"
+msgid_plural "{n} pains restants"
+msgstr[0] "{n} pan restante"
+msgstr[1] "{n} panes restantes"
+
+msgid "accueil.intro"
+msgstr "Un primer párrafo."
+
+# The mistakes of tr_checks.rs.
+msgid "{n} erreur"
+msgid_plural "{n} erreurs"
+msgstr[0] "{n} error"
+
+msgid "accueil.retard"
+msgid_plural "accueil.retard"
+msgstr[0] "Tiene {n} libro con retraso."
+msgstr[1] "Tiene {n} libros con retraso."
+
+msgid "Ouvert"
+msgstr "Abierto"

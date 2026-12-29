@@ -1,0 +1,43 @@
+[package]
+name = "zeste-mail"
+description = "zeste's mail: SMTP, Mailgun, console or file, templates, delivery events, a log"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["mail", "smtp", "mailgun", "email", "zeste"]
+categories = ["email", "web-programming"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+smtp = ["lettre/smtp-transport", "lettre/tokio1-rustls", "lettre/aws-lc-rs", "lettre/webpki-roots", "lettre/pool"]
+mailgun = ["dep:reqwest", "dep:hmac", "dep:sha2"]
+# Mail queued and sent by a job (`SendMail`, `Mailer::queue`).
+jobs = ["dep:zeste-jobs"]
+# A test's outbox (`t.mail()`).
+testing = ["zeste-core/testing"]
+
+[dependencies]
+zeste-core = { workspace = true, features = ["postgres"] }
+zeste-jobs = { workspace = true, optional = true }
+lettre = { version = "0.11.23", default-features = false, features = ["builder"] }
+minijinja = { version = "2.24", features = ["serde"] }
+tokio = { workspace = true, features = ["net", "sync", "time", "rt", "fs"] }
+tracing.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+# An attachment's bytes in JSON (a queued mail's row).
+base64 = "0.22"
+jiff.workspace = true
+reqwest = { version = "0.13", optional = true, default-features = false, features = ["rustls", "multipart", "json"] }
+hmac = { version = "0.13", optional = true }
+sha2 = { version = "0.11", optional = true }
+
+[dev-dependencies]
+tokio.workspace = true

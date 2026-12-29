@@ -1,0 +1,11 @@
+[package]
+name = "lending-models"
+description = "lending: the models"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+zeste-auth.workspace = true
+catalog-models = { path = "../../catalog/catalog-models" }
+zeste.workspace = true

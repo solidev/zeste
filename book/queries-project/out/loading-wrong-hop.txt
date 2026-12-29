@@ -1,0 +1,6 @@
+error[E0308]: mismatched types
+  --> src/loading.rs:77:48
+77 |     let _ = db.load_m2m(Query::<Train>::new(), &USER_GROUPS, [3]).await?;
+   |                --------                        ^^^^^^^^^^^^ expected `&Link<_, Train>`, found `&Link<User, Group>`
+   |                |
+   |                arguments to this method are incorrect

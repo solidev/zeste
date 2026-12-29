@@ -1,0 +1,9 @@
+POST /books {"title": "A Wizard of Earthsea", "year": 1968, "author": 2}
+status: 201
+{"id":3,"title":"A Wizard of Earthsea","year":1968,"author":2}
+{
+  "id": 3,
+  "title": "A Wizard of Earthsea",
+  "year": 1968,
+  "author": 2
+}

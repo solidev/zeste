@@ -1,0 +1,128 @@
+{
+  "tables": [
+    {
+      "name": "zeste_job_run",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "job",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "args",
+          "sql_type": "jsonb"
+        },
+        {
+          "name": "run_at",
+          "sql_type": "timestamp with time zone"
+        },
+        {
+          "name": "scheduled_for",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "priority",
+          "sql_type": "integer",
+          "default": "0"
+        },
+        {
+          "name": "state",
+          "sql_type": "character varying(10)",
+          "default": "'queued'"
+        },
+        {
+          "name": "attempt",
+          "sql_type": "integer",
+          "default": "0"
+        },
+        {
+          "name": "worker",
+          "sql_type": "character varying(100)",
+          "nullable": true
+        },
+        {
+          "name": "lease_until",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "started",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "finished",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "error",
+          "sql_type": "text",
+          "nullable": true
+        },
+        {
+          "name": "notes",
+          "sql_type": "text",
+          "nullable": true
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        }
+      ],
+      "uniques": [
+        {
+          "name": "zeste_job_run_job_scheduled_for_key",
+          "columns": [
+            "job",
+            "scheduled_for"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "zeste_job_run_job_idx",
+          "columns": [
+            "job"
+          ]
+        },
+        {
+          "name": "zeste_job_run_state_run_at_idx",
+          "columns": [
+            "state",
+            "run_at"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zeste_job_state",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "job",
+          "sql_type": "character varying(200)",
+          "unique": "zeste_job_state_job_key"
+        },
+        {
+          "name": "value",
+          "sql_type": "jsonb"
+        },
+        {
+          "name": "updated",
+          "sql_type": "timestamp with time zone"
+        }
+      ]
+    }
+  ]
+}

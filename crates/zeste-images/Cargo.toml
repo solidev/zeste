@@ -1,0 +1,25 @@
+[package]
+name = "zeste-images"
+description = "zeste's images: their size read at upload, galleries, logos, resized copies"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["images", "thumbnail", "upload", "resize", "zeste"]
+categories = ["multimedia::images", "web-programming"]
+
+[dependencies]
+zeste-core = { workspace = true, features = ["postgres", "behaviours"] }
+zeste-storage.workspace = true
+tokio = { workspace = true, features = ["net", "sync", "time", "rt"] }
+tracing.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
+webp = { version = "0.3.1", default-features = false }
+
+[dev-dependencies]
+tokio.workspace = true

@@ -1,0 +1,7 @@
+DELETE /authors/1
+status: 409
+{"detail":"This object cannot be deleted: catalog_book still refers to it.","referenced_by":"catalog_book"}
+{
+  "detail": "This object cannot be deleted: catalog_book still refers to it.",
+  "referenced_by": "catalog_book"
+}

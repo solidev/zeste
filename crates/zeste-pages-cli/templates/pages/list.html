@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}@TITLE@{% endblock %}
+{% block content %}
+<h1>@TITLE@</h1>
+<p><a href="{{ new }}">New</a></p>
+<form><input name="search" value="{{ list.search }}"><button>Search</button></form>
+<ul>
+{%- for line in list.rows %}
+  <li><a href="{{ line.url }}">{{ line.label }}</a></li>
+{%- else %}
+  <li>None.</li>
+{%- endfor %}
+</ul>
+{% if let Some(url) = list.prev_url() %}<a href="{{ url }}">←</a>{% endif %}
+page {{ list.nav.page }}
+{% if let Some(url) = list.next_url() %}<a href="{{ url }}">→</a>{% endif %}
+{% endblock %}

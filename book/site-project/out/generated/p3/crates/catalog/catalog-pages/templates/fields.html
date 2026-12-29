@@ -1,0 +1,44 @@
+{#- A form's fields, each with its label, its value sent back escaped,
+    and its error. -#}
+{% macro text(form, name, label) %}
+<label>{{ label }} <input name="{{ name }}" value="{{ form.value(name) }}"></label>
+{%- if let Some(error) = form.error(name) %}<p class="error">{{ error }}</p>{% endif %}
+{% endmacro %}
+
+{#- A checkbox: listed in `unchecked`, so that unticked it is `false`. -#}
+{% macro checkbox(form, name, label) %}
+<input type="hidden" name="unchecked" value="{{ name }}">
+<label><input type="checkbox" name="{{ name }}" value="true"{% if form.checked(name) %} checked{% endif %}> {{ label }}</label>
+{%- if let Some(error) = form.error(name) %}<p class="error">{{ error }}</p>{% endif %}
+{% endmacro %}
+
+{#- An input of a kind the browser checks and helps with: `date`,
+    `datetime-local`, `number` (`step` "1", or "any" for a decimal). -#}
+{% macro typed(form, name, label, kind, step) %}
+<label>{{ label }} <input type="{{ kind }}" name="{{ name }}" value="{{ form.value(name) }}"{% if !step.is_empty() %} step="{{ step }}"{% endif %}></label>
+{%- if let Some(error) = form.error(name) %}<p class="error">{{ error }}</p>{% endif %}
+{% endmacro %}
+
+{#- A key: one row among `options` (its key, its label); `empty` adds a
+    choice of none (a key that may be null). -#}
+{% macro select(form, name, label, options, empty) %}
+<label>{{ label }} <select name="{{ name }}">
+  {%- if empty %}<option value="">—</option>{% endif %}
+  {%- for (value, text) in options %}
+  <option value="{{ value }}"{% if form.selected(name, value) %} selected{% endif %}>{{ text }}</option>
+  {%- endfor %}
+</select></label>
+{%- if let Some(error) = form.error(name) %}<p class="error">{{ error }}</p>{% endif %}
+{% endmacro %}
+
+{#- Many keys (a many-to-many): listed in `unchecked`, so that none
+    selected empties it. -#}
+{% macro select_many(form, name, label, options) %}
+<input type="hidden" name="unchecked" value="{{ name }}">
+<label>{{ label }} <select name="{{ name }}" multiple>
+  {%- for (value, text) in options %}
+  <option value="{{ value }}"{% if form.selected(name, value) %} selected{% endif %}>{{ text }}</option>
+  {%- endfor %}
+</select></label>
+{%- if let Some(error) = form.error(name) %}<p class="error">{{ error }}</p>{% endif %}
+{% endmacro %}

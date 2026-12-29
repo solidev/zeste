@@ -1,0 +1,16 @@
+[package]
+name = "network-api"
+description = "Railway sample, network: the resources"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste = { workspace = true, features = ["markdown", "images"] }
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+network-models = { path = "../../network/network-models" }
+accounts-models = { path = "../../accounts/accounts-models" }
+network-shared = { path = "../network-shared" }
+timetable-models = { path = "../../timetable/timetable-models" }

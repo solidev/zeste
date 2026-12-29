@@ -1,0 +1,13 @@
+[package]
+name = "booking-models"
+description = "Railway sample, booking: the models"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste.workspace = true
+jiff.workspace = true
+accounts-models = { path = "../../accounts/accounts-models" }
+fleet-models = { path = "../../fleet/fleet-models" }
+timetable-models = { path = "../../timetable/timetable-models" }

@@ -1,0 +1,3 @@
+("PAR – Paris Montparnasse", 28, None)
+("REN – Rennes", 10, Some("Rennes"))
+("BRE – Brest", 10, Some("Brest"))

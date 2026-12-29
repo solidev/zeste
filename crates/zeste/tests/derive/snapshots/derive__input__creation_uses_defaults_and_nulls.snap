@@ -1,0 +1,8 @@
+---
+source: crates/zeste/tests/derive/input.rs
+expression: insert.to_sql().unwrap().to_string()
+---
+INSERT INTO "lib_book" ("title", "type", "pages", "author_id", "edited_by")
+VALUES ($1, $2, $3, $4, NULL)
+RETURNING "id", "title", "type", "pages", "rating", "keywords", "author_id", "edited_by"
+-- [Text("Germinal"), Text("novel"), Int(592), Int(4)]

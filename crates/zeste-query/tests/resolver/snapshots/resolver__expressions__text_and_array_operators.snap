@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/expressions.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id"
+FROM "book" AS "t0"
+WHERE unaccent("t0"."title") ILIKE unaccent($1) AND "t0"."genres" @> $2
+-- [Text("%misérables%"), TextArray(["roman", "classique"])]

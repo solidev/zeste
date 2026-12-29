@@ -1,0 +1,9 @@
+timetable
+  /journeys                                GET POST
+  /journeys/{id}                           GET PUT PATCH DELETE
+  /journeys/{id}/rooms                     GET
+  /journeys/{id}/live                      GET
+  /journeys/{id}/delay                     POST
+  /dashboard                               GET POST
+  /dashboard/stations/{station}            GET
+  /signals/departed                        POST

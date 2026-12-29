@@ -1,0 +1,138 @@
+//! The books pages: their list, each one's page, the forms that write
+//! them (a page set, `zeste add pages`). Their templates are beside this
+//! file; `templates/` holds what every page shares (`base.html`,
+//! `fields.html`).
+
+use catalog_models::{Author, AuthorId, Book};
+use zeste::pages::{
+    DetailTemplate, FormState, FormTemplate, ListTemplate, Listed, PageCall, PageError, PageSet,
+};
+use zeste::FilterSet;
+use zeste::prelude::*;
+
+// ANCHOR: filters
+/// What the list can be filtered on: `?available=true`, `?author=2`.
+#[derive(Debug, Default, FilterSet)]
+#[filterset(model = Book)]
+pub struct BookFilters {
+    #[filter(path = Book::available())]
+    pub available: Option<bool>,
+    #[filter(path = Book::author_id(), alias = "author")]
+    pub author_id: Option<AuthorId>,
+}
+// ANCHOR_END: filters
+
+/// What a form writes of a book: generated from the model's columns,
+/// as a resource's input.
+#[zeste::input(model = Book, fields = all)]
+pub struct BookForm;
+
+// ANCHOR: set
+/// Everyone may read the books; the staff writes them.
+#[derive(PageSet)]
+#[pages(
+    model = Book,
+    path = "books",
+    name = "books",
+    lookup = slug,
+    input = BookForm,
+    filters = BookFilters,
+    list(template = BookList, page_size = 3),
+    detail(template = BookDetail),
+    create(template = BookEdit),
+    update(template = BookEdit),
+    delete(template = BookDelete),
+)]
+#[rule(staff)]
+#[rule(anyone, actions(list, detail))]
+#[search(Book::title())]
+#[ordering(by(title, year), default("title"))]
+pub struct BookPages;
+// ANCHOR_END: set
+
+// ANCHOR: list
+/// The list: a line per book, its URL written.
+#[zeste::template("list.html")]
+pub struct BookList {
+    pub list: Listed<Line>,
+    pub new: String,
+}
+
+/// A book as the list shows it.
+pub struct Line {
+    pub url: String,
+    pub title: String,
+    pub year: i32,
+}
+
+impl ListTemplate<Book> for BookList {
+    async fn new(list: Listed<Book>, page: &PageCall) -> Result<Self, PageError> {
+        let list = list.map(|book| Line {
+            url: url(page, "detail", &book),
+            title: book.title,
+            year: book.year,
+        });
+        let new = page.url("books:create", &[]);
+        Ok(BookList { list, new })
+    }
+}
+// ANCHOR_END: list
+
+// ANCHOR: detail
+/// A book's page: the book, who wrote it, the links to change it.
+#[zeste::template("detail.html")]
+pub struct BookDetail {
+    pub book: Book,
+    pub author: Author,
+    pub author_url: String,
+    pub edit: String,
+    pub delete: String,
+}
+
+impl DetailTemplate<Book> for BookDetail {
+    async fn new(book: Book, page: &PageCall) -> Result<Self, PageError> {
+        let query = Query::<Author>::new().filter(Author::id().eq(book.author_id));
+        let author = page.ctx.db.first(&query).await?.ok_or(PageError::NotFound)?;
+        let author_url = page.url("authors:detail", &[("slug", &author.slug)]);
+        let (edit, delete) = (url(page, "update", &book), url(page, "delete", &book));
+        Ok(BookDetail { book, author, author_url, edit, delete })
+    }
+}
+// ANCHOR_END: detail
+
+/// The form that creates a book, or changes one.
+#[zeste::template("form.html")]
+pub struct BookEdit {
+    pub form: FormState,
+    /// The authors to choose among: (key, name).
+    pub authors: Vec<(String, String)>,
+}
+
+impl FormTemplate<Book> for BookEdit {
+    async fn new(form: FormState, _: Option<Book>, page: &PageCall) -> Result<Self, PageError> {
+        // Every author, by name: a library has some hundreds.
+        let authors = page.ctx.db.all(&Query::<Author>::new().order_by([Author::name().asc()])).await?;
+        let authors = authors
+            .into_iter()
+            .map(|a| (zeste::pages::set::key_text(&a), a.name))
+            .collect();
+        Ok(BookEdit { form, authors })
+    }
+}
+
+/// The page that asks to confirm a deletion.
+#[zeste::template("delete.html")]
+pub struct BookDelete {
+    pub book: Book,
+}
+
+impl DetailTemplate<Book> for BookDelete {
+    async fn new(book: Book, _: &PageCall) -> Result<Self, PageError> {
+        Ok(BookDelete { book })
+    }
+}
+
+/// The URL of the page `name` of a book: by its slug.
+fn url(page: &PageCall, name: &str, book: &Book) -> String {
+    page.url(&format!("books:{name}"), &[("slug", &book.slug)])
+}

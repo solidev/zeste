@@ -1,0 +1,11 @@
+{
+  "code": "PAR",
+  "standing": "answered",
+  "replies": {
+    "The lift is out of order": [
+      "Repaired on Monday",
+      "Out of order again"
+    ]
+  },
+  "latest": "Out of order again"
+}

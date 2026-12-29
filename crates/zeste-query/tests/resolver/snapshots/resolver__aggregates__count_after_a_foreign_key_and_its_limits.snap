@@ -1,0 +1,7 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(q)
+---
+SELECT (SELECT COUNT(*) FROM "book" AS "t1" WHERE "t1"."author_id" = "author"."id") AS "siblings"
+FROM "book" AS "t0"
+INNER JOIN "author" AS "author" ON "author"."id" = "t0"."author_id"

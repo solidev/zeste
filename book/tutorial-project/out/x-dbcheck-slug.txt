@@ -1,0 +1,5 @@
+$ zeste dbcheck
+catalog_book.status: 1 rows hold a value that is not a choice, and cannot be read: `lost` (1)
+books: `group("librarains")` matches none of the 1 groups: nobody is let in by it
+error: 1 columns hold values their type cannot read: add `#[choice(other)] Other(String)` to the type to keep them, or correct the rows
+[exit 1]

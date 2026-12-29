@@ -1,0 +1,6 @@
+POST /loans/3/give_back
+status: 404
+{"detail":"Not found."}
+{
+  "detail": "Not found."
+}

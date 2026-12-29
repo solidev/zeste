@@ -1,0 +1,5 @@
+error: a foreign key field is named `<relation>_id`, or the relation is given: #[fk(Target, name = relation)]
+   --> src/lab.rs:209:103
+209 | #[derive(Debug, Clone, Model)] #[model(table = "lab_o2")] pub struct O2 { pub id: i64, #[fk(Tag)] pub owner: i64 }
+    |                                                                                                       ^^^^^
+

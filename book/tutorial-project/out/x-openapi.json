@@ -1,0 +1,3098 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Library",
+    "version": "0.1.0"
+  },
+  "tags": [
+    {
+      "name": "books",
+      "x-displayName": "Books",
+      "description": "Everyone reads the books; the staff writes them."
+    },
+    {
+      "name": "authors",
+      "x-displayName": "Authors",
+      "description": "Everyone reads the authors; the staff writes them."
+    },
+    {
+      "name": "loans",
+      "x-displayName": "Loans",
+      "description": "Members borrow books and give them back; librarians see every loan."
+    },
+    {
+      "name": "auth",
+      "x-displayName": "Signing in",
+      "description": "Tokens, by a password or a code sent by mail: send the access token as `Authorization: Bearer <access>`. Who the signed-in user is, their password, signing out."
+    }
+  ],
+  "x-tagGroups": [
+    {
+      "name": "catalog",
+      "tags": [
+        "books",
+        "authors"
+      ]
+    },
+    {
+      "name": "lending",
+      "tags": [
+        "loans"
+      ]
+    },
+    {
+      "name": "Signing in",
+      "tags": [
+        "auth"
+      ]
+    }
+  ],
+  "paths": {
+    "/books": {
+      "get": {
+        "operationId": "books_list",
+        "summary": "List books",
+        "tags": [
+          "books"
+        ],
+        "x-allowed": [
+          "staff",
+          "anyone"
+        ],
+        "description": "A page of the books, filtered, searched and ordered by the parameters.\n\nAnyone may call it.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The page number, from 1, or `last`."
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "maximum": 50000
+            },
+            "description": "How many objects a page holds: 100 by default, 50000 at most."
+          },
+          {
+            "name": "ordering",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated, `-` for descending. One of: id, title, year. Default: title."
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Every word must be found."
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          },
+          {
+            "name": "author",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "`?author=2`: the books of one author."
+          },
+          {
+            "name": "published_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "`?published_after=1970`"
+          },
+          {
+            "name": "published_before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "`?published_before=1970`"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "available",
+                "withdrawn"
+              ],
+              "x-enum-descriptions": [
+                "Available",
+                "Withdrawn"
+              ],
+              "description": "`available`: Available; `withdrawn`: Withdrawn"
+            },
+            "description": "`?status=withdrawn`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_of_BookOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "books_create",
+        "summary": "Create a book",
+        "tags": [
+          "books"
+        ],
+        "x-allowed": [
+          "staff"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Creates an object from the body, and answers it as it is then read.\n\nWho may call it: staff.",
+        "parameters": [
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The object created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/books/{id}": {
+      "get": {
+        "operationId": "books_retrieve",
+        "summary": "Retrieve a book",
+        "tags": [
+          "books"
+        ],
+        "x-allowed": [
+          "staff",
+          "anyone"
+        ],
+        "description": "One object, by its key.\n\nAnyone may call it.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "books_update",
+        "summary": "Replace a book",
+        "tags": [
+          "books"
+        ],
+        "x-allowed": [
+          "staff"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Replaces the object's fields with the body's, sent whole as for a creation, and answers the object afterwards.\n\nWho may call it: staff.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The object afterwards.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "books_partial_update",
+        "summary": "Change a book",
+        "tags": [
+          "books"
+        ],
+        "x-allowed": [
+          "staff"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Changes the fields the body sends, and answers the object afterwards.\n\nWho may call it: staff.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The object afterwards.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "books_destroy",
+        "summary": "Delete a book",
+        "tags": [
+          "books"
+        ],
+        "x-allowed": [
+          "staff"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Deletes the object; the answer is empty. Refused (409) while rows that are not deleted with it point to it.\n\nWho may call it: staff.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted: an empty answer."
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Refused: rows still point to the object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Referenced"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/authors": {
+      "get": {
+        "operationId": "authors_list",
+        "summary": "List authors",
+        "tags": [
+          "authors"
+        ],
+        "x-allowed": [
+          "staff",
+          "anyone"
+        ],
+        "description": "A page of the authors, filtered, searched and ordered by the parameters.\n\nAnyone may call it.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The page number, from 1, or `last`."
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "maximum": 50000
+            },
+            "description": "How many objects a page holds: 100 by default, 50000 at most."
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_of_AuthorOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "authors_create",
+        "summary": "Create an author",
+        "tags": [
+          "authors"
+        ],
+        "x-allowed": [
+          "staff"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Creates an object from the body, and answers it as it is then read.\n\nWho may call it: staff.",
+        "parameters": [
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The object created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/authors/{id}": {
+      "get": {
+        "operationId": "authors_retrieve",
+        "summary": "Retrieve an author",
+        "tags": [
+          "authors"
+        ],
+        "x-allowed": [
+          "staff",
+          "anyone"
+        ],
+        "description": "One object, by its key.\n\nAnyone may call it.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "authors_update",
+        "summary": "Replace an author",
+        "tags": [
+          "authors"
+        ],
+        "x-allowed": [
+          "staff"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Replaces the object's fields with the body's, sent whole as for a creation, and answers the object afterwards.\n\nWho may call it: staff.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The object afterwards.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "authors_partial_update",
+        "summary": "Change an author",
+        "tags": [
+          "authors"
+        ],
+        "x-allowed": [
+          "staff"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Changes the fields the body sends, and answers the object afterwards.\n\nWho may call it: staff.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The object afterwards.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "authors_destroy",
+        "summary": "Delete an author",
+        "tags": [
+          "authors"
+        ],
+        "x-allowed": [
+          "staff"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Deletes the object; the answer is empty. Refused (409) while rows that are not deleted with it point to it.\n\nWho may call it: staff.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted: an empty answer."
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Refused: rows still point to the object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Referenced"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loans": {
+      "get": {
+        "operationId": "loans_list",
+        "summary": "List loans",
+        "tags": [
+          "loans"
+        ],
+        "x-allowed": [
+          "staff",
+          "authenticated"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "A page of the loans, filtered, searched and ordered by the parameters.\n\nWho may call it: staff, authenticated.",
+        "responses": {
+          "200": {
+            "description": "A page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_of_LoanOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The page number, from 1, or `last`."
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "maximum": 50000
+            },
+            "description": "How many objects a page holds: 100 by default, 50000 at most."
+          },
+          {
+            "name": "ordering",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated, `-` for descending. One of: id, borrowed_on. Default: -borrowed_on."
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ]
+      },
+      "post": {
+        "operationId": "loans_create",
+        "summary": "Create a loan",
+        "tags": [
+          "loans"
+        ],
+        "x-allowed": [
+          "staff",
+          "authenticated"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Creates an object from the body, and answers it as it is then read.\n\nWho may call it: staff, authenticated.",
+        "responses": {
+          "201": {
+            "description": "The object created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoanIn"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loans/{id}": {
+      "get": {
+        "operationId": "loans_retrieve",
+        "summary": "Retrieve a loan",
+        "tags": [
+          "loans"
+        ],
+        "x-allowed": [
+          "staff",
+          "authenticated"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "One object, by its key.\n\nWho may call it: staff, authenticated.",
+        "responses": {
+          "200": {
+            "description": "The object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ]
+      },
+      "put": {
+        "operationId": "loans_update",
+        "summary": "Replace a loan",
+        "tags": [
+          "loans"
+        ],
+        "x-allowed": [
+          "staff"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Replaces the object's fields with the body's, sent whole as for a creation, and answers the object afterwards.\n\nWho may call it: staff.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoanIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The object afterwards.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "loans_partial_update",
+        "summary": "Change a loan",
+        "tags": [
+          "loans"
+        ],
+        "x-allowed": [
+          "staff"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Changes the fields the body sends, and answers the object afterwards.\n\nWho may call it: staff.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these fields, comma-separated (and the mandatory ones). Inside a nested field, the same: `client_details[code,logo_details[url]]`, or `client_details.code`. A nested list that takes filters takes them in parentheses, before its selection: `labels_details(type=bio;ids=1,2)[name]`."
+          },
+          {
+            "name": "omit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Not these fields, comma-separated; `client_details[code]` keeps the nested field without `code`."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The default fields and these, comma-separated; `client_details[code]` adds `code` to what the nested field sends, even with `fields`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoanIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The object afterwards.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loans/{id}/give_back": {
+      "post": {
+        "operationId": "loans_give_back",
+        "summary": "Gives the book back: the loan is closed today",
+        "tags": [
+          "loans"
+        ],
+        "x-allowed": [
+          "staff",
+          "authenticated"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Who may call it: staff, authenticated.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The action's answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: a message, or the messages per field or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credentials, or wrong ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or outside what the user may see.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/token": {
+      "post": {
+        "operationId": "auth_token",
+        "summary": "Signs in with a password",
+        "description": "Answers an access token and a refresh token (simplejwt's).\n\nAnyone may call it.",
+        "tags": [
+          "auth"
+        ],
+        "x-allowed": [
+          "anyone"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "description": "The user's name, or an email address."
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "The password."
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ]
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "description": "The user's name, or an email address."
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "The password."
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "access": {
+                      "type": "string",
+                      "description": "The token to send as `Authorization: Bearer <access>`."
+                    },
+                    "refresh": {
+                      "type": "string",
+                      "description": "The token that gets a new access token at `/auth/token/refresh`."
+                    }
+                  },
+                  "required": [
+                    "access",
+                    "refresh"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (`.attempts(..)`, 5 a minute per account and per address by default): `Retry-After` says when one will be let through.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "The seconds to wait before the next attempt.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The messages of each field, by its name.",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No active account with these credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/token/refresh": {
+      "post": {
+        "operationId": "auth_token_refresh",
+        "summary": "A new access token",
+        "description": "From a refresh token that is still valid.\n\nAnyone may call it.",
+        "tags": [
+          "auth"
+        ],
+        "x-allowed": [
+          "anyone"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refresh": {
+                    "type": "string",
+                    "description": "The refresh token."
+                  }
+                },
+                "required": [
+                  "refresh"
+                ]
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refresh": {
+                    "type": "string",
+                    "description": "The refresh token."
+                  }
+                },
+                "required": [
+                  "refresh"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A new access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "access": {
+                      "type": "string",
+                      "description": "The new access token."
+                    }
+                  },
+                  "required": [
+                    "access"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The messages of each field, by its name.",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is invalid, expired, or signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "auth_me",
+        "summary": "The signed-in user",
+        "description": "Who the access token signs in.\n\nWho may call it: authenticated.",
+        "tags": [
+          "auth"
+        ],
+        "x-allowed": [
+          "authenticated"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "username": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "is_staff": {
+                      "type": "boolean"
+                    },
+                    "is_superuser": {
+                      "type": "boolean"
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The slugs of the user's groups."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "username",
+                    "email",
+                    "is_staff",
+                    "is_superuser",
+                    "groups"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in: no access token, or one invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/password": {
+      "post": {
+        "operationId": "auth_password",
+        "summary": "Changes the signed-in user's password",
+        "description": "The old password checked, the new one set: the user's other tokens are refused from then on, and new tokens are answered.\n\nWho may call it: authenticated.",
+        "tags": [
+          "auth"
+        ],
+        "x-allowed": [
+          "authenticated"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "old_password": {
+                    "type": "string",
+                    "description": "The password now."
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "description": "The new password."
+                  }
+                },
+                "required": [
+                  "old_password",
+                  "new_password"
+                ]
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "old_password": {
+                    "type": "string",
+                    "description": "The password now."
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "description": "The new password."
+                  }
+                },
+                "required": [
+                  "old_password",
+                  "new_password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Changed: new tokens.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "access": {
+                      "type": "string",
+                      "description": "The token to send as `Authorization: Bearer <access>`."
+                    },
+                    "refresh": {
+                      "type": "string",
+                      "description": "A refresh token issued after the change."
+                    }
+                  },
+                  "required": [
+                    "detail",
+                    "access",
+                    "refresh"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (`.attempts(..)`, 5 a minute per account and per address by default): `Retry-After` says when one will be let through.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "The seconds to wait before the next attempt.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing, the old password is wrong, or the new one is refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The messages of each field, by its name.",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in: no access token, or one invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "auth_logout",
+        "summary": "Signs out",
+        "description": "The refresh token is refused from then on. The access tokens it gave stay valid until they expire (5 minutes by default).\n\nAnyone may call it.",
+        "tags": [
+          "auth"
+        ],
+        "x-allowed": [
+          "anyone"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refresh": {
+                    "type": "string",
+                    "description": "The refresh token."
+                  }
+                },
+                "required": [
+                  "refresh"
+                ]
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refresh": {
+                    "type": "string",
+                    "description": "The refresh token."
+                  }
+                },
+                "required": [
+                  "refresh"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The messages of each field, by its name.",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is invalid, expired, or signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout/all": {
+      "post": {
+        "operationId": "auth_logout_all",
+        "summary": "Signs out everywhere",
+        "description": "Every refresh token of the signed-in user issued until now is refused. The access tokens stay valid until they expire (5 minutes by default).\n\nWho may call it: authenticated.",
+        "tags": [
+          "auth"
+        ],
+        "x-allowed": [
+          "authenticated"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed out everywhere.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in: no access token, or one invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthorIn": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "AuthorOut": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Always sent."
+          },
+          "books_count": {
+            "type": "integer",
+            "description": "How many books the library has by this author.\n\nOnly sent when asked for, with `fields` or `include`."
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "description": "An author as the API shows it."
+      },
+      "BookIn": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "year": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "withdrawn"
+            ],
+            "x-enum-descriptions": [
+              "Available",
+              "Withdrawn"
+            ],
+            "description": "`available`: Available; `withdrawn`: Withdrawn"
+          },
+          "author": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "year",
+          "author"
+        ]
+      },
+      "BookOut": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Always sent."
+          },
+          "author_details": {
+            "$ref": "#/components/schemas/AuthorOut",
+            "description": "The whole author, when the client asks for it.\n\nOnly sent when asked for, with `fields` or `include`."
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "withdrawn"
+            ],
+            "x-enum-descriptions": [
+              "Available",
+              "Withdrawn"
+            ],
+            "description": "`available`: Available; `withdrawn`: Withdrawn"
+          },
+          "author": {
+            "type": "integer"
+          }
+        },
+        "description": "A book as the API shows it: every column, and its author on request."
+      },
+      "Error": {
+        "type": "object",
+        "description": "A refusal, said in a sentence.",
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ]
+      },
+      "FieldErrors": {
+        "type": "object",
+        "description": "A refusal of the request's fields or parameters: the messages of each, by its name (`non_field_errors` for the whole); a JSON field's, by its keys and indexes.",
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "$ref": "#/components/schemas/FieldErrors"
+            }
+          ]
+        }
+      },
+      "LoanIn": {
+        "type": "object",
+        "properties": {
+          "book": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "book"
+        ]
+      },
+      "LoanOut": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Always sent."
+          },
+          "borrowed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "returned_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Empty while the book is still out."
+          },
+          "book": {
+            "type": "integer"
+          },
+          "borrower": {
+            "type": "integer"
+          }
+        },
+        "description": "A loan as the API shows it."
+      },
+      "Nav": {
+        "type": "object",
+        "description": "Where the page is among the others.",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "description": "How many objects a page holds."
+          },
+          "page": {
+            "type": "integer",
+            "description": "This page's number, from 1."
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The next page's number; null on the last."
+          },
+          "prev": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The previous page's number; null on the first."
+          },
+          "count": {
+            "type": "integer",
+            "description": "How many objects in all the pages."
+          },
+          "pages": {
+            "type": "integer",
+            "description": "How many pages."
+          }
+        },
+        "required": [
+          "size",
+          "page",
+          "next",
+          "prev",
+          "count",
+          "pages"
+        ]
+      },
+      "Page_of_AuthorOut": {
+        "type": "object",
+        "description": "A page of a list.",
+        "properties": {
+          "parameters": {
+            "type": "object",
+            "description": "The names of the query parameters the pagination reads.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "nav": {
+            "$ref": "#/components/schemas/Nav"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuthorOut"
+            }
+          }
+        },
+        "required": [
+          "parameters",
+          "nav",
+          "results"
+        ]
+      },
+      "Page_of_BookOut": {
+        "type": "object",
+        "description": "A page of a list.",
+        "properties": {
+          "parameters": {
+            "type": "object",
+            "description": "The names of the query parameters the pagination reads.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "nav": {
+            "$ref": "#/components/schemas/Nav"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookOut"
+            }
+          }
+        },
+        "required": [
+          "parameters",
+          "nav",
+          "results"
+        ]
+      },
+      "Page_of_LoanOut": {
+        "type": "object",
+        "description": "A page of a list.",
+        "properties": {
+          "parameters": {
+            "type": "object",
+            "description": "The names of the query parameters the pagination reads.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "nav": {
+            "$ref": "#/components/schemas/Nav"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoanOut"
+            }
+          }
+        },
+        "required": [
+          "parameters",
+          "nav",
+          "results"
+        ]
+      },
+      "Referenced": {
+        "type": "object",
+        "description": "A deletion refused: rows still point to the object.",
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "referenced_by": {
+            "type": "string",
+            "description": "The table and column that point to it: `table.column`."
+          }
+        },
+        "required": [
+          "detail",
+          "referenced_by"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

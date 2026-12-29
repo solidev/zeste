@@ -1,0 +1,5 @@
+POST /books/new  title=Dune+Messiah&slug=dune-messiah&year=1969&author=1&unchecked=available&available=true
+302 Found
+content-type: text/html; charset=utf-8
+location: /books/dune-messiah
+cache-control: no-cache

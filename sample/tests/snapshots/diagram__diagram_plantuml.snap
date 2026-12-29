@@ -1,0 +1,148 @@
+---
+source: sample/tests/diagram.rs
+expression: source
+---
+@startuml
+hide circle
+skinparam linetype ortho
+package network {
+  entity network_region {
+    * id <<PK>>
+    --
+    parent_id <<FK>>
+  }
+  entity network_station {
+    * id <<PK>>
+    --
+    * region_id <<FK>>
+    manager_id <<FK>>
+  }
+  entity network_line {
+    * id <<PK>>
+    --
+    logo_id <<FK>>
+  }
+  entity network_image {
+    * id <<PK>>
+  }
+  entity network_note {
+    * id <<PK>>
+    --
+    * station_id <<FK>>
+  }
+  entity network_reply {
+    * id <<PK>>
+    --
+    * note_id <<FK>>
+  }
+  entity network_operator {
+    * code <<PK>>
+  }
+  entity network_line_grant {
+    * id <<PK>>
+    --
+    * target_id <<FK>>
+    user_id <<FK>>
+    group_id <<FK>>
+  }
+  entity network_region_grant {
+    * id <<PK>>
+    --
+    * target_id <<FK>>
+    user_id <<FK>>
+    group_id <<FK>>
+  }
+}
+package accounts {
+  entity accounts_user {
+    * id <<PK>>
+    --
+    home_station_id <<FK>>
+  }
+  entity accounts_group {
+    * id <<PK>>
+  }
+}
+package fleet {
+  entity fleet_train {
+    * id <<PK>>
+    --
+    * depot_id <<FK>>
+  }
+  entity fleet_wagon {
+    * id <<PK>>
+    --
+    * train_id <<FK>>
+  }
+  entity fleet_driver {
+    * id <<PK>>
+    --
+    user_id <<FK>>
+  }
+}
+package timetable {
+  entity timetable_journey {
+    * id <<PK>>
+    --
+    * train_id <<FK>>
+    driver_id <<FK>>
+    * origin_id <<FK>>
+    * destination_id <<FK>>
+  }
+  entity timetable_stop {
+    * id <<PK>>
+    --
+    * journey_id <<FK>>
+    * station_id <<FK>>
+  }
+}
+package booking {
+  entity booking_passenger {
+    * id <<PK>>
+    --
+    user_id <<FK>>
+  }
+  entity booking_goods {
+    * id <<PK>>
+  }
+  entity booking_reservation {
+    * id <<PK>>
+    --
+    * journey_id <<FK>>
+    * wagon_id <<FK>>
+    passenger_id <<FK>>
+    goods_id <<FK>>
+    booked_by_id <<FK>>
+  }
+}
+network_region }o--o| network_region : parent (children) [cascade]
+network_station }o--|| network_region : region (stations) [restrict]
+network_station }o..o| accounts_user : manager (managed_stations) [set_null]
+network_line }o--o| network_image : logo [set_null]
+network_line }o--o{ network_image : images, through network_line_images
+network_note }o--|| network_station : station [cascade]
+network_reply }o--|| network_note : note [cascade]
+network_line_grant }o--|| network_line : target [cascade]
+network_line_grant }o..o| accounts_user : user_id, unfollowed [cascade]
+network_line_grant }o..o| accounts_group : group_id, unfollowed [cascade]
+network_region_grant }o--|| network_region : target [cascade]
+network_region_grant }o..o| accounts_user : user_id, unfollowed [cascade]
+network_region_grant }o..o| accounts_group : group_id, unfollowed [cascade]
+accounts_user }o--o| network_station : home_station (residents) [set_null]
+accounts_user }o--o{ accounts_group : groups, through accounts_user_groups
+fleet_train }o--|| network_station : depot (depot_trains) [restrict]
+fleet_wagon }o--|| fleet_train : train (wagons) [cascade]
+fleet_driver }o--o| accounts_user : user (drivers) [set_null]
+timetable_journey }o--|| fleet_train : train (journeys) [restrict]
+timetable_journey }o--o| fleet_driver : driver (journeys) [set_null]
+timetable_journey }o--|| network_station : origin (departures) [restrict]
+timetable_journey }o--|| network_station : destination (arrivals) [restrict]
+timetable_stop }o--|| timetable_journey : journey (stops) [cascade]
+timetable_stop }o--|| network_station : station (stops) [restrict]
+booking_passenger }o--o| accounts_user : user (passengers) [set_null]
+booking_reservation }o--|| timetable_journey : journey (reservations) [cascade]
+booking_reservation }o--|| fleet_wagon : wagon (reservations) [restrict]
+booking_reservation }o--o| booking_passenger : passenger (reservations) [cascade]
+booking_reservation }o--o| booking_goods : goods (reservations) [cascade]
+booking_reservation }o--o| accounts_user : booked_by (reservations) [set_null]
+@enduml

@@ -1,0 +1,33 @@
+[package]
+name = "services"
+description = "An example of zeste: a scanning lab, and zeste's plugins around it. Accounts of its own, jobs, events pushed to the browser, mail, storage, images, embeddings, a cache, an audit log, metrics, health, the documentation"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste = { workspace = true, features = [
+    "audit",
+    "axum",
+    "behaviours",
+    "cache",
+    "docs",
+    "embed",
+    "events",
+    "health",
+    "images",
+    "jobs",
+    "mail",
+    "markdown",
+    "metrics",
+    "storage",
+] }
+zeste-auth.workspace = true
+futures-util = "0.3"
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# The tests' client, #[zeste::test], the jobs and the mail of a test.
+zeste = { workspace = true, features = ["testing"] }

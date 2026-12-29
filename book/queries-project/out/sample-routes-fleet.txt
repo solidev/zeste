@@ -1,0 +1,5 @@
+fleet
+  /trains                                  GET POST
+  /trains/{id}                             GET PUT PATCH DELETE
+  /trains/{train}/wagons                   GET POST
+  /trains/{train}/wagons/{id}              GET PUT PATCH DELETE

@@ -1,0 +1,9 @@
+POST /loans {"book": 3}
+status: 201
+{"id":2,"borrowed_on":"2026-12-28","returned_on":null,"book":3}
+{
+  "id": 2,
+  "borrowed_on": "2026-12-28",
+  "returned_on": null,
+  "book": 3
+}

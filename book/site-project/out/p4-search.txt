@@ -1,0 +1,33 @@
+GET /books?search=dune
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Books</title>
+</head>
+<body>
+  <nav><a href="/">Home</a></nav>
+  <main>
+<h1>Books</h1>
+
+<form><input name="search" value="dune"><button>Search</button></form>
+<table>
+  <tr><th><a href="/books?search=dune&#38;ordering=-title">Title</a></th>
+      <th><a href="/books?search=dune&#38;ordering=year">Year</a></th></tr>
+  <tr><td><a href="/books/children-of-dune">Children of Dune</a></td><td>1976</td></tr>
+  <tr><td><a href="/books/dune">Dune</a></td><td>1965</td></tr>
+</table>
+<p>
+  
+  page 1 of 1
+  
+</p>
+<p><a href="/books/new">Add a book</a></p>
+
+  </main>
+</body>
+</html>

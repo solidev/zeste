@@ -1,0 +1,1 @@
+[("Bretagne", 1, 2), ("Finistère", 2, 3), ("Occitanie", 1, 4)]

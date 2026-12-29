@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Books{% endblock %}
+
+{% block content %}
+<h1>Books</h1>
+<ul>
+{%- for line in list.rows %}
+  <li><a href="{{ line.url }}">{{ line.title }}</a> ({{ line.year }})</li>
+{%- endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,6 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(q)
+---
+SELECT row_number() OVER (PARTITION BY "t0"."author_id" ORDER BY "t0"."title"), lag("t0"."title", 1) OVER (PARTITION BY "t0"."author_id" ORDER BY "t0"."title"), CAST(SUM("t0"."id") OVER () AS bigint)
+FROM "book" AS "t0"

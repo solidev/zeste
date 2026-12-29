@@ -1,0 +1,3 @@
+$ zeste routes
+(the pages)
+  /                                        GET   the page `home`

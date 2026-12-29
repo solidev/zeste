@@ -1,0 +1,4 @@
+# The askama templates of this crate's tests (tests/templates.rs): `tr!`
+# in a template, as an application's in its crate's `templates/`.
+[general]
+dirs = ["tests/templates"]

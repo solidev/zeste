@@ -1,0 +1,340 @@
+{
+  "extensions": [
+    "unaccent",
+    "vector"
+  ],
+  "objects": [
+    {
+      "kind": "FUNCTION",
+      "name": "normalize_text(text)",
+      "sql": "CREATE FUNCTION normalize_text(text) RETURNS text\n    LANGUAGE sql STABLE STRICT\n    AS $$ SELECT btrim(regexp_replace(upper(unaccent($1)), '\\s+', ' ', 'g')) $$;\n"
+    }
+  ],
+  "enums": [
+    {
+      "name": "record_status",
+      "labels": [
+        "OK",
+        "KO"
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "name": "railway_region",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(100)",
+          "unique": "railway_region_name_key"
+        },
+        {
+          "name": "parent_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "railway_region",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "railway_region_parent_id_fkey",
+            "index": "railway_region_parent_id_idx"
+          }
+        }
+      ]
+    },
+    {
+      "name": "railway_station",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "code",
+          "sql_type": "character varying(8)",
+          "unique": "railway_station_code_key"
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "city",
+          "sql_type": "character varying(100)"
+        },
+        {
+          "name": "platforms",
+          "sql_type": "integer"
+        },
+        {
+          "name": "region_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_region",
+            "column": "id",
+            "name": "railway_station_region_id_fkey",
+            "index": "railway_station_region_id_idx"
+          }
+        },
+        {
+          "name": "status",
+          "sql_type": "record_status",
+          "default": "'OK'"
+        },
+        {
+          "name": "facilities",
+          "sql_type": "jsonb",
+          "default": "'{}'::jsonb"
+        }
+      ]
+    },
+    {
+      "name": "railway_train",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "number",
+          "sql_type": "character varying(10)",
+          "unique": "railway_train_number_key"
+        }
+      ]
+    },
+    {
+      "name": "railway_wagon",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "train_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_train",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "railway_wagon_train_id_fkey",
+            "index": "railway_wagon_train_id_idx"
+          }
+        },
+        {
+          "name": "kind",
+          "sql_type": "character varying(10)"
+        },
+        {
+          "name": "capacity",
+          "sql_type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "railway_journey",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "code",
+          "sql_type": "character varying(20)",
+          "unique": "railway_journey_code_key"
+        },
+        {
+          "name": "train_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_train",
+            "column": "id",
+            "name": "railway_journey_train_id_fkey",
+            "index": "railway_journey_train_id_idx"
+          }
+        },
+        {
+          "name": "origin_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_station",
+            "column": "id",
+            "name": "railway_journey_origin_id_fkey",
+            "index": "railway_journey_origin_id_idx"
+          }
+        },
+        {
+          "name": "departs_at",
+          "sql_type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "name": "railway_reservation",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "journey_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "railway_journey",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "railway_reservation_journey_id_fkey",
+            "index": "railway_reservation_journey_id_idx"
+          }
+        },
+        {
+          "name": "seat",
+          "sql_type": "integer"
+        },
+        {
+          "name": "passenger",
+          "sql_type": "character varying(100)"
+        },
+        {
+          "name": "to_reseat",
+          "sql_type": "boolean",
+          "default": "false"
+        }
+      ],
+      "uniques": [
+        {
+          "name": "one_booking_per_seat",
+          "columns": [
+            "journey_id",
+            "seat"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "library_article",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "body",
+          "sql_type": "text"
+        },
+        {
+          "name": "search",
+          "sql_type": "tsvector",
+          "generated": "to_tsvector('french', name || ' ' || body)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "library_article_search_idx",
+          "columns": [
+            "search"
+          ],
+          "sql": "USING gin (\"search\")"
+        }
+      ]
+    },
+    {
+      "name": "library_article_grant",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "target_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "library_article",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "library_article_grant_target_id_fkey",
+            "index": "library_article_grant_target_id_idx"
+          }
+        },
+        {
+          "name": "user_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "auth_user",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "library_article_grant_user_id_fkey",
+            "index": "library_article_grant_user_id_idx"
+          }
+        },
+        {
+          "name": "group_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "auth_group",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "library_article_grant_group_id_fkey",
+            "index": "library_article_grant_group_id_idx"
+          }
+        },
+        {
+          "name": "permission",
+          "sql_type": "character varying(10)"
+        }
+      ]
+    },
+    {
+      "name": "library_chunk",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "article_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "library_article",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "library_chunk_article_id_fkey",
+            "index": "library_chunk_article_id_idx"
+          }
+        },
+        {
+          "name": "text",
+          "sql_type": "text"
+        },
+        {
+          "name": "embedding",
+          "sql_type": "vector(3)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "library_chunk_embedding_hnsw_idx",
+          "sql": "USING hnsw (\"embedding\" vector_cosine_ops)"
+        }
+      ]
+    }
+  ]
+}

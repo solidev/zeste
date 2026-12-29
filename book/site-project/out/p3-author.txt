@@ -1,0 +1,23 @@
+GET /authors/ursula-le-guin
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ursula K. Le Guin</title>
+</head>
+<body>
+  <nav><a href="/">Home</a></nav>
+  <main>
+<h1>Ursula K. Le Guin</h1>
+<ul>
+  <li><a href="/books/the-left-hand-of-darkness">The Left Hand of Darkness</a></li>
+  <li><a href="/books/the-dispossessed">The Dispossessed</a></li>
+</ul>
+
+  </main>
+</body>
+</html>

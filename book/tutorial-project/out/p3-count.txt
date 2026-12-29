@@ -1,0 +1,29 @@
+GET /authors?include=books_count
+status: 200
+{"parameters":{"page":"page","pagesize":"page_size"},"nav":{"size":100,"page":1,"next":null,"prev":null,"count":2,"pages":1},"results":[{"id":1,"books_count":1,"name":"Frank Herbert"},{"id":2,"books_count":2,"name":"Ursula K. Le Guin"}]}
+{
+  "parameters": {
+    "page": "page",
+    "pagesize": "page_size"
+  },
+  "nav": {
+    "size": 100,
+    "page": 1,
+    "next": null,
+    "prev": null,
+    "count": 2,
+    "pages": 1
+  },
+  "results": [
+    {
+      "id": 1,
+      "books_count": 1,
+      "name": "Frank Herbert"
+    },
+    {
+      "id": 2,
+      "books_count": 2,
+      "name": "Ursula K. Le Guin"
+    }
+  ]
+}

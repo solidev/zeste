@@ -1,0 +1,32 @@
+[package]
+name = "zeste-events"
+description = "zeste's events between processes, by PostgreSQL's LISTEN and NOTIFY, pushed to the browser as server-sent events"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["events", "sse", "postgresql", "notify", "zeste"]
+categories = ["web-programming", "asynchronous"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+# A job publishes (`Publish for JobCtx`).
+jobs = ["dep:zeste-jobs"]
+
+[dependencies]
+zeste-core = { workspace = true, features = ["postgres"] }
+zeste-jobs = { workspace = true, optional = true }
+tokio = { workspace = true, features = ["net", "sync", "time", "rt"] }
+tracing.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+serde.workspace = true
+futures-util = { version = "0.3", default-features = false }
+
+[dev-dependencies]
+tokio.workspace = true

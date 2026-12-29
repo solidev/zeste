@@ -1,0 +1,133 @@
+{
+  "extensions": [
+    "unaccent"
+  ],
+  "tables": [
+    {
+      "name": "fleet_train",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "number",
+          "sql_type": "character varying(10)",
+          "unique": "fleet_train_number_key"
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(100)"
+        },
+        {
+          "name": "kind",
+          "sql_type": "character varying(10)"
+        },
+        {
+          "name": "status",
+          "sql_type": "character varying(12)",
+          "default": "'active'"
+        },
+        {
+          "name": "depot_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "network_station",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "fleet_train_depot_id_fkey",
+            "index": "fleet_train_depot_id_idx"
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "fleet_train_status_idx",
+          "columns": [
+            "status"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fleet_wagon",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "train_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "fleet_train",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "fleet_wagon_train_id_fkey",
+            "index": "fleet_wagon_train_id_idx"
+          }
+        },
+        {
+          "name": "position",
+          "sql_type": "integer"
+        },
+        {
+          "name": "kind",
+          "sql_type": "character varying(10)"
+        },
+        {
+          "name": "capacity",
+          "sql_type": "integer"
+        }
+      ],
+      "uniques": [
+        {
+          "name": "fleet_wagon_train_id_position_key",
+          "columns": [
+            "train_id",
+            "position"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "fleet_wagon_capacity_check",
+          "sql": "capacity > 0"
+        }
+      ]
+    },
+    {
+      "name": "fleet_driver",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(100)"
+        },
+        {
+          "name": "licence",
+          "sql_type": "character varying(20)",
+          "unique": "fleet_driver_licence_key"
+        },
+        {
+          "name": "user_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "accounts_user",
+            "column": "id",
+            "on_delete": "set_null",
+            "name": "fleet_driver_user_id_fkey",
+            "index": "fleet_driver_user_id_idx"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+$ zeste check
+error[E0277]: a `zeste::prelude::Id<TableKey<12977893005456195798, i64>>` column cannot be compared with `zeste::prelude::Id<TableKey<4556594475772705304, i64>>`
+   --> crates/lending/lending-api/src/loans/views.rs:51:42
+    |
+ 51 |             .filter(Book::author_id().eq(book))
+    |                                       -- ^^^^ not a `zeste::prelude::Id<TableKey<12977893005456195798, i64>>`, nor a value or a column it compares with
+    |                                       |
+    |                                       required by a bound introduced by this call
+    |
+    = help: the trait `Operand<zeste::prelude::Id<TableKey<12977893005456195798, i64>>>` is not implemented for `zeste::prelude::Id<TableKey<4556594475772705304, i64>>`
+help: `zeste::prelude::Id<T>` implements trait `Operand<T>`
+   --> /home/you/zeste/crates/zeste-db/src/postgres/id.rs:358:9
+    |
+358 |         impl<T: KeyTag<Raw = $raw>> zeste_query::Operand<$raw> for Id<T> {
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         |
+    |         `Operand<i64>`
+    |         `Operand<std::string::String>`
+    |         `Operand<zeste::zeste_db::types::Uuid>`
+...
+366 | typed_operand_of_raw!(i64, String, zeste_query::uuid::Uuid);
+    | ----------------------------------------------------------- in this macro invocation
+    = note: required for `zeste::prelude::Id<TableKey<4556594475772705304, i64>>` to implement `Compared<zeste::prelude::Id<TableKey<12977893005456195798, i64>>>`
+note: required by a bound in `zeste::zeste_query::path::ops::<impl zeste::prelude::Path<T, N>>::eq`
+   --> /home/you/zeste/crates/zeste-query/src/path/ops.rs:23:38
+    |
+ 23 |         pub fn $name(self, rhs: impl Compared<T>) -> Cond {
+    |                                      ^^^^^^^^^^^ required by this bound in `zeste::zeste_query::path::ops::<impl Path<T, N>>::eq`
+...
+ 34 |                 eq => Eq, ne => Ne, lt => Lt, le => Le, gt => Gt, ge => Ge,
+    |                 -- required by a bound in this associated function
+...
+ 87 | typed_ops!(Path);
+    | ---------------- in this macro invocation
+    = note: this error originates in the macro `typed_operand_of_raw` which comes from the expansion of the macro `typed_ops` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `lending-api` (lib) due to 1 previous error
+[exit 101]

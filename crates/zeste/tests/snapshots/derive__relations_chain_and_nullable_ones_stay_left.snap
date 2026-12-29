@@ -1,0 +1,10 @@
+---
+source: crates/zeste/tests/derive.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "author"."name" AS "author__name", "editor"."name" AS "editor__name"
+FROM "lib_book" AS "t0"
+INNER JOIN "lib_author" AS "author" ON "author"."id" = "t0"."author_id"
+LEFT JOIN "lib_author" AS "editor" ON "editor"."id" = "t0"."edited_by"
+WHERE "editor"."name" = $1 OR "author"."name" = $2
+-- [Text("Hetzel"), Text("Verne")]

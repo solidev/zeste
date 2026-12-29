@@ -1,0 +1,6 @@
+error[E0277]: cannot tell the SQL type of `Inet`
+  --> src/lab.rs:74:24
+74 |     pub address_again: zeste::db::types::Inet,
+   |                        ^^^^^^^^^^^^^^^^^^^^^^ a column of a type zeste does not know
+   = help: the trait `zeste::EnumType` is not implemented for `Inet`
+   = note: give it, `#[column(sql = "…")]`; a text's length, `#[column(max_length = n)]` (an enum of choices, `TextChoices`); or derive `EnumType` for a PostgreSQL enumerated type

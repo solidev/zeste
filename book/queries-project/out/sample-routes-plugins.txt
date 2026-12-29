@@ -1,0 +1,12 @@
+(the plugins', not in the OpenAPI document)
+  /metrics                                 GET
+  /status                                  GET
+  /ready                                   GET
+  /media/…                                 GET
+  /openapi.json                            GET
+  /openapi/…                               GET
+  /docs                                    GET
+  /docs/…                                  GET
+(the pages)
+  /site/stations                           GET   the page `stations:list`, anyone, kept 60 s
+  /site/stations/{code}                    GET   the page `stations:detail`, anyone, kept 60 s

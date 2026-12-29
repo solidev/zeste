@@ -1,0 +1,17 @@
+# zeste-translate's tests: the tests' library in Spanish, which it does not
+# have, given by the application.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Hello {name}"
+msgstr "Hola {name}"
+
+msgid "{n} book left"
+msgid_plural "{n} books left"
+msgstr[0] "Queda {n} libro"
+msgstr[1] "Quedan {n} libros"
+
+msgid "{n:>3} on the shelf"
+msgstr "{n:>3} en el estante"

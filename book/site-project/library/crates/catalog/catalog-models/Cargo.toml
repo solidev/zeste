@@ -1,0 +1,10 @@
+[package]
+name = "catalog-models"
+description = "catalog: the models"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+zeste.workspace = true
+serde = { workspace = true }

@@ -1,0 +1,5 @@
+POST /books/dune-messiah/delete
+302 Found
+content-type: text/html; charset=utf-8
+location: /books
+cache-control: no-cache

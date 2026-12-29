@@ -1,0 +1,23 @@
+[package]
+name = "zeste-audit"
+description = "zeste's audit log: an entry per call to a resource, written in batches to a table"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["audit", "log", "rest", "postgresql", "zeste"]
+categories = ["web-programming", "database"]
+
+[dependencies]
+zeste-core = { workspace = true, features = ["postgres"] }
+tokio = { workspace = true, features = ["sync", "time", "rt"] }
+tracing.workspace = true
+jiff.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# The checks' baselines write `zeste::audit::…`: the facade.
+zeste = { path = "../zeste", features = ["audit"] }

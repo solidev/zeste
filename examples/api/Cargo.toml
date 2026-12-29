@@ -1,0 +1,21 @@
+[package]
+name = "api"
+description = "An example of zeste: a railway's REST API. Serializers, inputs, filters, ordering, pagination, permissions, actions, nested routes, exports, a server of its own"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+# actix-web: this example writes its server (`src/serve.rs`); `examples/hello`
+# leaves it to zeste.
+zeste = { workspace = true, features = ["actix", "nested-routes", "xlsx"] }
+# The users, their groups, signing in: zeste-auth's own models.
+zeste-auth.workspace = true
+actix-web.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+jiff.workspace = true
+
+[dev-dependencies]
+# The tests' client and #[zeste::test].
+zeste = { workspace = true, features = ["testing"] }

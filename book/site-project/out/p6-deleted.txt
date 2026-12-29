@@ -1,0 +1,6 @@
+GET /books/dune-messiah
+404 Not Found
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<!doctype html><title>Not found</title><h1>Not found</h1>

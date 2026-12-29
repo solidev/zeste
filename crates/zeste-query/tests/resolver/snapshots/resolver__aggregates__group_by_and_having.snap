@@ -1,0 +1,11 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(q)
+---
+SELECT "t0"."book_id", "t0"."status", COUNT(*) AS "n", CAST(AVG("t0"."rating") AS double precision) AS "average", CAST(SUM("t0"."rating") AS bigint) AS "total", CAST(STDDEV_POP("t0"."rating") AS double precision) AS "spread"
+FROM "review" AS "t0"
+WHERE "t0"."rating" >= CAST($1 AS bigint)
+GROUP BY 1, 2
+HAVING COUNT(*) >= CAST($2 AS bigint)
+ORDER BY 4 DESC
+-- [Int(1), Int(2)]

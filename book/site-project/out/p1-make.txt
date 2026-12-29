@@ -1,0 +1,5 @@
+$ zeste make
+catalog 0001_initial
+    create catalog_author
+    create catalog_book
+    key catalog_book.author_id

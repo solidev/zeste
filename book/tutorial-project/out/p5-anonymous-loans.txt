@@ -1,0 +1,6 @@
+GET /loans
+status: 401
+{"detail":"Authentication credentials were not provided or are invalid."}
+{
+  "detail": "Authentication credentials were not provided or are invalid."
+}

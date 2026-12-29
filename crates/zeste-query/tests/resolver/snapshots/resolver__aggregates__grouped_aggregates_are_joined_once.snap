@@ -1,0 +1,11 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(q)
+---
+SELECT "t0"."id", CAST("reviews_g0"."v0" AS double precision) AS "average", COALESCE("reviews_g0"."v1", 0) AS "published"
+FROM "book" AS "t0"
+LEFT JOIN (SELECT "t0"."book_id" AS "k", AVG("t0"."rating") AS "v0", COUNT(*) AS "v1" FROM "review" AS "t0" WHERE "t0"."status" = $2 GROUP BY 1) AS "reviews_g0" ON "reviews_g0"."k" = "t0"."id"
+LEFT JOIN (SELECT "t0"."book_id" AS "k", COUNT(*) AS "v0" FROM "review" AS "t0" GROUP BY 1) AS "reviews_g1" ON "reviews_g1"."k" = "t0"."id"
+WHERE CAST("reviews_g0"."v0" AS double precision) IS NOT NULL AND COALESCE("reviews_g1"."v0", 0) >= CAST($1 AS bigint)
+ORDER BY CAST("reviews_g0"."v0" AS double precision) DESC
+-- [Int(2), Text("published")]

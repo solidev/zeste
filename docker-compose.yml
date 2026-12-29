@@ -1,0 +1,37 @@
+# Test servers for zeste and the sample application: PostgreSQL with PostGIS and
+# pgvector on 54329 (docker/db),
+# Redis (the cache's store) on 56379, RustFS (S3, for the storage) on 59000;
+# ports chosen not to clash with local servers, data in memory.
+# The project's name, whatever the checkout's folder is called.
+name: zeste
+services:
+  db:
+    build: docker/db
+    environment:
+      POSTGRES_USER: zeste
+      POSTGRES_PASSWORD: zeste
+      POSTGRES_DB: zeste_sample
+    ports:
+      - "127.0.0.1:54329:5432"
+    tmpfs:
+      - /var/lib/postgresql
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:56379:6379"
+  s3:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: zeste
+      RUSTFS_SECRET_KEY: zestezeste
+    ports:
+      - "127.0.0.1:59000:9000"
+    tmpfs:
+      - /data:mode=1777
+      - /logs:mode=1777
+  # SMTP for the mail tests (51025), and its API to read what came (58025).
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:51025:1025"
+      - "127.0.0.1:58025:8025"

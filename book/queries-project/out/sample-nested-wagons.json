@@ -1,0 +1,31 @@
+{
+  "parameters": {
+    "page": "page",
+    "pagesize": "page_size"
+  },
+  "nav": {
+    "size": 100,
+    "page": 1,
+    "next": null,
+    "prev": null,
+    "count": 3,
+    "pages": 1
+  },
+  "results": [
+    {
+      "id": 1,
+      "position": 1,
+      "kind": "seats"
+    },
+    {
+      "id": 2,
+      "position": 2,
+      "kind": "seats"
+    },
+    {
+      "id": 3,
+      "position": 3,
+      "kind": "sleeper"
+    }
+  ]
+}

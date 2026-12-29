@@ -1,0 +1,9 @@
+---
+source: crates/zeste-query/tests/resolver.rs
+expression: q.count().to_sql().unwrap().to_string()
+---
+SELECT COUNT(*)
+FROM "book" AS "t0"
+INNER JOIN "author" AS "editor" ON "editor"."id" = "t0"."editor_id"
+WHERE "editor"."name" = $1
+-- [Text("Hetzel")]

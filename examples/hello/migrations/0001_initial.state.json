@@ -1,0 +1,22 @@
+{
+  "tables": [
+    {
+      "name": "hello_station",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "city",
+          "sql_type": "character varying(100)"
+        }
+      ]
+    }
+  ]
+}

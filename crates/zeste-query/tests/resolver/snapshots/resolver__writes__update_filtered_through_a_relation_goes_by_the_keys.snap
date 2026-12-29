@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/writes.rs
+expression: u.to_sql().unwrap().to_string()
+---
+UPDATE "book" AS "t0"
+SET "title" = $1
+WHERE "t0"."id" IN (SELECT "t1"."id" FROM "book" AS "t1" INNER JOIN "author" AS "t1__author" ON "t1__author"."id" = "t1"."author_id" WHERE "t1"."id" > CAST($2 AS bigint) AND "t1__author"."name" = $3)
+-- [Text("x"), Int(10), Text("Hugo")]

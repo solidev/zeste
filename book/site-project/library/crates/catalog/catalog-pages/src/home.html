@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ tr!(self.layout, "The library") }}</h1>
+<p>{{ tr!(self.layout, "{n} book", "{n} books", n = self.books) }}, {{ tr!(self.layout, "{n} lent", "{n} lent", n = self.lent) }}.</p>
+{# Translators: the heading of the newest books. #}
+<h2>{{ tr!(self.layout, "New on the shelves") }}</h2>
+<ul>
+{%- for (title, url) in newest %}
+  <li><a href="{{ url }}">{{ title }}</a></li>
+{%- endfor %}
+</ul>
+<section>{{ tr!(self.layout, id = "home.opening")|safe }}</section>
+{% endblock %}

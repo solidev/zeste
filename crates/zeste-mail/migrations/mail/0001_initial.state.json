@@ -1,0 +1,100 @@
+{
+  "tables": [
+    {
+      "name": "zeste_mail",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "sent_at",
+          "sql_type": "timestamp with time zone"
+        },
+        {
+          "name": "transport",
+          "sql_type": "character varying(50)"
+        },
+        {
+          "name": "message_id",
+          "sql_type": "character varying(255)",
+          "nullable": true
+        },
+        {
+          "name": "reference",
+          "sql_type": "character varying(255)",
+          "nullable": true
+        },
+        {
+          "name": "sender",
+          "sql_type": "character varying(255)"
+        },
+        {
+          "name": "recipients",
+          "sql_type": "character varying(255)[]"
+        },
+        {
+          "name": "subject",
+          "sql_type": "character varying(998)"
+        },
+        {
+          "name": "tags",
+          "sql_type": "character varying(100)[]"
+        },
+        {
+          "name": "status",
+          "sql_type": "character varying(20)"
+        },
+        {
+          "name": "status_rank",
+          "sql_type": "integer"
+        },
+        {
+          "name": "status_at",
+          "sql_type": "timestamp with time zone"
+        },
+        {
+          "name": "detail",
+          "sql_type": "text",
+          "nullable": true
+        },
+        {
+          "name": "delivered_at",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "opened_at",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "clicked_at",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "zeste_mail_sent_at_idx",
+          "columns": [
+            "sent_at"
+          ]
+        },
+        {
+          "name": "zeste_mail_message_id_idx",
+          "columns": [
+            "message_id"
+          ]
+        },
+        {
+          "name": "zeste_mail_reference_idx",
+          "columns": [
+            "reference"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+lab_order.status: 2 rows hold a value that is not a choice, and cannot be read: `archived` (2)
+lab_order.status: 2 rows hold a value that is not a choice, kept by its type: `archived` (2)

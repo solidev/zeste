@@ -1,0 +1,1 @@
+[Named { name: "Bretagne", kind: "region" }, Named { name: "Brest", kind: "station" }]

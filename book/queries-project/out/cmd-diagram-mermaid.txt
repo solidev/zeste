@@ -1,0 +1,14 @@
+$ diagram --format mermaid --tables network_station,network_region --columns keys
+erDiagram
+    network_region {
+        bigint id PK
+        bigint parent_id FK "null"
+    }
+    network_station {
+        bigint id PK
+        bigint region_id FK
+        bigint manager_id FK "null"
+    }
+    network_region }o--o| network_region : "parent (children)"
+    network_station }o--|| network_region : "region (stations)"
+    network_station }o..o| accounts_user : "manager (managed_stations)"

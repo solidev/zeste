@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}{{ station.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ station.name }}</h1>
+<p>{{ station.city }}: {{ station.platforms }} platform{{ station.platforms|pluralize }}, {{ station.status }}.</p>
+{% if !station.services.is_empty() %}<p>{{ station.services.join(", ") }}</p>{% endif %}
+<p><a href="{{ list }}">All the stations</a></p>
+{% endblock %}

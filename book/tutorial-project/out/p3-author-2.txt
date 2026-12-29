@@ -1,0 +1,7 @@
+POST /authors {"name": "Ursula K. Le Guin"}
+status: 201
+{"id":2,"name":"Ursula K. Le Guin"}
+{
+  "id": 2,
+  "name": "Ursula K. Le Guin"
+}

@@ -1,0 +1,17 @@
+$ zeste routes
+catalog
+  /books                                   GET POST
+  /books/{id}                              GET PUT PATCH DELETE
+  /authors                                 GET POST
+  /authors/{id}                            GET PUT PATCH DELETE
+lending
+  /loans                                   GET POST
+  /loans/{id}                              GET PUT PATCH
+  /loans/{id}/give_back                    POST
+(the application)
+  /auth/logout/all                         POST
+  /auth/logout                             POST
+  /auth/password                           POST
+  /auth/me                                 GET
+  /auth/token/refresh                      POST
+  /auth/token                              POST

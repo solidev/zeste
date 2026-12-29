@@ -1,0 +1,20 @@
+[package]
+name = "zeste-po"
+description = "zeste's translation catalogues: gettext .po files read and written, their Plural-Forms, the texts found in a crate's code"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["gettext", "translation", "i18n", "po", "zeste"]
+categories = ["internationalization", "localization"]
+# Not in the archive: the tests, which run in the workspace.
+exclude = ["/tests"]
+
+[dependencies]
+# The messages of a crate's code, read as tokens (`found`): a string
+# literal's value by syn.
+proc-macro2 = { version = "1", features = ["span-locations"] }
+syn = { version = "2", default-features = false, features = ["parsing", "printing"] }

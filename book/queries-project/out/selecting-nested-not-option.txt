@@ -1,0 +1,6 @@
+error[E0277]: a nested row behind a nullable key is an `Option`
+   --> src/selecting.rs:60:20
+ 60 |     #[row(nested = parent)] pub again: RegionBrief,
+    |                    ^^^^^^ there may be no row at the end of this path
+    = help: the trait `Present` is not implemented for `zeste::prelude::Null`
+    = note: write the field `Option<…>`: it is `None` when the key is null

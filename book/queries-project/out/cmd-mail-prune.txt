@@ -1,0 +1,2 @@
+$ mail-prune
+0 rows deleted

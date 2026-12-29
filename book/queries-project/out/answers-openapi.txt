@@ -1,0 +1,56 @@
+{
+  "paths": {
+    "/replies/on_station": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "The action's answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReplyLine"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ReplyLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^rep_",
+            "description": "A key, `rep_` and the key."
+          },
+          "note": {
+            "type": "string",
+            "pattern": "^note_",
+            "description": "A key, `note_` and the key."
+          },
+          "text": {
+            "type": "string"
+          },
+          "station": {
+            "type": "string",
+            "description": "The station the note is about."
+          }
+        },
+        "required": [
+          "id",
+          "note",
+          "text",
+          "station"
+        ],
+        "description": "A reply, with its note and its station."
+      }
+    }
+  }
+}

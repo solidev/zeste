@@ -1,0 +1,6 @@
+POST /auth/token {"username": "alice", "password": "wonderland"}
+status: 401
+{"detail":"No active account found with the given credentials"}
+{
+  "detail": "No active account found with the given credentials"
+}

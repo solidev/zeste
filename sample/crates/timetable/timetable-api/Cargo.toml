@@ -1,0 +1,20 @@
+[package]
+name = "timetable-api"
+description = "Railway sample, timetable: the resources"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+# `events`: a journey's changes published, and pushed (`live`).
+zeste = { workspace = true, features = ["events"] }
+jiff.workspace = true
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+serde.workspace = true
+serde_json.workspace = true
+timetable-models = { path = "../../timetable/timetable-models" }
+booking-models = { path = "../../booking/booking-models" }
+network-models = { path = "../../network/network-models" }
+network-shared = { path = "../../network/network-shared" }
+fleet-models = { path = "../../fleet/fleet-models" }
+booking-ops = { path = "../../booking/booking-ops" }

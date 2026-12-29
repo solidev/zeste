@@ -1,0 +1,27 @@
+GET /
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60
+etag: "449936d643926982fa80797f9ddb8f1f"
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>The library</title>
+</head>
+<body>
+  <nav><a href="/">Home</a></nav>
+  <main>
+<h1>The library</h1>
+<p>5 books, 1 lent.</p>
+<h2>New on the shelves</h2>
+<ul>
+  <li><a href="/books/l-etranger">L&#39;Étranger</a></li>
+  <li><a href="/books/the-dispossessed">The Dispossessed</a></li>
+  <li><a href="/books/the-left-hand-of-darkness">The Left Hand of Darkness</a></li>
+</ul>
+
+  </main>
+</body>
+</html>

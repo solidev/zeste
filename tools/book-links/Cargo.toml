@@ -1,0 +1,14 @@
+[package]
+name = "book-links"
+description = "The book's mdbook preprocessor: links to the API documentation, written by path, checked when the book is built"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[[bin]]
+name = "book-links"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+serde_json.workspace = true

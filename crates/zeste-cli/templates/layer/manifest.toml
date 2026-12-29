@@ -1,0 +1,9 @@
+[package]
+name = "{name}"
+description = "{domain}: {what}"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+zeste.workspace = true

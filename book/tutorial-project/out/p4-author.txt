@@ -1,0 +1,52 @@
+GET /books?include=author_details&author=2
+status: 200
+{"parameters":{"page":"page","pagesize":"page_size"},"nav":{"size":100,"page":1,"next":null,"prev":null,"count":3,"pages":1},"results":[{"id":3,"author_details":{"id":2,"name":"Ursula K. Le Guin"},"title":"A Wizard of Earthsea","year":1968,"status":"available","author":2},{"id":2,"author_details":{"id":2,"name":"Ursula K. Le Guin"},"title":"The Dispossessed","year":1974,"status":"available","author":2},{"id":4,"author_details":{"id":2,"name":"Ursula K. Le Guin"},"title":"The Left Hand of Darkness","year":1969,"status":"withdrawn","author":2}]}
+{
+  "parameters": {
+    "page": "page",
+    "pagesize": "page_size"
+  },
+  "nav": {
+    "size": 100,
+    "page": 1,
+    "next": null,
+    "prev": null,
+    "count": 3,
+    "pages": 1
+  },
+  "results": [
+    {
+      "id": 3,
+      "author_details": {
+        "id": 2,
+        "name": "Ursula K. Le Guin"
+      },
+      "title": "A Wizard of Earthsea",
+      "year": 1968,
+      "status": "available",
+      "author": 2
+    },
+    {
+      "id": 2,
+      "author_details": {
+        "id": 2,
+        "name": "Ursula K. Le Guin"
+      },
+      "title": "The Dispossessed",
+      "year": 1974,
+      "status": "available",
+      "author": 2
+    },
+    {
+      "id": 4,
+      "author_details": {
+        "id": 2,
+        "name": "Ursula K. Le Guin"
+      },
+      "title": "The Left Hand of Darkness",
+      "year": 1969,
+      "status": "withdrawn",
+      "author": 2
+    }
+  ]
+}

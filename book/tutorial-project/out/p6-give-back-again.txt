@@ -1,0 +1,6 @@
+POST /loans/1/give_back
+status: 400
+{"detail":"This book was already given back."}
+{
+  "detail": "This book was already given back."
+}

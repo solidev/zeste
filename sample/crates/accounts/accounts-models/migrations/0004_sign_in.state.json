@@ -1,0 +1,123 @@
+{
+  "tables": [
+    {
+      "name": "accounts_user",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "username",
+          "sql_type": "character varying(150)",
+          "unique": "accounts_user_username_key"
+        },
+        {
+          "name": "is_superuser",
+          "sql_type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "is_staff",
+          "sql_type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "token",
+          "sql_type": "character varying(64)",
+          "nullable": true,
+          "unique": "accounts_user_token_key"
+        },
+        {
+          "name": "email",
+          "sql_type": "character varying(254)",
+          "nullable": true
+        },
+        {
+          "name": "home_station_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "network_station",
+            "column": "id",
+            "on_delete": "set_null",
+            "name": "accounts_user_home_station_id_fkey",
+            "index": "accounts_user_home_station_id_idx"
+          }
+        },
+        {
+          "name": "password",
+          "sql_type": "character varying(128)",
+          "default": "''"
+        },
+        {
+          "name": "last_login",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "is_active",
+          "sql_type": "boolean",
+          "default": "true"
+        }
+      ]
+    },
+    {
+      "name": "accounts_group",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "slug",
+          "sql_type": "character varying(50)",
+          "unique": "accounts_group_slug_key"
+        }
+      ]
+    },
+    {
+      "name": "accounts_user_groups",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "user_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "accounts_user",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "accounts_user_groups_user_id_fkey",
+            "index": "accounts_user_groups_user_id_idx"
+          }
+        },
+        {
+          "name": "group_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "accounts_group",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "accounts_user_groups_group_id_fkey",
+            "index": "accounts_user_groups_group_id_idx"
+          }
+        }
+      ],
+      "uniques": [
+        {
+          "name": "accounts_user_groups_user_id_group_id_key",
+          "columns": [
+            "user_id",
+            "group_id"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+GET /fr
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=60
+etag: "e0f96f188d2d0092ca72c9d44aebfe8f"
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>La bibliothèque</title>
+</head>
+<body>
+  <nav><a href="/fr">Accueil</a></nav>
+  <main>
+<h1>La bibliothèque</h1>
+<p>5 livres, 1 prêté.</p>
+
+<h2>Nouveautés</h2>
+<ul>
+  <li><a href="/fr/livres/l-etranger">L&#39;Étranger</a></li>
+  <li><a href="/fr/livres/the-dispossessed">The Dispossessed</a></li>
+  <li><a href="/fr/livres/the-left-hand-of-darkness">The Left Hand of Darkness</a></li>
+</ul>
+<section><p>La bibliothèque est ouverte du mardi au samedi, de dix heures à dix-huit heures.</p>
+<p>Un membre emprunte trois livres à la fois, pour trois semaines.</p></section>
+
+  </main>
+</body>
+</html>

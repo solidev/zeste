@@ -1,0 +1,3 @@
+$ zeste check
+warning: translations: catalog-pages: 1 text not translated into `fr` (locale/fr.po), its master's shown: "Add a book"; `zeste messages`, then a translator
+Every model has its migration.

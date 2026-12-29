@@ -1,0 +1,244 @@
+---
+source: sample/tests/diagram.rs
+expression: source
+---
+# zeste diagram
+"network": {
+  "network_region": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "parent_id" {constraint: foreign_key}
+  }
+  "network_station": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "region_id" {constraint: foreign_key}
+    "manager_id" {constraint: foreign_key}
+  }
+  "network_line": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "logo_id" {constraint: foreign_key}
+  }
+  "network_image": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+  }
+  "network_note": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "station_id" {constraint: foreign_key}
+  }
+  "network_reply": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "note_id" {constraint: foreign_key}
+  }
+  "network_operator": {
+    shape: sql_table
+    "code" {constraint: primary_key}
+  }
+  "network_line_grant": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "target_id" {constraint: foreign_key}
+    "user_id" {constraint: foreign_key}
+    "group_id" {constraint: foreign_key}
+  }
+  "network_region_grant": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "target_id" {constraint: foreign_key}
+    "user_id" {constraint: foreign_key}
+    "group_id" {constraint: foreign_key}
+  }
+}
+"accounts": {
+  "accounts_user": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "home_station_id" {constraint: foreign_key}
+  }
+  "accounts_group": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+  }
+}
+"fleet": {
+  "fleet_train": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "depot_id" {constraint: foreign_key}
+  }
+  "fleet_wagon": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "train_id" {constraint: foreign_key}
+  }
+  "fleet_driver": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "user_id" {constraint: foreign_key}
+  }
+}
+"timetable": {
+  "timetable_journey": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "train_id" {constraint: foreign_key}
+    "driver_id" {constraint: foreign_key}
+    "origin_id" {constraint: foreign_key}
+    "destination_id" {constraint: foreign_key}
+  }
+  "timetable_stop": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "journey_id" {constraint: foreign_key}
+    "station_id" {constraint: foreign_key}
+  }
+}
+"booking": {
+  "booking_passenger": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "user_id" {constraint: foreign_key}
+  }
+  "booking_goods": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+  }
+  "booking_reservation": {
+    shape: sql_table
+    "id" {constraint: primary_key}
+    "journey_id" {constraint: foreign_key}
+    "wagon_id" {constraint: foreign_key}
+    "passenger_id" {constraint: foreign_key}
+    "goods_id" {constraint: foreign_key}
+    "booked_by_id" {constraint: foreign_key}
+  }
+}
+"network"."network_region"."parent_id" -> "network"."network_region"."id": "parent (children) [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+}
+"network"."network_station"."region_id" -> "network"."network_region"."id": "region (stations) [restrict]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"network"."network_station"."manager_id" -> "accounts"."accounts_user"."id": "manager (managed_stations) [set_null]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+  style.stroke-dash: 5
+}
+"network"."network_line"."logo_id" -> "network"."network_image"."id": "logo [set_null]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+}
+"network"."network_line" -> "network"."network_image": "images, through network_line_images" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-many
+}
+"network"."network_note"."station_id" -> "network"."network_station"."id": "station [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"network"."network_reply"."note_id" -> "network"."network_note"."id": "note [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"network"."network_line_grant"."target_id" -> "network"."network_line"."id": "target [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"network"."network_line_grant"."user_id" -> "accounts"."accounts_user"."id": "user_id, unfollowed [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+  style.stroke-dash: 2
+}
+"network"."network_line_grant"."group_id" -> "accounts"."accounts_group"."id": "group_id, unfollowed [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+  style.stroke-dash: 2
+}
+"network"."network_region_grant"."target_id" -> "network"."network_region"."id": "target [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"network"."network_region_grant"."user_id" -> "accounts"."accounts_user"."id": "user_id, unfollowed [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+  style.stroke-dash: 2
+}
+"network"."network_region_grant"."group_id" -> "accounts"."accounts_group"."id": "group_id, unfollowed [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+  style.stroke-dash: 2
+}
+"accounts"."accounts_user"."home_station_id" -> "network"."network_station"."id": "home_station (residents) [set_null]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+}
+"accounts"."accounts_user" -> "accounts"."accounts_group": "groups, through accounts_user_groups" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-many
+}
+"fleet"."fleet_train"."depot_id" -> "network"."network_station"."id": "depot (depot_trains) [restrict]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"fleet"."fleet_wagon"."train_id" -> "fleet"."fleet_train"."id": "train (wagons) [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"fleet"."fleet_driver"."user_id" -> "accounts"."accounts_user"."id": "user (drivers) [set_null]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+}
+"timetable"."timetable_journey"."train_id" -> "fleet"."fleet_train"."id": "train (journeys) [restrict]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"timetable"."timetable_journey"."driver_id" -> "fleet"."fleet_driver"."id": "driver (journeys) [set_null]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+}
+"timetable"."timetable_journey"."origin_id" -> "network"."network_station"."id": "origin (departures) [restrict]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"timetable"."timetable_journey"."destination_id" -> "network"."network_station"."id": "destination (arrivals) [restrict]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"timetable"."timetable_stop"."journey_id" -> "timetable"."timetable_journey"."id": "journey (stops) [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"timetable"."timetable_stop"."station_id" -> "network"."network_station"."id": "station (stops) [restrict]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"booking"."booking_passenger"."user_id" -> "accounts"."accounts_user"."id": "user (passengers) [set_null]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+}
+"booking"."booking_reservation"."journey_id" -> "timetable"."timetable_journey"."id": "journey (reservations) [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"booking"."booking_reservation"."wagon_id" -> "fleet"."fleet_wagon"."id": "wagon (reservations) [restrict]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"booking"."booking_reservation"."passenger_id" -> "booking"."booking_passenger"."id": "passenger (reservations) [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+}
+"booking"."booking_reservation"."goods_id" -> "booking"."booking_goods"."id": "goods (reservations) [cascade]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+}
+"booking"."booking_reservation"."booked_by_id" -> "accounts"."accounts_user"."id": "booked_by (reservations) [set_null]" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+}

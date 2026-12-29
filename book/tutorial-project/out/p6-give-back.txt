@@ -1,0 +1,9 @@
+POST /loans/1/give_back
+status: 200
+{"id":1,"borrowed_on":"2026-12-28","returned_on":"2026-12-28","book":1}
+{
+  "id": 1,
+  "borrowed_on": "2026-12-28",
+  "returned_on": "2026-12-28",
+  "book": 1
+}

@@ -1,0 +1,7 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: q.count().to_sql().unwrap().to_string()
+---
+SELECT COUNT(*)
+FROM (SELECT 1 FROM "review" AS "t0" WHERE "t0"."rating" >= CAST($1 AS bigint) GROUP BY "t0"."book_id" HAVING COUNT(*) >= CAST($2 AS bigint)) AS "counted"
+-- [Int(1), Int(2)]

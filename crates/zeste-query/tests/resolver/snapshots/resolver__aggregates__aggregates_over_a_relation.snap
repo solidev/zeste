@@ -1,0 +1,9 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(q)
+---
+SELECT "t0"."id", (SELECT COUNT(*) FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" AND "t1"."status" = $1) AS "published", CAST((SELECT AVG("t1"."rating") FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" AND "t1"."status" = $2) AS double precision) AS "average", CAST((SELECT SUM("t1"."rating") FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id") AS bigint) AS "total", (SELECT MIN("t1"."rating") FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id") AS "worst", (SELECT MAX("t1"."rating") FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" AND ("t1"."rating" >= CAST($3 AS bigint) AND "t1"."status" <> $4)) AS "best"
+FROM "book" AS "t0"
+WHERE (SELECT COUNT(*) FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" AND "t1"."status" = $5) >= CAST($6 AS bigint)
+ORDER BY CAST((SELECT AVG("t1"."rating") FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" AND "t1"."status" = $7) AS double precision) DESC
+-- [Text("published"), Text("published"), Int(4), Text("spam"), Text("published"), Int(1), Text("published")]

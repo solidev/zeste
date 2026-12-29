@@ -1,0 +1,6 @@
+---
+source: crates/zeste/tests/derive/across_crates.rs
+expression: sql(q)
+---
+SELECT "t0"."id", (SELECT COUNT(*) FROM "book" AS "t1" WHERE "t1"."shelf_id" = "t0"."id")
+FROM "shelf" AS "t0"

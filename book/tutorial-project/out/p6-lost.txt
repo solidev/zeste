@@ -1,0 +1,6 @@
+GET /books/5
+status: 500
+{"detail":"Internal server error."}
+{
+  "detail": "Internal server error."
+}

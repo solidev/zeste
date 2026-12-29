@@ -1,0 +1,59 @@
+[workspace]
+resolver = "3"
+# A new crate needs no edit here.
+members = ["app", "crates/*/*-*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+zeste = { path = "../../../crates/zeste" }
+zeste-auth = { path = "../../../crates/zeste-auth" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# What the `zeste` tool reads: the application crate, and where the domains
+# are (crates/<domain>/<domain>-<layer>).
+[workspace.metadata.zeste]
+app = "app"
+crates = "crates"
+# The site's languages, the master first: its URLs and its texts.
+languages = ["en", "fr"]
+
+[profile.dev]
+# Backtraces keep their lines; the binaries are half the size.
+debug = "line-tables-only"
+
+# A connection to PostgreSQL proves its password by SCRAM-SHA-256: about
+# 100 ms with these crates unoptimized, under 10 ms optimized (each test
+# opens a connection or two).
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.hmac]
+opt-level = 3
+[profile.dev.package.digest]
+opt-level = 3
+[profile.dev.package.block-buffer]
+opt-level = 3
+[profile.dev.package.generic-array]
+opt-level = 3
+[profile.dev.package.hybrid-array]
+opt-level = 3
+[profile.dev.package.crypto-common]
+opt-level = 3
+[profile.dev.package.cpufeatures]
+opt-level = 3
+[profile.dev.package.postgres-protocol]
+opt-level = 3
+
+# The OpenAPI document, built for each test (the test client holds the
+# answers to it): thousands of small JSON objects, faster with serde_json
+# and its maps optimized.
+[profile.dev.package.serde_json]
+opt-level = 3
+[profile.dev.package.indexmap]
+opt-level = 3
+[profile.dev.package.hashbrown]
+opt-level = 3

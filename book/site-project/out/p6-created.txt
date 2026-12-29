@@ -1,0 +1,21 @@
+GET /books/dune-messiah
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dune Messiah</title>
+</head>
+<body>
+  <nav><a href="/">Home</a></nav>
+  <main>
+<h1>Dune Messiah</h1>
+<p><a href="/authors/frank-herbert">Frank Herbert</a>, 1969.</p>
+<p><a href="/books/dune-messiah/edit">Change</a> · <a href="/books/dune-messiah/delete">Delete</a></p>
+
+  </main>
+</body>
+</html>

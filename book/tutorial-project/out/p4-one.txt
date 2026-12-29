@@ -1,0 +1,10 @@
+GET /books/1
+status: 200
+{"id":1,"title":"Dune","year":1966,"status":"available","author":1}
+{
+  "id": 1,
+  "title": "Dune",
+  "year": 1966,
+  "status": "available",
+  "author": 1
+}

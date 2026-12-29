@@ -1,0 +1,17 @@
+# zeste-translate's tests: an application's Spanish for zeste's messages
+# (zeste has English and French): a language added to a library.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Not found."
+msgstr "No encontrado."
+
+msgid "Ensure this field has no more than {max} characters."
+msgstr "Asegúrese de que este campo no tenga más de {max} caracteres."
+
+msgid "Request was throttled. Expected available in {n} second."
+msgid_plural "Request was throttled. Expected available in {n} seconds."
+msgstr[0] "Solicitud fue regulada. Disponible en {n} segundo."
+msgstr[1] "Solicitud fue regulada. Disponible en {n} segundos."

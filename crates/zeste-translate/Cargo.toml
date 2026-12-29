@@ -1,0 +1,33 @@
+[package]
+name = "zeste-translate"
+description = "zeste's translations: tr!, #[derive(Translate)], gettext catalogues checked when the code compiles, zeste messages"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["i18n", "gettext", "translation", "l10n", "zeste"]
+categories = ["internationalization", "localization"]
+# Not in the archive: the tests, which run in the workspace.
+exclude = ["/tests", "/fixtures", "/locale", "/askama.toml"]
+
+[dependencies]
+zeste-core = { workspace = true, features = ["i18n"] }
+zeste-macros = { workspace = true, features = ["translate"] }
+# `zeste messages`: the catalogues read and written, the code read as
+# tokens (a string literal's value by syn), the crates by `cargo metadata`.
+zeste-po.workspace = true
+proc-macro2 = { version = "1", features = ["span-locations"] }
+syn = { version = "2", default-features = false, features = ["parsing", "printing"] }
+serde_json.workspace = true
+
+[dev-dependencies]
+# The doctests and tests write `zeste::translate::…`: the facade.
+zeste = { path = "../zeste", features = ["translate", "pages", "testing"] }
+# A template that calls tr!, through a page (tests/templates.rs).
+askama = "0.16"
+tokio.workspace = true
+# A library's catalogue, matched by code (tests/library.rs).
+zeste-translate-library = { path = "tests/library" }

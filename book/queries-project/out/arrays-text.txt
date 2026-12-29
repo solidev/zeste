@@ -1,0 +1,6 @@
+error[E0277]: an array of `lab::NoteLabel` is compared with its choices, not with `&str`
+   --> src/arrays.rs:35:28
+ 35 |     let _ = Note::labels().overlaps(["urgent"]);
+    |                            ^^^^^^^^ not a `lab::NoteLabel`
+    = help: the trait `ChoiceOf<lab::NoteLabel>` is not implemented for `&str`
+note: required by a bound in `zeste::zeste_query::path::arrays::<impl zeste::prelude::Path<Vec<T>, N>>::overlaps`

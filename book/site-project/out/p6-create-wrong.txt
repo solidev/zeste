@@ -1,0 +1,43 @@
+POST /books/new  title=&slug=dune&year=soon&author=9&unchecked=available
+422 Unprocessable Entity
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>A book</title>
+</head>
+<body>
+  <nav><a href="/">Home</a></nav>
+  <main>
+<h1>A book</h1>
+<form method="post">
+  
+  
+<label>Title <input name="title" value=""></label><p class="error">This field may not be blank.</p>
+
+  
+<label>In its URL <input name="slug" value="dune"></label>
+
+  
+<label>Year <input type="number" name="year" value="soon" step="1"></label><p class="error">Invalid value.</p>
+
+  
+<label>Author <select name="author">
+  <option value="3">Albert Camus</option>
+  <option value="1">Frank Herbert</option>
+  <option value="2">Ursula K. Le Guin</option>
+</select></label><p class="error">Invalid pk &#34;9&#34; - object does not exist.</p>
+
+  
+<input type="hidden" name="unchecked" value="available">
+<label><input type="checkbox" name="available" value="true"> On the shelves</label>
+
+  <button>Save</button>
+</form>
+
+  </main>
+</body>
+</html>

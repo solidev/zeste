@@ -1,0 +1,53 @@
+[package]
+name = "sample"
+description = "The railway: zeste's sample application. Stations, trains, journeys and reservations, cut into crates per domain as a real application is"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[features]
+# The web framework the server is built on. Both can be enabled (the tests
+# then run on both); `serve` prefers actix.
+default = ["actix"]
+actix = ["zeste/actix", "dep:actix-web"]
+axum = ["zeste/axum", "dep:axum"]
+
+[dependencies]
+# The plugins the railway shows: each one is asked for.
+zeste = { workspace = true, features = ["metrics", "audit", "cache-redis", "storage-s3", "images", "health", "docs", "mail-smtp", "mail-mailgun", "xlsx", "jobs", "nested-routes", "trigram", "vector", "events", "pages", "i18n"] }
+serde.workspace = true
+serde_json.workspace = true
+jiff.workspace = true
+actix-web = { workspace = true, optional = true }
+axum = { workspace = true, optional = true }
+tokio = { workspace = true, features = ["net"] }
+network-models = { path = "crates/network/network-models" }
+network-api = { path = "crates/network/network-api" }
+network-shared = { path = "crates/network/network-shared" }
+network-pages = { path = "crates/network/network-pages" }
+accounts-models = { path = "crates/accounts/accounts-models" }
+zeste-auth.workspace = true
+accounts-ops = { path = "crates/accounts/accounts-ops" }
+accounts-api = { path = "crates/accounts/accounts-api" }
+fleet-models = { path = "crates/fleet/fleet-models" }
+fleet-api = { path = "crates/fleet/fleet-api" }
+timetable-models = { path = "crates/timetable/timetable-models" }
+timetable-api = { path = "crates/timetable/timetable-api" }
+booking-models = { path = "crates/booking/booking-models" }
+booking-ops = { path = "crates/booking/booking-ops" }
+booking-api = { path = "crates/booking/booking-api" }
+
+[dev-dependencies]
+# The tests' client and #[zeste::test].
+zeste = { workspace = true, features = ["testing"] }
+insta.workspace = true
+tokio = { workspace = true, features = ["io-util", "process"] }
+serde_json.workspace = true
+tower = { version = "0.5", features = ["util"] }
+image = { version = "0.25.10", default-features = false, features = ["png", "webp"] }
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+calamine = { version = "0.39", default-features = false }
+http-body-util = "0.1"
+base64 = "0.22"
+# Bodies generated as they are sent (an upload of many MiB).
+futures-util = { version = "0.3", default-features = false, features = ["std"] }

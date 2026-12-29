@@ -1,0 +1,150 @@
+---
+source: sample/tests/diagram.rs
+expression: source
+---
+# zeste diagram
+"network_region": {
+  shape: sql_table
+  "id": "bigint" {constraint: primary_key}
+  "name": "character varying(100)"
+  "parent_id": "bigint null" {constraint: foreign_key}
+  "restricted": "boolean"
+  "shape": "geography(MultiPolygon,4326) null"
+}
+"network_station": {
+  shape: sql_table
+  "id": "bigint" {constraint: primary_key}
+  "code": "character varying(8)" {constraint: unique}
+  "name": "character varying(200)"
+  "city": "character varying(100)"
+  "status": "character varying(10)"
+  "platforms": "integer"
+  "services": "character varying(20)[]"
+  "opened": "date null"
+  "region_id": "bigint" {constraint: foreign_key}
+  "manager_id": "bigint null" {constraint: foreign_key}
+  "photo": "character varying(500) null"
+  "position": "geography(Point,4326) null"
+  "opens_at": "time without time zone null"
+  "facilities": "jsonb"
+}
+"network_line": {
+  shape: sql_table
+  "id": "bigint" {constraint: primary_key}
+  "code": "character varying(10)" {constraint: unique}
+  "name": "character varying(200)"
+  "logo_id": "bigint null" {constraint: foreign_key}
+  "created": "timestamp with time zone"
+  "updated": "timestamp with time zone"
+  "flags": "character varying(30)[]"
+  "content_src": "text"
+  "content_html": "text"
+}
+"network_image": {
+  shape: sql_table
+  "id": "bigint" {constraint: primary_key}
+  "file": "character varying(500)"
+  "width": "integer null"
+  "height": "integer null"
+  "mimetype": "character varying(30) null"
+  "title": "character varying(200)"
+  "credits": "character varying(500)"
+}
+"network_note": {
+  shape: sql_table
+  "id": "uuid" {constraint: primary_key}
+  "text": "character varying(200)"
+  "station_id": "bigint" {constraint: foreign_key}
+}
+"network_reply": {
+  shape: sql_table
+  "id": "bigint" {constraint: primary_key}
+  "note_id": "uuid" {constraint: foreign_key}
+  "text": "character varying(200)"
+}
+"network_operator": {
+  shape: sql_table
+  "code": "character varying(10)" {constraint: primary_key}
+  "name": "character varying(100)"
+}
+"network_line_grant": {
+  shape: sql_table
+  "id": "bigint" {constraint: primary_key}
+  "target_id": "bigint" {constraint: foreign_key}
+  "user_id": "bigint null" {constraint: foreign_key}
+  "group_id": "bigint null" {constraint: foreign_key}
+  "permission": "character varying(10)"
+}
+"network_region_grant": {
+  shape: sql_table
+  "id": "bigint" {constraint: primary_key}
+  "target_id": "bigint" {constraint: foreign_key}
+  "user_id": "bigint null" {constraint: foreign_key}
+  "group_id": "bigint null" {constraint: foreign_key}
+  "permission": "character varying(10)"
+}
+"accounts_user": {
+  shape: sql_table
+  style.opacity: 0.5
+}
+"accounts_group": {
+  shape: sql_table
+  style.opacity: 0.5
+}
+"network_region"."parent_id" -> "network_region"."id": "parent (children)" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+}
+"network_station"."region_id" -> "network_region"."id": "region (stations)" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"network_station"."manager_id" -> "accounts_user": "manager (managed_stations)" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+  style.stroke-dash: 5
+}
+"network_line"."logo_id" -> "network_image"."id": "logo" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+}
+"network_line" -> "network_image": "images, through network_line_images" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-many
+}
+"network_note"."station_id" -> "network_station"."id": "station" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"network_reply"."note_id" -> "network_note"."id": "note" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"network_line_grant"."target_id" -> "network_line"."id": "target" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"network_line_grant"."user_id" -> "accounts_user": "user_id, unfollowed" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+  style.stroke-dash: 2
+}
+"network_line_grant"."group_id" -> "accounts_group": "group_id, unfollowed" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+  style.stroke-dash: 2
+}
+"network_region_grant"."target_id" -> "network_region"."id": "target" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}
+"network_region_grant"."user_id" -> "accounts_user": "user_id, unfollowed" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+  style.stroke-dash: 2
+}
+"network_region_grant"."group_id" -> "accounts_group": "group_id, unfollowed" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one
+  style.stroke-dash: 2
+}

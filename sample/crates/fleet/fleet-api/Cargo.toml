@@ -1,0 +1,14 @@
+[package]
+name = "fleet-api"
+description = "Railway sample, fleet: the resources"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+fleet-models = { path = "../../fleet/fleet-models" }
+network-models = { path = "../../network/network-models" }
+network-shared = { path = "../../network/network-shared" }

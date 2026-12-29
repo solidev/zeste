@@ -1,0 +1,3 @@
+("Atlantique", Some(7))
+("Armor Fret", Some(0))
+("Cornouaille", Some(50))

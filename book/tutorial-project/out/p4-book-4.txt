@@ -1,0 +1,10 @@
+POST /books {"title": "The Left Hand of Darkness", "year": 1969, "author": 2, "status": "withdrawn"}
+status: 201
+{"id":4,"title":"The Left Hand of Darkness","year":1969,"status":"withdrawn","author":2}
+{
+  "id": 4,
+  "title": "The Left Hand of Darkness",
+  "year": 1969,
+  "status": "withdrawn",
+  "author": 2
+}

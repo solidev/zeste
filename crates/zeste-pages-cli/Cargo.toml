@@ -1,0 +1,20 @@
+[package]
+name = "zeste-pages-cli"
+description = "zeste add pages: writes a page set for a model and its templates, for the zeste tool"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["cli", "scaffold", "html", "zeste"]
+categories = ["command-line-utilities", "web-programming"]
+
+[[bin]]
+name = "zeste-add-pages"
+path = "src/main.rs"
+
+[dependencies]
+zeste-cli.workspace = true
+clap = { version = "4", features = ["derive"] }

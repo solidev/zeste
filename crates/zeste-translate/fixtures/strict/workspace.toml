@@ -1,0 +1,6 @@
+# Appended to the Cargo.toml of tests/errors.rs's project: a workspace
+# whose translations are strict (the macros read the first manifest that
+# says `[workspace.metadata.zeste]`, from the crate up).
+[workspace.metadata.zeste]
+languages = ["fr", "en", "es"]
+translations = "strict"

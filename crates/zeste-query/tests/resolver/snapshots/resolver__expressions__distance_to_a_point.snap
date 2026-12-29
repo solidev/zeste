@@ -1,0 +1,10 @@
+---
+source: crates/zeste-query/tests/resolver/expressions.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id"
+FROM "book" AS "t0"
+LEFT JOIN "author" AS "editor" ON "editor"."id" = "t0"."editor_id"
+WHERE ST_DWithin("editor"."position", ST_GeogFromText($1), $2)
+ORDER BY ST_Distance("editor"."position", ST_GeogFromText($3))
+-- [Text("SRID=4326;POINT(2.35 48.85)"), Float(10000.0), Text("SRID=4326;POINT(2.35 48.85)")]

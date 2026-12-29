@@ -1,0 +1,22 @@
+GET /books/dune-messiah/delete
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Delete Dune Messiah</title>
+</head>
+<body>
+  <nav><a href="/">Home</a></nav>
+  <main>
+<form method="post">
+  <p>Delete Dune Messiah?</p>
+  <button>Delete</button>
+</form>
+
+  </main>
+</body>
+</html>

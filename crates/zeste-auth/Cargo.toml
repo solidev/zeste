@@ -1,0 +1,41 @@
+[package]
+name = "zeste-auth"
+description = "Signing in for zeste: tokens, passwords, sign-up, activation, sign-in codes, on the application's own user model, in Django's formats"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["authentication", "jwt", "password", "django", "zeste"]
+categories = ["authentication", "web-programming"]
+# Not in the archive: it writes this crate's own migrations.
+exclude = ["/examples"]
+
+# A library's catalogue (its answers and mails, in English; their
+# translations in `locale/`): matched by the language's code.
+[package.metadata.zeste]
+source_language = "en"
+
+[dependencies]
+zeste = { workspace = true, features = ["mail"] }
+# Its messages: `#[derive(Translate)]`.
+zeste-macros = { workspace = true, features = ["translate"] }
+# A request's `?lang=`.
+form_urlencoded = "1"
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tokio = { workspace = true, features = ["sync", "time", "rt"] }
+jiff.workspace = true
+jsonwebtoken = { version = "10.3", default-features = false, features = ["aws_lc_rs"] }
+argon2 = "0.6"
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+sha2 = "0.11"
+hmac = "0.13"
+base64 = "0.22"
+rand = "0.9"
+
+[dev-dependencies]
+tokio.workspace = true

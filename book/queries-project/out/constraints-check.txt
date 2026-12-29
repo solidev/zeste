@@ -1,0 +1,2 @@
+database: ERROR: new row for relation "lab_article" violates check constraint "lab_article_version_check"
+DETAIL: Failing row contains (1, Draft, f, {}, null, 0, 1).

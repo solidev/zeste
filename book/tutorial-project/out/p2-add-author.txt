@@ -1,0 +1,4 @@
+$ zeste add model catalog Author name:String
+  wrote crates/catalog/catalog-models/src/author.rs
+  edited crates/catalog/catalog-models/src/lib.rs
+No migration is written: `zeste make` writes it, once Author is what it should be.

@@ -1,0 +1,8 @@
+---
+source: crates/zeste/tests/derive/input.rs
+expression: sql
+---
+UPDATE "lib_book" AS "t0"
+SET "type" = $1, "rating" = NULL
+WHERE "t0"."id" = CAST($2 AS bigint)
+-- [Text("essay"), Int(7)]

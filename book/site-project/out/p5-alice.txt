@@ -1,0 +1,2 @@
+$ zeste create-user alice wonderland1
+created user alice (id 1)

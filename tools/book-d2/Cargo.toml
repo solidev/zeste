@@ -1,0 +1,18 @@
+[package]
+name = "book-d2"
+description = "An mdbook preprocessor for D2 diagrams: drawn at build, one SVG per mdbook theme, cached"
+readme = "README.md"
+keywords = ["mdbook", "d2", "diagram", "preprocessor"]
+categories = ["command-line-utilities", "text-processing", "visualization"]
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[[bin]]
+name = "book-d2"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+serde_json = "1"
+sha2 = "0.11"

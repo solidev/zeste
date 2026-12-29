@@ -1,0 +1,12 @@
+{% if let Some(problem) = list.problem.as_deref() %}<p class="warning">{{ problem }}</p>{% endif %}
+<form><input name="search" value="{{ list.search }}"><button>Chercher</button></form>
+<table>
+  <tr><th><a href="{{ list.order_url("title") }}">Titre</a></th>
+      <th><a href="{{ list.order_url("year") }}">Année</a></th></tr>
+  {%- for line in list.rows %}
+  <tr><td><a href="{{ line.url }}">{{ line.title }}</a></td><td>{{ line.year }}</td></tr>
+  {%- endfor %}
+</table>
+{% if let Some(url) = list.prev_url() %}<a href="{{ url }}">←</a>{% endif %}
+page {{ list.nav.page }}
+{% if let Some(url) = list.next_url() %}<a href="{{ url }}">→</a>{% endif %}

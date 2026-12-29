@@ -1,0 +1,69 @@
+# zeste-translate's tests: the English of their texts (the master is the
+# workspace's first language, French).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Ingrédients"
+msgstr "Ingredients"
+
+msgid "Bonjour {name}"
+msgstr "Hello {name}"
+
+msgid "{a} puis {b}"
+msgstr "{b} after {a}"
+
+msgid "{n} pain restant"
+msgid_plural "{n} pains restants"
+msgstr[0] "{n} bread left"
+msgstr[1] "{n} breads left"
+
+msgid "Un seul pain"
+msgid_plural "Plusieurs pains"
+msgstr[0] "One bread"
+msgstr[1] "Several breads"
+
+msgctxt "mois"
+msgid "Mai"
+msgstr "May"
+
+msgid "Titre <b>"
+msgstr "Title <b>"
+
+msgid "Accolades {{ et }}"
+msgstr "Braces {{ and }}"
+
+#, fuzzy
+msgid "Brouillon"
+msgstr "Draft"
+
+msgid "accueil.intro"
+msgstr ""
+"A first paragraph,\n"
+"and a <em>second</em>."
+
+msgid "accueil.bienvenue"
+msgstr "Welcome, {name}!"
+
+# The mistakes of tr_checks.rs: each read by a compile_fail block only.
+msgid "Une erreur"
+msgstr "A mistake in {nom}"
+
+msgid "Pas un pluriel"
+msgid_plural "Pas des pluriels"
+msgstr[0] "Not a plural"
+msgstr[1] "Not plurals"
+
+msgid "accueil.retard"
+msgid_plural "accueil.retard"
+msgstr[0] "You have {n} book late.\nPlease bring it back."
+msgstr[1] "You have {n} books late.\nPlease bring them back."
+
+msgid "Ouvert"
+msgstr "Open"
+
+msgctxt "réservation"
+msgid "Annulé"
+msgstr "Cancelled"

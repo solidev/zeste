@@ -1,0 +1,25 @@
+[package]
+name = "site"
+description = "An example of zeste: a library's site in three languages. Page sets, function pages, a form, a list by hand, translated fields and texts, fragments and pages kept in a cache, a feed, assets in the binary"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste = { workspace = true, features = [
+    "axum",
+    "pages",
+    "i18n",
+    "translate",
+    "cache",
+    "embedded-assets",
+] }
+# The readers' accounts, their cookies.
+zeste-auth.workspace = true
+askama = "0.16"
+jiff.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+# The tests' client and #[zeste::test].
+zeste = { workspace = true, features = ["testing"] }

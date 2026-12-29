@@ -1,0 +1,11 @@
+# What may stay over a ceiling of `make lint`'s size check (code-size --check):
+# a file over 500 lines of code (a test file over 1,000), a function over 80
+# (150 for one that writes a single `quote!` block). The thresholds are goals:
+# code that reads best long stays long, and says why here.
+#
+#   <path> [<function, as `make size` names it>] <most lines of code> # <reason>
+#
+# The size is the most it may have: it cannot grow unnoticed. An entry no
+# longer over its ceiling fails the check too: remove it.
+
+crates/zeste-query/src/lint/display.rs <Problem as Display>::fmt 86 # one match over every problem, each arm a call to the function that words it: the list reads best whole

@@ -1,0 +1,9 @@
+---
+source: crates/zeste/tests/derive/across_crates.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."name", "t0"."room_id"
+FROM "shelf" AS "t0"
+INNER JOIN "room" AS "room" ON "room"."id" = "t0"."room_id"
+WHERE "room"."name" = $1
+-- [Text("Hall")]

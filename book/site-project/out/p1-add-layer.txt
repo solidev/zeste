@@ -1,0 +1,8 @@
+$ zeste add layer catalog pages
+  wrote crates/catalog/catalog-pages/Cargo.toml
+  wrote crates/catalog/catalog-pages/src/lib.rs
+  wrote crates/catalog/catalog-pages/templates/base.html
+  edited app/Cargo.toml
+  edited app/src/lib.rs
+  edited app/src/lib.rs
+  edited app/src/lib.rs

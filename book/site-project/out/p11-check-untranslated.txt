@@ -1,0 +1,3 @@
+$ zeste check
+warning: translations: catalog-pages: 32 texts not translated into `fr` (locale/fr.po), its master's shown: "Signed in as user {id}, a librarian.", "Signed in as user {id}, a member.", "Your message, please.", …; `zeste messages`, then a translator
+Every model has its migration.

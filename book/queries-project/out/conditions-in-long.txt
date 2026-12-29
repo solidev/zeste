@@ -1,0 +1,2 @@
+WHERE "t0"."id" = ANY(CAST($1 AS bigint[]))
+-- 1 parameter: an array of 1500 numbers

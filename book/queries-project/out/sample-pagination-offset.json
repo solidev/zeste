@@ -1,0 +1,23 @@
+{
+  "parameters": {
+    "limit": "limit",
+    "offset": "offset"
+  },
+  "nav": {
+    "limit": 2,
+    "offset": 1,
+    "next": null,
+    "prev": 0,
+    "count": 3
+  },
+  "results": [
+    {
+      "id": 3,
+      "number": "TER77"
+    },
+    {
+      "id": 1,
+      "number": "TGV8601"
+    }
+  ]
+}

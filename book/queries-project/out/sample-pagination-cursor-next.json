@@ -1,0 +1,23 @@
+{
+  "parameters": {
+    "cursor": "cursor",
+    "pagesize": "page_size"
+  },
+  "nav": {
+    "size": 2,
+    "next": "eyJvIjoiLWlkIiwiayI6InUiLCJ2IjpbIjAwMDAwMDAwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDIwMiJdLCJkIjoibiJ9",
+    "prev": "eyJvIjoiLWlkIiwiayI6InUiLCJ2IjpbIjAwMDAwMDAwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDIwMyJdLCJkIjoicCJ9"
+  },
+  "results": [
+    {
+      "id": "00000000-0000-7000-8000-000000000203",
+      "code": "R0003",
+      "status": "cancelled"
+    },
+    {
+      "id": "00000000-0000-7000-8000-000000000202",
+      "code": "R0002",
+      "status": "booked"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+POST /books {"title": "Children of Dune", "year": 1976, "author": 1}
+status: 201
+{"id":5,"title":"Children of Dune","year":1976,"status":"available","author":1}
+{
+  "id": 5,
+  "title": "Children of Dune",
+  "year": 1976,
+  "status": "available",
+  "author": 1
+}

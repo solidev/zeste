@@ -1,0 +1,415 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/messages/msg.rs
+msgid "This field is required."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "This field may not be null."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "This field may not be blank."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Ensure this field has no more than {max} characters."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Ensure this value is greater than or equal to {min}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Ensure this value is less than or equal to {max}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "\"{value}\" is not a valid choice."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Select a valid choice."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "A valid integer is required."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "A valid number is required."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Must be a valid boolean."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Not a valid string."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Invalid data. Expected a dictionary, but got {kind}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a list of items but got type \"{kind}\"."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Invalid value."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a date as YYYY-MM-DD."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a time as HH:MM or HH:MM:SS."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a date and time without an offset, as YYYY-MM-DDTHH:MM:SS."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a moment with its offset, as YYYY-MM-DDTHH:MM:SSZ or …+01:00."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "An object with this value already exists."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "The fields {fields} must make a unique set."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Invalid pk \"{value}\" - object does not exist."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a `{prefix}_…` key."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a `{prefix}_…` key, not {sent}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a JSON object."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Invalid JSON at line {line}, column {column}: {problem}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "the text is not JSON"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "it ends too soon"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "a value is not of the expected type"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "it could not be read"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Invalid form: {problem}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "no boundary"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "no part"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "a part's line"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "a part's headers"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "a part's end"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "a part without a name"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "a text that is not UTF-8"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Unreadable body."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Request body too large."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "This parameter is required."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "This filter is not supported."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter a number."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter a comma-separated list of numbers."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter true, false, 1 or 0."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter true or false."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter a comma-separated list of true or false."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a comma-separated list of dates, each as YYYY-MM-DD."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a comma-separated list of times, each as HH:MM or HH:MM:SS."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a comma-separated list of dates and times without an offset, each as YYYY-MM-DDTHH:MM:SS."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected a comma-separated list of moments with their offset, each as YYYY-MM-DDTHH:MM:SSZ or …+01:00."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter a valid duration."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter a comma-separated list of durations."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter a valid UUID."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter a comma-separated list of UUIDs."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter a valid value."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter a comma-separated list of valid values."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected one of: {values}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Unknown field(s): {names}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Unknown filter(s) for `{here}`: {names}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`limit` is how many rows a page holds, from 1 to {max}: `{raw}` is not."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`offset` is how many rows to skip, from 0: `{raw}` is not."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`{param}`: {problem}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "a `{c}` is missing"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "unexpected `{c}`"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "more than {max} levels"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "more than {max} names"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "a name is missing before `{c}`"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "a name is missing"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "a filter without `=`: `{text}`"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "a filter without a name: `{text}`"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`{path}`: the filter `{name}` is given two values, `{first}` and `{second}`."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`{field}` is an alias of {of}: it takes no selection and no filters; give them to the field."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`{field}` is not a nested field: there are no fields to choose inside."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`{field}` takes no filters: only a nested list that names them does."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`{path}`: {inner}"
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`omit`: `{item}` has filters, which mean nothing there."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "{n}: more than this list answers ({max}). Filter it."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "{count} rows: more than an export answers ({max}). Filter it."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`cursor` is not one this list gave: send back a page's `next` or `prev` as it is, or start again without `cursor`."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "This cursor was given for the ordering `{given}`; the request asks for `{asked}`. Keep the ordering while following the cursors, or start again without `cursor`."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`page=last`: this list does not count its rows, so it has no last page; follow `next` from the first."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Invalid regular expression: {cause}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "No export named {name}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Expected `really`."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Authentication credentials were not provided or are invalid."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Not found."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Method not allowed."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Internal server error."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Service unavailable."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Request was throttled. Expected available in {n} second."
+msgid_plural "Request was throttled. Expected available in {n} seconds."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/messages/msg.rs
+msgid "This object cannot be deleted: {by} still refers to it."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "An object with these values already exists ({name})."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "A referenced object does not exist, or this one is still referenced ({name})."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "A required value is missing ({name})."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "These values are not allowed ({name})."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "CSRF: this request comes from {origin}, not from this site."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Not a file's key: {key}."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "`flags` is a list of strings."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Send `flag` (a string) or `flags` (a list)."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "A flag has 1 to 30 characters."
+msgstr ""

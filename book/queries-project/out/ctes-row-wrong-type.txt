@@ -1,0 +1,6 @@
+error[E0277]: a `std::string::String` cannot be read as a `i64`
+   --> src/ctes.rs:108:58
+108 |     let _ = Query::<Region>::new().select(Below::columns((Region::id(), Region::name(), Region::name())));
+    |                                           -------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this reads a `std::string::String`
+    |                                           |
+    |                                           required by a bound introduced by this call

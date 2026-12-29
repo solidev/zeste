@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+  /* Scalar leaves this much room above itself. */
+  :root { --scalar-custom-header-height: 44px; }
+  :root { color-scheme: light dark; --bar: #f4f4f5; --text: #18181b; --muted: #52525b; --line: #d4d4d8; --accent: #2563eb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bar: #18181b; --text: #f4f4f5; --muted: #a1a1aa; --line: #3f3f46; --accent: #60a5fa; }
+  }
+  body { margin: 0; background: var(--bar); }
+  #zeste-bar { position: sticky; top: 0; z-index: 1000; box-sizing: border-box;
+    height: var(--scalar-custom-header-height); overflow-x: auto; white-space: nowrap;
+    display: flex; gap: 16px; align-items: center; padding: 0 16px;
+    background: var(--bar); color: var(--text); border-bottom: 1px solid var(--line);
+    font: 14px/1.4 system-ui, sans-serif; }
+  #zeste-bar nav { display: flex; gap: 12px; flex: 1; }
+  #zeste-bar a { color: var(--muted); text-decoration: none; }
+  #zeste-bar a[aria-current] { color: var(--accent); font-weight: 600; }
+  #zeste-bar form { display: flex; gap: 6px; align-items: center; }
+  #zeste-bar input { width: 16em; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px;
+    background: transparent; color: var(--text); }
+  #zeste-bar button { padding: 3px 10px; border: 1px solid var(--line); border-radius: 4px;
+    background: transparent; color: var(--text); cursor: pointer; }
+  #zeste-status { color: var(--muted); }
+  #zeste-status.error { color: #dc2626; }
+</style>
+</head>
+<body>
+<div id="zeste-bar">
+  <nav id="zeste-domains" aria-label="Domains"></nav>
+  <span id="zeste-status">Loading…</span>
+  <form id="zeste-token">
+    <input id="zeste-token-value" type="password" autocomplete="off" placeholder="Bearer token (access)" aria-label="Bearer token">
+    <button type="submit">Use</button>
+    <button type="button" id="zeste-token-forget">Forget</button>
+  </form>
+</div>
+<div id="app"></div>
+<script src="{{scalar}}"{{integrity}}></script>
+<script>
+(() => {
+  const config = {{config}};
+  const KEY = 'zeste-docs-token';
+  const read = () => { try { return sessionStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+  const write = (value) => {
+    try { value ? sessionStorage.setItem(KEY, value) : sessionStorage.removeItem(KEY); } catch (e) {}
+  };
+  let token = read();
+  const status = document.getElementById('zeste-status');
+  const say = (text, error) => { status.textContent = text; status.className = error ? 'error' : ''; };
+
+  // The domains: every one, then those the document holds.
+  const nav = document.getElementById('zeste-domains');
+  const link = (href, text, current) => {
+    const a = document.createElement('a');
+    a.href = href; a.textContent = text;
+    if (current) a.setAttribute('aria-current', 'page');
+    nav.appendChild(a);
+    return a;
+  };
+  link(config.page + config.slash, 'All', !config.domain);
+  const links = config.domains.map((d) => [d, link(config.page + '/' + d.name + config.slash, d.title, config.domain === d.name)]);
+
+  // The token: kept in this tab only, sent with every request of the page.
+  const input = document.getElementById('zeste-token-value');
+  input.value = token;
+  document.getElementById('zeste-token').addEventListener('submit', (event) => {
+    event.preventDefault();
+    write(input.value.trim().replace(/^Bearer\s+/i, ''));
+    location.reload();
+  });
+  document.getElementById('zeste-token-forget').addEventListener('click', () => { write(''); location.reload(); });
+
+  const load = (withToken) => fetch(config.source, {
+    headers: withToken ? { Authorization: 'Bearer ' + token } : {},
+    credentials: 'omit',
+  });
+
+  (async () => {
+    let answer = await load(!!token);
+    let refused = false;
+    if (answer.status === 401 && token) {
+      // A wrong or expired token: the document anyone sees.
+      refused = true;
+      answer = await load(false);
+    }
+    if (!answer.ok) { say('The document could not be read: ' + answer.status, true); return; }
+    const doc = await answer.json();
+    const count = Object.values(doc.paths || {})
+      .reduce((n, item) => n + Object.keys(item).filter((k) => /^(get|put|post|delete|patch|head|options|trace)$/.test(k)).length, 0);
+    const who = refused ? 'the token was refused (expired?): as anyone' : (token ? 'with your token' : 'as anyone');
+    say(count + ' operations, ' + who, refused);
+    if (!config.domain) {
+      const shown = new Set((doc['x-tagGroups'] || []).map((g) => g.name));
+      for (const [d, a] of links) { if (!shown.has(d.title)) a.hidden = true; }
+    }
+    const options = {
+      content: doc,
+      withDefaultFonts: false,
+      telemetry: false,
+      showDeveloperTools: 'never',
+      agent: { disabled: true },
+      hideClientButton: true,
+      darkMode: window.matchMedia('(prefers-color-scheme: dark)').matches,
+      persistAuth: false,
+      documentDownloadType: 'json',
+    };
+    if (token && !refused) {
+      options.authentication = { preferredSecurityScheme: 'bearer', securitySchemes: { bearer: { token } } };
+    }
+    Scalar.createApiReference('#app', options);
+  })().catch((error) => say('The document could not be read: ' + error, true));
+})();
+</script>
+</body>
+</html>

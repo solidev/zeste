@@ -1,0 +1,6 @@
+error[E0308]: mismatched types
+   --> src/ctes.rs:176:50
+176 |     let _ = Query::<Station>::new().extra(SCORE, func::text("ten"));
+    |                                     -----        ^^^^^^^^^^^^^^^^^ expected `Typed<i64, _>`, found `Typed<String>`
+    |                                     |
+    |                                     arguments to this method are incorrect

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Book{% endblock %}
+{% block content %}
+<h1>Book</h1>
+<dl>
+  <dt>title</dt><dd>{{ object.title }}</dd>
+  <dt>slug</dt><dd>{{ object.slug }}</dd>
+  <dt>year</dt><dd>{{ object.year }}</dd>
+  <dt>author_id</dt><dd>{{ "{:?}"|format(object.author_id) }}</dd>
+  <dt>available</dt><dd>{{ object.available }}</dd>
+  <dt>added</dt><dd>{{ "{:?}"|format(object.added) }}</dd>
+</dl>
+<p><a href="{{ edit }}">Change</a> · <a href="{{ delete }}">Delete</a></p>
+{% endblock %}

@@ -1,0 +1,9 @@
+---
+source: crates/zeste-query/tests/resolver/exists.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id"
+FROM "book" AS "t0"
+INNER JOIN "author" AS "author" ON "author"."id" = "t0"."author_id"
+WHERE EXISTS (SELECT 1 FROM "book" AS "t1" INNER JOIN "author" AS "t1__editor" ON "t1__editor"."id" = "t1"."editor_id" WHERE "t1"."author_id" = "author"."id" AND "t1__editor"."name" = $1)
+-- [Text("Hetzel")]

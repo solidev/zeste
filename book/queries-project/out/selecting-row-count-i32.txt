@@ -1,0 +1,6 @@
+error[E0277]: a `i64` cannot be read as a `i32`
+   --> src/selecting.rs:39:51
+ 39 |     #[row(expr = Station::stops().count())] busy: i32,
+    |                                                   ^^^ this reads a `i64`
+    = note: read it as a `i64`: a value that may be null is an `Option` already, and one that is never null may be read as an `Option` of it
+help: the trait `ReadAs<i64>` is not implemented for `i32`

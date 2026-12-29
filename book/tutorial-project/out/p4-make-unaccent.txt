@@ -1,0 +1,3 @@
+$ zeste make --name unaccent
+catalog 0003_unaccent
+    extension unaccent

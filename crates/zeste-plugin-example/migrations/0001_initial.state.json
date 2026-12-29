@@ -1,0 +1,22 @@
+{
+  "tables": [
+    {
+      "name": "visits_visit",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "path",
+          "sql_type": "text"
+        },
+        {
+          "name": "spent",
+          "sql_type": "bigint"
+        }
+      ]
+    }
+  ]
+}

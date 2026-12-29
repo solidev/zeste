@@ -1,0 +1,5 @@
+Hello {{ username }},
+
+the scans of {{ project }} are indexed: its index can be downloaded.
+
+The lab

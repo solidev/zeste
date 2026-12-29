@@ -1,0 +1,97 @@
+[package]
+name = "zeste"
+description = "A web framework for REST APIs and sites on PostgreSQL, for people who know Django and Django REST framework"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["django", "rest", "api", "postgresql", "framework"]
+categories = ["web-programming", "web-programming::http-server", "database"]
+# Not in the archive: the tests, which run in the workspace.
+exclude = ["/tests", "/askama.toml"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+# Each feature is zeste-core's (or, once moved, a plugin crate's): what
+# `zeste-core/Cargo.toml` says of each.
+[features]
+default = ["postgres", "cli", "diagram"]
+postgres = ["zeste-core/postgres"]
+actix = ["zeste-core/actix"]
+axum = ["zeste-core/axum"]
+cli = ["zeste-core/cli"]
+mail = ["dep:zeste-mail"]
+mail-smtp = ["mail", "zeste-mail/smtp"]
+mail-mailgun = ["mail", "zeste-mail/mailgun"]
+xlsx = ["zeste-core/xlsx"]
+# The models drawn, and `zeste diagram` (the crate `zeste-diagram`).
+diagram = ["cli", "dep:zeste-diagram"]
+jobs = ["dep:zeste-jobs", "zeste-mail?/jobs", "zeste-events?/jobs", "zeste-embed?/jobs"]
+health = ["zeste-core/health"]
+docs = ["dep:zeste-docs"]
+metrics = ["dep:zeste-metrics"]
+events = ["dep:zeste-events"]
+pages = ["dep:zeste-pages"]
+embedded-assets = ["pages", "zeste-pages/embedded-assets"]
+audit = ["dep:zeste-audit"]
+cache = ["dep:zeste-cache", "zeste-pages?/cache"]
+cache-redis = ["cache", "zeste-cache/redis"]
+storage = ["dep:zeste-storage"]
+storage-s3 = ["storage", "zeste-storage/s3"]
+behaviours = ["zeste-core/behaviours"]
+markdown = ["zeste-core/markdown"]
+images = ["storage", "behaviours", "dep:zeste-images"]
+django = ["dep:zeste-django"]
+testing = ["zeste-core/testing", "zeste-mail?/testing", "zeste-jobs?/testing"]
+decimal = ["zeste-core/decimal"]
+nested-routes = ["zeste-core/nested-routes", "zeste-cache?/nested-routes"]
+trigram = ["zeste-core/trigram"]
+i18n = ["zeste-core/i18n", "zeste-cache?/i18n", "zeste-pages?/i18n"]
+vector = ["zeste-core/vector"]
+embed = ["vector", "dep:zeste-embed"]
+embed-openai = ["embed", "zeste-embed/openai"]
+# Translations: tr!, #[derive(Translate)], the catalogues read when the
+# code compiles, `zeste messages` (the crate `zeste-translate`).
+translate = ["i18n", "dep:zeste-translate"]
+
+[dependencies]
+zeste-core = { workspace = true, default-features = false }
+# The plugins in crates of their own, each behind its feature.
+zeste-audit = { workspace = true, optional = true }
+zeste-docs = { workspace = true, optional = true }
+zeste-metrics = { workspace = true, optional = true }
+zeste-jobs = { workspace = true, optional = true }
+zeste-mail = { workspace = true, optional = true }
+zeste-events = { workspace = true, optional = true }
+zeste-embed = { workspace = true, optional = true }
+zeste-storage = { workspace = true, optional = true }
+zeste-images = { workspace = true, optional = true }
+zeste-cache = { workspace = true, optional = true }
+zeste-pages = { workspace = true, optional = true }
+zeste-diagram = { workspace = true, optional = true }
+zeste-django = { workspace = true, optional = true }
+zeste-translate = { workspace = true, optional = true }
+
+[dev-dependencies]
+zeste-db.workspace = true
+axum.workspace = true
+actix-web.workspace = true
+serde.workspace = true
+# The views' tests, through the axum router.
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+# A page's template, in the pages' tests.
+askama = "0.16"
+# Streamed bodies made in tests (`stream::iter`).
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+insta.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+# The pagination's tests write cursors by hand.
+base64 = "0.22"
+jiff.workspace = true

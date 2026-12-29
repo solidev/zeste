@@ -1,0 +1,46 @@
+/* zeste's book: the diagrams (tools/book-d2, its README says why).
+ *
+ * A diagram is drawn once per mdbook theme: each drawing is a link to its
+ * SVG (to see it at its full size), of class `d2-<theme>`. mdbook sets the
+ * reader's theme as a class of <html>, and only that theme's drawing is
+ * shown. The others' images are `loading="lazy"`: a browser does not fetch
+ * an image it does not show. */
+
+figure.d2 {
+    margin: 1.5em 0;
+    text-align: center;
+}
+figure.d2 > .d2-light,
+figure.d2 > .d2-rust,
+figure.d2 > .d2-coal,
+figure.d2 > .d2-navy,
+figure.d2 > .d2-ayu {
+    display: none;
+}
+html.light figure.d2 > .d2-light,
+html.rust figure.d2 > .d2-rust,
+html.coal figure.d2 > .d2-coal,
+html.navy figure.d2 > .d2-navy,
+html.ayu figure.d2 > .d2-ayu {
+    display: inline-block;
+}
+figure.d2 img {
+    max-width: 100%;
+    height: auto;
+}
+figure.d2 figcaption {
+    font-size: 0.9em;
+    font-style: italic;
+    margin-top: 0.5em;
+}
+
+/* On paper, the light drawing whatever the theme. */
+@media print {
+    html figure.d2 > * {
+        display: none !important;
+    }
+    html figure.d2 > .d2-light,
+    html figure.d2 > figcaption {
+        display: block !important;
+    }
+}

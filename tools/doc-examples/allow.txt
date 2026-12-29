@@ -1,0 +1,6 @@
+# The `ignore` blocks of the API documentation that name no source: what
+# neither an example project nor a doctest can hold. Each says why.
+#
+#   <path> <the block's first line shown> # <reason>
+#
+# An entry no longer needed fails the check too: remove it.

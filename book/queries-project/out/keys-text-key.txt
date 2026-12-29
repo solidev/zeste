@@ -1,0 +1,5 @@
+error: zeste makes only integer and uuid keys, and `code` is `character varying(2)`: give it yourself, #[model(manual_key)]
+   --> src/lab.rs:209:63
+209 | #[derive(Debug, Clone, Model)] #[model(table = "lab_c2", pk = "code")] pub struct C2 { #[column(max_length = 2)] pub code: String }
+    |                                                               ^^^^^^
+

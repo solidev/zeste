@@ -1,0 +1,6 @@
+PATCH /loans/2 {"book": 2}
+status: 403
+{"detail":"You do not have permission to perform this action."}
+{
+  "detail": "You do not have permission to perform this action."
+}

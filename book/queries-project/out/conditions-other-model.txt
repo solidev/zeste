@@ -1,0 +1,1 @@
+the path to `city` starts from `network_station` but the query is on `timetable_journey`; to refer to the enclosing query, use `.outer()`

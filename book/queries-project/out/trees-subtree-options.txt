@@ -1,0 +1,8 @@
+| `Region::subtree(1)` | [1, 2, 3, 4] |
+| `Region::subtree(1).without_self()` | [2, 3, 4] |
+| `Region::subtree(2).include_self(false)` | [3] |
+| `Region::subtree(1).max_down(1)` | [1, 2, 4] |
+| `Region::subtree(vec![1, 5]).down_to_level(1)` | [1, 2, 4, 5] |
+| `Region::subtree(vec![1, 5]).at_level(1)` | [2, 4] |
+| `Region::subtree(vec![1, 5]).at_level(2)` | [3] |
+| `Region::subtree(1).stop_at(Region::name().eq("Bretagne"))` | [1, 4] |

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ book.title }}</h1>
+<p><a href="{{ author_url }}">{{ author.name }}</a>, {{ book.year }}.</p>
+{% if book.available %}
+<form method="post" action="{{ borrow }}"><button>{{ tr!(self.layout, "Borrow it") }}</button></form>
+{% else %}
+<p>{{ tr!(self.layout, "Lent.") }}</p>
+{% endif %}
+<p><a href="{{ edit }}">{{ tr!(self.layout, "Change") }}</a> · <a href="{{ delete }}">{{ tr!(self.layout, "Delete") }}</a></p>
+{% endblock %}

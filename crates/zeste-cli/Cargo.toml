@@ -1,0 +1,37 @@
+[package]
+name = "zeste-cli"
+description = "The zeste tool: creates projects, domains, models and resources, starts from a database, runs an application's commands"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["cli", "scaffold", "django", "framework", "zeste"]
+categories = ["command-line-utilities", "development-tools::cargo-plugins", "web-programming"]
+# Not in the archive: the tests, which run in the workspace.
+exclude = ["/tests"]
+default-run = "zeste"
+
+[[bin]]
+name = "zeste"
+path = "src/main.rs"
+# Its documentation would take the place of the `zeste` library's.
+doc = false
+
+[[bin]]
+name = "cargo-zeste"
+path = "src/bin/cargo-zeste.rs"
+doc = false
+
+[dependencies]
+# Installed once, so it can afford what the library avoids.
+clap = { version = "4", features = ["derive"] }
+toml_edit = "0.22"
+syn = { version = "2", features = ["full", "visit"] }
+proc-macro2 = { version = "1", features = ["span-locations"] }
+serde_json.workspace = true
+# `zeste inspect` reads a database's catalogue.
+zeste-db = { workspace = true, features = ["postgres"] }
+tokio = { workspace = true, features = ["rt"] }

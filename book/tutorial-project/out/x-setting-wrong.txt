@@ -1,0 +1,3 @@
+$ env ZESTE_BODY_LIMIT=64M zeste migrate
+error: ZESTE_BODY_LIMIT=64M: expected a number of bytes
+[exit 1]

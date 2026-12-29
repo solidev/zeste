@@ -1,0 +1,21 @@
+[package]
+name = "booking-api"
+description = "Railway sample, booking: the resources"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste = { workspace = true, features = ["mail", "jobs"] }
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# The ticket, a file made as it is sent: its lines as a stream.
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+booking-models = { path = "../../booking/booking-models" }
+booking-ops = { path = "../../booking/booking-ops" }
+timetable-models = { path = "../../timetable/timetable-models" }
+# The journeys' resource: reservations are nested under it.
+timetable-api = { path = "../../timetable/timetable-api" }
+fleet-models = { path = "../../fleet/fleet-models" }
+accounts-models = { path = "../../accounts/accounts-models" }

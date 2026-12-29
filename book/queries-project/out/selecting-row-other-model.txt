@@ -1,0 +1,6 @@
+error[E0277]: `StationSheet` reads the rows of a query of another model, not of `Journey`
+   --> src/selecting.rs:149:44
+149 |     let _ = Query::<Journey>::new().select(StationSheet::columns());
+    |                                     ------ ^^^^^^^^^^^^^^^^^^^^^^^ a row of another model
+    |                                     |
+    |                                     required by a bound introduced by this call

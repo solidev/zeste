@@ -1,0 +1,41 @@
+$ zeste routes
+(the application)
+  /auth/token                              POST
+  /auth/token/refresh                      POST
+  /auth/me                                 GET
+  /auth/password                           POST
+  /auth/logout                             POST
+  /auth/logout/all                         POST
+(the pages)
+  /                                        GET   the page `home` (en), kept 60 s
+  /fr                                      GET   the page `home` (fr), kept 60 s
+  /books                                   GET   the page `books:list` (en), staff or anyone
+  /fr/livres                               GET   the page `books:list` (fr), staff or anyone
+  /books/{slug}                            GET   the page `books:detail` (en), staff or anyone
+  /fr/livres/{slug}                        GET   the page `books:detail` (fr), staff or anyone
+  /books/new                               GET   the page `books:create` (en), staff
+  /fr/livres/new                           GET   the page `books:create` (fr), staff
+  /books/new                               POST  the page `books:create_sent` (en), staff
+  /fr/livres/new                           POST  the page `books:create_sent` (fr), staff
+  /books/{slug}/edit                       GET   the page `books:update` (en), staff
+  /fr/livres/{slug}/edit                   GET   the page `books:update` (fr), staff
+  /books/{slug}/edit                       POST  the page `books:update_sent` (en), staff
+  /fr/livres/{slug}/edit                   POST  the page `books:update_sent` (fr), staff
+  /books/{slug}/delete                     GET   the page `books:delete` (en), staff
+  /fr/livres/{slug}/delete                 GET   the page `books:delete` (fr), staff
+  /books/{slug}/delete                     POST  the page `books:delete_sent` (en), staff
+  /fr/livres/{slug}/delete                 POST  the page `books:delete_sent` (fr), staff
+  /books/{slug}/borrow                     POST  the page `books:borrow` (en), staff or signed in
+  /fr/livres/{slug}/borrow                 POST  the page `books:borrow` (fr), staff or signed in
+  /authors/{slug}                          GET   the page `authors:detail` (en), anyone
+  /fr/auteurs/{slug}                       GET   the page `authors:detail` (fr), anyone
+  /sign-in                                 GET   the page `sign_in` (en)
+  /fr/connexion                            GET   the page `sign_in` (fr)
+  /account                                 GET   the page `account` (en), signed in, personal
+  /fr/compte                               GET   the page `account` (fr), signed in, personal
+  /contact                                 POST  the page `contact` (en)
+  /fr/contact                              POST  the page `contact` (fr)
+  /feed.xml                                GET   the page `feed` (en)
+  /fr/feed.xml                             GET   the page `feed` (fr)
+  /sitemap.xml                             GET   the page `sitemap` (en)
+  /fr/sitemap.xml                          GET   the page `sitemap` (fr)

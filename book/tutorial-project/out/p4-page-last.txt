@@ -1,0 +1,23 @@
+GET /books?page_size=3&page=last&fields=title
+status: 200
+{"parameters":{"page":"page","pagesize":"page_size"},"nav":{"size":3,"page":2,"next":null,"prev":1,"count":4,"pages":2},"results":[{"id":4,"title":"The Left Hand of Darkness"}]}
+{
+  "parameters": {
+    "page": "page",
+    "pagesize": "page_size"
+  },
+  "nav": {
+    "size": 3,
+    "page": 2,
+    "next": null,
+    "prev": 1,
+    "count": 4,
+    "pages": 2
+  },
+  "results": [
+    {
+      "id": 4,
+      "title": "The Left Hand of Darkness"
+    }
+  ]
+}

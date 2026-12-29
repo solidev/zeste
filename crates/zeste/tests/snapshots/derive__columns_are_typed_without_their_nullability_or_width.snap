@@ -1,0 +1,9 @@
+---
+source: crates/zeste/tests/derive.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."title", "t0"."type", "t0"."pages", "t0"."rating", "t0"."keywords", "t0"."author_id", "t0"."edited_by"
+FROM "lib_book" AS "t0"
+INNER JOIN "lib_author" AS "author" ON "author"."id" = "t0"."author_id"
+WHERE "t0"."type" = $1 AND "t0"."pages" > CAST($2 AS bigint) AND "t0"."rating" >= $3 AND "t0"."keywords" @> $4 AND "t0"."edited_by" IS NULL AND "author"."born" < CAST($5 AS bigint)
+-- [Text("novel"), Int(100), Float(4.5), TextArray(["classic"]), Int(1900)]

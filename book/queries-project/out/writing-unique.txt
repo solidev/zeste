@@ -1,0 +1,3 @@
+database: ERROR: duplicate key value violates unique constraint "fleet_train_number_key"
+DETAIL: Key (number)=(FRET42) already exists.
+Some((Unique, "fleet_train_number_key"))

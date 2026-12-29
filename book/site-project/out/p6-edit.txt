@@ -1,0 +1,43 @@
+GET /books/dune-messiah/edit
+200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-cache
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>A book</title>
+</head>
+<body>
+  <nav><a href="/">Home</a></nav>
+  <main>
+<h1>A book</h1>
+<form method="post">
+  
+  
+<label>Title <input name="title" value="Dune Messiah"></label>
+
+  
+<label>In its URL <input name="slug" value="dune-messiah"></label>
+
+  
+<label>Year <input type="number" name="year" value="1969" step="1"></label>
+
+  
+<label>Author <select name="author">
+  <option value="3">Albert Camus</option>
+  <option value="1">Frank Herbert</option>
+  <option value="2">Ursula K. Le Guin</option>
+</select></label>
+
+  
+<input type="hidden" name="unchecked" value="available">
+<label><input type="checkbox" name="available" value="true" checked> On the shelves</label>
+
+  <button>Save</button>
+</form>
+
+  </main>
+</body>
+</html>

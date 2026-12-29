@@ -1,0 +1,2 @@
+StationSheet { id: 1, code: "PAR", name: "Paris Montparnasse", city: "Paris", status: "open", platforms: 28, services: ["wifi", "lift", "bikes"], opened: Some(1840-09-10), region: "France", region_parent: None, departures: 2, arrivals: 1, stops: 1 }
+StationSheet { id: 2, code: "REN", name: "Rennes", city: "Rennes", status: "open", platforms: 10, services: ["wifi", "lift"], opened: Some(1857-04-26), region: "Bretagne", region_parent: Some("France"), departures: 1, arrivals: 0, stops: 2 }

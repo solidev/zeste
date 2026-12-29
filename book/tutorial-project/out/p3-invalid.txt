@@ -1,0 +1,14 @@
+POST /books {"title": "", "year": "soon"}
+status: 400
+{"author":["This field is required."],"title":["This field may not be blank."],"year":["Invalid value."]}
+{
+  "author": [
+    "This field is required."
+  ],
+  "title": [
+    "This field may not be blank."
+  ],
+  "year": [
+    "Invalid value."
+  ]
+}

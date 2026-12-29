@@ -1,0 +1,3 @@
+$ zeste make --name book_status
+catalog 0002_book_status
+    add catalog_book.status

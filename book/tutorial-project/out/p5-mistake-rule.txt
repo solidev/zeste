@@ -1,0 +1,10 @@
+$ zeste check
+error[E0080]: evaluation panicked: a rule of `BookResource` names `lsit`: the resource has no such action (its operations, its `#[actions]`, its behaviours' actions)
+  --> crates/catalog/catalog-api/src/books/views.rs:20:24
+   |
+20 | #[rule(anyone, actions(lsit, retrieve))]
+   |                        ^^^^ evaluation of `books::views::_` failed here
+
+For more information about this error, try `rustc --explain E0080`.
+error: could not compile `catalog-api` (lib) due to 1 previous error
+[exit 101]

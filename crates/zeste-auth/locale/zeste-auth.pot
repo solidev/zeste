@@ -1,0 +1,133 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/messages.rs
+msgid "A user with that username already exists."
+msgstr ""
+
+#: src/messages.rs
+msgid "A user with that email address already exists."
+msgstr ""
+
+#: src/messages.rs
+msgid "No active account found with the given credentials"
+msgstr ""
+
+#: src/messages.rs
+msgid "Token is invalid or expired"
+msgstr ""
+
+#: src/messages.rs
+msgid "Token is blacklisted"
+msgstr ""
+
+#: src/messages.rs
+msgid "Successfully logged out."
+msgstr ""
+
+#: src/messages.rs
+msgid "Successfully logged out everywhere."
+msgstr ""
+
+#: src/messages.rs
+msgid "Verification e-mail sent."
+msgstr ""
+
+#: src/messages.rs
+msgid "Invalid or expired token."
+msgstr ""
+
+#: src/messages.rs
+msgid "Invalid or expired code."
+msgstr ""
+
+#: src/messages.rs
+msgid "Your old password was entered incorrectly. Please enter it again."
+msgstr ""
+
+#: src/messages.rs
+msgid "New password has been saved."
+msgstr ""
+
+#: src/messages.rs
+msgid "This password is too short. It must contain at least {min} characters."
+msgstr ""
+
+#: src/messages.rs
+msgid "At most 20 paths, each starting with `/`: the token calls these and below."
+msgstr ""
+
+#: src/messages.rs
+msgid "A list of paths, each starting with `/`."
+msgstr ""
+
+#: src/messages.rs
+msgid "A name of 1 to 100 characters: what the token is for."
+msgstr ""
+
+#: src/messages.rs
+msgid "A number of days from 1 to {most}, or none."
+msgstr ""
+
+#: src/messages.rs
+msgid "Your sign-in code: {code}"
+msgstr ""
+
+#: src/messages.rs
+msgid "Your password"
+msgstr ""
+
+#: src/messages.rs
+msgid "Your account"
+msgstr ""
+
+#: src/messages.rs
+msgid "Your new account"
+msgstr ""
+
+#: src/messages.rs
+msgid "Your new address"
+msgstr ""
+
+#: src/messages.rs
+msgid "Hello {username},"
+msgstr ""
+
+#: src/messages.rs
+msgid "your sign-in code is {code}. It is valid {minutes} minutes, once."
+msgstr ""
+
+#: src/messages.rs
+msgid "Or open {link}"
+msgstr ""
+
+#: src/messages.rs
+msgid "If you did not ask for it, ignore this mail."
+msgstr ""
+
+#: src/messages.rs
+msgid "If you did not sign up, ignore this mail."
+msgstr ""
+
+#: src/messages.rs
+msgid "to choose a new password, use this token: {token}"
+msgstr ""
+
+#: src/messages.rs
+msgid "to reactivate your account, use this token: {token}"
+msgstr ""
+
+#: src/messages.rs
+msgid "to activate your account, use this token: {token}"
+msgstr ""
+
+#: src/messages.rs
+msgid "to make {email} your address, use this token: {token}"
+msgstr ""
+
+#: src/messages.rs
+msgid "Until then, {email} stays your address. If you did not ask for it, ignore this mail."
+msgstr ""

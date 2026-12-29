@@ -1,0 +1,6 @@
+error[E0277]: a union has two branches or more (sixteen at most)
+   --> src/ctes.rs:176:25
+176 |     let _ = SCORE.union([(Query::<Station>::new(), func::int(1))]);
+    |                   ----- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this many branches
+    |                   |
+    |                   required by a bound introduced by this call

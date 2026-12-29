@@ -1,0 +1,11 @@
+---
+source: crates/zeste-query/tests/resolver.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id"
+FROM "book" AS "t0"
+WHERE "t0"."title" LIKE $1 AND "t0"."id" > CAST($2 AS bigint)
+ORDER BY "t0"."title" DESC, "t0"."id"
+LIMIT 20
+OFFSET 40
+-- [Text("Les %"), Int(10)]

@@ -1,0 +1,2 @@
+$ zeste dbcheck
+The database has the tables and columns the models describe.

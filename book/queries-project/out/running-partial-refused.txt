@@ -1,0 +1,1 @@
+Err("query rejected: `city` was not read by this partial `network_station` (id, name): updating it would write its type's default value over the row's")

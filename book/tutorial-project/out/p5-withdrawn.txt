@@ -1,0 +1,8 @@
+POST /loans {"book": 4}
+status: 400
+{"book":["This book is withdrawn."]}
+{
+  "book": [
+    "This book is withdrawn."
+  ]
+}

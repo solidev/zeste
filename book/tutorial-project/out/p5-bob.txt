@@ -1,0 +1,2 @@
+$ zeste createsuperuser --username bob --email bob@library.example --noinput
+Superuser created successfully.

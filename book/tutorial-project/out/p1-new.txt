@@ -1,0 +1,28 @@
+project library
+  wrote library/Cargo.toml
+  wrote library/docker-compose.yml
+  wrote library/.env.example
+  wrote library/.env
+  wrote library/.gitignore
+  wrote library/README.md
+  wrote library/app/Cargo.toml
+  wrote library/app/src/lib.rs
+  wrote library/app/src/main.rs
+  wrote library/app/tests/schema.rs
+domain catalog
+  wrote library/crates/catalog/catalog-models/Cargo.toml
+  wrote library/crates/catalog/catalog-models/src/lib.rs
+  wrote library/crates/catalog/catalog-models/migrations/embedded.rs
+  edited library/app/Cargo.toml
+  edited library/app/src/lib.rs
+  wrote library/crates/catalog/catalog-api/Cargo.toml
+  wrote library/crates/catalog/catalog-api/src/lib.rs
+  edited library/app/Cargo.toml
+  edited library/app/src/lib.rs
+
+Next:
+  cd library
+  docker compose up -d
+  zeste check
+  zeste migrate
+  zeste serve

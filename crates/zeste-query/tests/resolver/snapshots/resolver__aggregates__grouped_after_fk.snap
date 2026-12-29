@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(q)
+---
+SELECT "t0"."id", COALESCE("reviews_g0"."v0", 0) AS "reviews_of_the_same_book"
+FROM "review" AS "t0"
+INNER JOIN "book" AS "book" ON "book"."id" = "t0"."book_id"
+LEFT JOIN (SELECT "t0"."book_id" AS "k", COUNT(*) AS "v0" FROM "review" AS "t0" GROUP BY 1) AS "reviews_g0" ON "reviews_g0"."k" = "book"."id"

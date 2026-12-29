@@ -1,0 +1,5 @@
+GET /books/new
+401 Unauthorized
+content-type: text/html; charset=utf-8
+
+<!doctype html><title>Unauthorized</title><h1>Unauthorized</h1>

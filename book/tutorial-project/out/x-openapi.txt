@@ -1,0 +1,1 @@
+$ zeste openapi --out ../out/x-openapi.json

@@ -1,0 +1,49 @@
+[package]
+name = "zeste-db"
+description = "zeste's database layer: queries run on PostgreSQL, transactions, migrations, the reading of a schema"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["postgresql", "database", "migrations", "orm", "zeste"]
+categories = ["database"]
+# Not in the archive: the tests, which run in the workspace.
+exclude = ["/tests"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = ["postgres"]
+# One engine per feature, as in zeste-query. The `Db`, `Row` and `FromRow` types
+# are those of the compiled engine.
+postgres = ["zeste-query/postgres", "dep:tokio-postgres", "dep:deadpool-postgres", "dep:bytes", "dep:tokio", "dep:half", "dep:futures-util"]
+# `numeric` columns, read and written as `rust_decimal::Decimal`.
+decimal = ["postgres", "dep:rust_decimal", "zeste-query/decimal"]
+
+[dependencies]
+zeste-query.workspace = true
+# JSON columns read as `serde_json::Value`, dates and times as `jiff` types.
+tokio-postgres = { version = "0.7.19", optional = true, features = ["with-serde_json-1", "with-jiff-1", "with-uuid-1"] }
+deadpool-postgres = { version = "0.14", optional = true }
+bytes = { version = "1", optional = true }
+# A `halfvec`'s 2-byte floats.
+half = { version = "2", optional = true }
+# A test's pinned connection: its driver task, one statement at a time.
+tokio = { version = "1", optional = true, features = ["sync", "rt"] }
+# A listening connection's notifications, read as a stream.
+futures-util = { version = "0.3", optional = true, default-features = false }
+rust_decimal = { version = "1", optional = true, default-features = false, features = ["std", "db-tokio-postgres", "serde-str"] }
+jiff.workspace = true
+# The recorded state of a migration.
+serde.workspace = true
+serde_json.workspace = true
+# Each statement is an event (`zeste::sql`).
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

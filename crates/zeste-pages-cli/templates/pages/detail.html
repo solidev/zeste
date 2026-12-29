@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}@MODEL@{% endblock %}
+{% block content %}
+<h1>@MODEL@</h1>
+<dl>
+@FIELDS@</dl>
+<p><a href="{{ edit }}">Change</a> · <a href="{{ delete }}">Delete</a></p>
+{% endblock %}

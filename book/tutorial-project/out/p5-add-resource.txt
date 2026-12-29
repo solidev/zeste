@@ -1,0 +1,7 @@
+$ zeste add resource lending Loan --rule authenticated
+  wrote crates/lending/lending-api/src/loans/mod.rs
+  wrote crates/lending/lending-api/src/loans/serializers.rs
+  wrote crates/lending/lending-api/src/loans/filters.rs
+  wrote crates/lending/lending-api/src/loans/views.rs
+  edited crates/lending/lending-api/src/lib.rs
+  edited crates/lending/lending-api/src/lib.rs

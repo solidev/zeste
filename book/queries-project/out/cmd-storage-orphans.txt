@@ -1,0 +1,2 @@
+$ storage-orphans --column network_station.photo
+0 files no row names

@@ -1,0 +1,6 @@
+$ zeste routes
+catalog
+  /books                                   GET POST
+  /books/{id}                              GET PUT PATCH DELETE
+  /authors                                 GET POST
+  /authors/{id}                            GET PUT PATCH DELETE

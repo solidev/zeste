@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/exists.rs
+expression: sql(q)
+---
+SELECT "t0"."id", "t0"."name", "t0"."country_id"
+FROM "author" AS "t0"
+WHERE EXISTS (SELECT 1 FROM "book" AS "t1" WHERE "t1"."author_id" = "t0"."id" AND EXISTS (SELECT 1 FROM "tag" AS "t2" INNER JOIN "book_tags" AS "tags_through" ON "tags_through"."tag_id" = "t2"."id" WHERE "tags_through"."book_id" = "t1"."id" AND "t2"."id" = CAST($1 AS bigint)))
+-- [Int(7)]

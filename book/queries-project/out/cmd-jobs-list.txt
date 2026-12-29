@@ -1,0 +1,4 @@
+$ jobs-list
+timetable.mark_arrived	schedule: * * * * *	dedupe: -	limit: timetable.mark_arrived/1	runs done: 0	median: -	longest: -	last: -
+zeste.mail	schedule: -	dedupe: per run	limit: per run	runs done: 0	median: -	longest: -	last: -
+zeste.refresh_view	schedule: 0 * * * *	dedupe: per run	limit: per run	runs done: 0	median: -	longest: -	last: -

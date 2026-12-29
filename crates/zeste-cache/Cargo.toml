@@ -1,0 +1,33 @@
+[package]
+name = "zeste-cache"
+description = "zeste's cache: answers kept in memory or Redis, made stale by the writes of the application, ETag and 304"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["cache", "redis", "etag", "rest", "zeste"]
+categories = ["caching", "web-programming"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+i18n = ["zeste-core/i18n"]
+redis = ["dep:redis"]
+nested-routes = ["zeste-core/nested-routes"]
+
+[dependencies]
+zeste-core = { workspace = true, features = ["postgres"] }
+tokio = { workspace = true, features = ["net", "sync", "time", "rt"] }
+tracing.workspace = true
+jiff.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+redis = { version = "1", optional = true, default-features = false, features = ["tokio-comp", "connection-manager"] }
+
+[dev-dependencies]
+tokio.workspace = true

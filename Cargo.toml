@@ -1,0 +1,98 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "sample", "sample/crates/*/*-*", "examples/*", "tools/book-links", "tools/book-llms", "tools/book-d2", "tools/code-size", "tools/doc-examples"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/solidev/zeste"
+homepage = "https://zeste.solidev.net"
+# The oldest Rust that builds the crates, every feature on (`if let` guards).
+rust-version = "1.95"
+
+# The crates move together: each asks for the others at its own version,
+# which a release changes here and in `[workspace.package]`
+# (tools/publish.sh checks that they agree).
+[workspace.dependencies]
+zeste-query = { version = "=0.0.1", path = "crates/zeste-query", default-features = false }
+zeste-db = { version = "=0.0.1", path = "crates/zeste-db", default-features = false }
+zeste-api = { version = "=0.0.1", path = "crates/zeste-api", default-features = false }
+zeste-macros = { version = "=0.0.1", path = "crates/zeste-macros" }
+zeste = { version = "=0.0.1", path = "crates/zeste" }
+zeste-core = { version = "=0.0.1", path = "crates/zeste-core", default-features = false }
+zeste-audit = { version = "=0.0.1", path = "crates/zeste-audit" }
+zeste-jobs = { version = "=0.0.1", path = "crates/zeste-jobs" }
+zeste-mail = { version = "=0.0.1", path = "crates/zeste-mail" }
+zeste-events = { version = "=0.0.1", path = "crates/zeste-events" }
+zeste-embed = { version = "=0.0.1", path = "crates/zeste-embed" }
+zeste-docs = { version = "=0.0.1", path = "crates/zeste-docs" }
+zeste-metrics = { version = "=0.0.1", path = "crates/zeste-metrics" }
+zeste-storage = { version = "=0.0.1", path = "crates/zeste-storage" }
+zeste-images = { version = "=0.0.1", path = "crates/zeste-images" }
+zeste-cache = { version = "=0.0.1", path = "crates/zeste-cache" }
+zeste-pages = { version = "=0.0.1", path = "crates/zeste-pages" }
+zeste-diagram = { version = "=0.0.1", path = "crates/zeste-diagram" }
+zeste-django = { version = "=0.0.1", path = "crates/zeste-django" }
+zeste-auth = { version = "=0.0.1", path = "crates/zeste-auth" }
+zeste-cli = { version = "=0.0.1", path = "crates/zeste-cli" }
+zeste-po = { version = "=0.0.1", path = "crates/zeste-po" }
+zeste-translate = { version = "=0.0.1", path = "crates/zeste-translate" }
+insta = "1"
+actix-web = "4"
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+# preserve_order: a Value keeps its keys in the order they are written (an
+# action's answer in its serializer's order, the OpenAPI document as it is written).
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tracing = "0.1"
+# Dates and times. `static`: `jiff::tz::get!("Europe/Paris")`, a zone's name
+# checked when the code compiles; `tzdb-bundle-always`: the time zones in the
+# binary, for a machine that has none (a `scratch` image).
+jiff = { version = "1", features = ["serde", "static", "tzdb-bundle-always"] }
+
+# What the `zeste` tool reads: the application crate, and where the domains
+# are (<crates>/<domain>/<domain>-<layer>).
+[workspace.metadata.zeste]
+app = "sample"
+crates = "sample/crates"
+# The languages of translated fields (`#[i18n]`), the master first: zeste's
+# own tests' (crates/zeste/tests/i18n.rs).
+languages = ["fr", "en", "es"]
+# Each language's full-text configuration, for translated stored vectors
+# (`simple` for a language not named).
+text_search = { fr = "french", en = "english" }
+
+# A connection to PostgreSQL proves its password by SCRAM-SHA-256: 4096
+# rounds of PBKDF2, about 100 ms each connection when its crates are built
+# unoptimized (every test opens a few). Optimized in the dev profile: under
+# 10 ms, and the rest of the build stays a debug one.
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.hmac]
+opt-level = 3
+[profile.dev.package.digest]
+opt-level = 3
+[profile.dev.package.block-buffer]
+opt-level = 3
+[profile.dev.package.generic-array]
+opt-level = 3
+[profile.dev.package.hybrid-array]
+opt-level = 3
+[profile.dev.package.crypto-common]
+opt-level = 3
+[profile.dev.package.cpufeatures]
+opt-level = 3
+[profile.dev.package.postgres-protocol]
+opt-level = 3
+
+# The OpenAPI document, built for each test (the test client holds the
+# answers to it): thousands of small JSON objects, about 30% faster with
+# serde_json and its maps optimized.
+[profile.dev.package.serde_json]
+opt-level = 3
+[profile.dev.package.indexmap]
+opt-level = 3
+[profile.dev.package.hashbrown]
+opt-level = 3

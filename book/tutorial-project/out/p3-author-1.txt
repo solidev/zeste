@@ -1,0 +1,7 @@
+POST /authors {"name": "Frank Herbert"}
+status: 201
+{"id":1,"name":"Frank Herbert"}
+{
+  "id": 1,
+  "name": "Frank Herbert"
+}

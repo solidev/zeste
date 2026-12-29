@@ -1,0 +1,17 @@
+# zeste diagram
+"catalog_author": {
+  shape: sql_table
+  "id": "bigint" {constraint: primary_key}
+  "name": "character varying(100)"
+}
+"catalog_book": {
+  shape: sql_table
+  "id": "bigint" {constraint: primary_key}
+  "title": "character varying(200)"
+  "year": "integer"
+  "author_id": "bigint" {constraint: foreign_key}
+}
+"catalog_book"."author_id" -> "catalog_author"."id": "author (books)" {
+  source-arrowhead.shape: cf-many
+  target-arrowhead.shape: cf-one-required
+}

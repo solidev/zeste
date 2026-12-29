@@ -1,0 +1,11 @@
+[package]
+name = "network-pages"
+description = "Railway sample, network: the pages"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste = { workspace = true, features = ["pages"] }
+askama = "0.16"
+network-models = { path = "../network-models" }

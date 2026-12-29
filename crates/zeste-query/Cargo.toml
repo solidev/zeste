@@ -1,0 +1,55 @@
+[package]
+name = "zeste-query"
+description = "zeste's query layer: typed columns and paths, conditions, joins, SQL rendering, without a database driver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["sql", "query", "postgresql", "orm", "zeste"]
+categories = ["database"]
+# Not in the archive: the tests, which run in the workspace.
+exclude = ["/tests"]
+
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = ["postgres"]
+# One dialect per feature. `postgres` is the only one implemented; another engine
+# (sqlite) is added through a feature and a `Dialect` implementation.
+postgres = ["dep:postgres-types", "dep:bytes"]
+# `numeric` values (`Value::Decimal`).
+decimal = ["dep:rust_decimal"]
+# Trigram similarity on texts (`similarity`, `word_similarity`), from
+# PostgreSQL's extension `pg_trgm`.
+trigram = []
+# pgvector's distances as typed expressions (`cosine_distance`, …), its
+# indexes' operator classes, a query's scan settings.
+vector = []
+# Translated fields: `i18n` (languages, preferred ones, statuses).
+i18n = []
+
+[dependencies]
+# For the type of JSON columns (`Path<serde_json::Value>`).
+serde_json.workspace = true
+# For date and time parameters (`Value::Date`, `Value::Timestamp`).
+jiff.workspace = true
+rust_decimal = { version = "1", optional = true, default-features = false, features = ["std"] }
+# An interval's binary form (`Interval`'s `FromSql`, `ToSql`), and its
+# serde (ISO 8601).
+postgres-types = { version = "0.2", optional = true, features = ["with-uuid-1"] }
+bytes = { version = "1", optional = true }
+serde.workspace = true
+# A binary column (`Bytes`) in JSON: base64, as DRF sends it.
+base64 = "0.22"
+# A JSON column's value that is not its type: the place of the mistake.
+serde_path_to_error = "0.1"
+# For keys that are UUIDs (`Key`): made by zeste as version 7.
+uuid = { version = "1", features = ["v7", "serde"] }
+
+[dev-dependencies]
+insta.workspace = true

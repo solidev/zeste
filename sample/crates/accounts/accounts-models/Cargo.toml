@@ -1,0 +1,12 @@
+[package]
+name = "accounts-models"
+description = "Railway sample, accounts: the models"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste.workspace = true
+zeste-auth.workspace = true
+jiff.workspace = true
+network-models = { path = "../../network/network-models" }

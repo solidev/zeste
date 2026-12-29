@@ -1,0 +1,4 @@
+$ env DATABASE_URL=postgres://zeste:zeste@127.0.0.1:54329/library_empty zeste serve --bind 127.0.0.1:8081
+2026-12-28T19:43:36.635237Z ERROR zeste::serve: 10 migrations are not applied (auth/0001_initial, catalog/0001_initial, catalog/0002_book_status, catalog/0003_unaccent, lending/0001_initial, zeste_auth/0001_initial, zeste_auth/0002_blacklist, zeste_auth/0003_email, zeste_auth/0004_api_tokens, zeste_auth/0005_token_scopes): run `migrate`; until then the requests that read what they add will fail
+10 migrations are not applied (auth/0001_initial, catalog/0001_initial, catalog/0002_book_status, catalog/0003_unaccent, lending/0001_initial, zeste_auth/0001_initial, zeste_auth/0002_blacklist, zeste_auth/0003_email, zeste_auth/0004_api_tokens, zeste_auth/0005_token_scopes): run `migrate`; until then the requests that read what they add will fail
+Library (axum) listening on http://127.0.0.1:8081

@@ -1,0 +1,23 @@
+GET /books?fields=title&page_size=1
+status: 200
+{"parameters":{"page":"page","pagesize":"page_size"},"nav":{"size":1,"page":1,"next":2,"prev":null,"count":5,"pages":5},"results":[{"id":3,"title":"A Wizard of Earthsea"}]}
+{
+  "parameters": {
+    "page": "page",
+    "pagesize": "page_size"
+  },
+  "nav": {
+    "size": 1,
+    "page": 1,
+    "next": 2,
+    "prev": null,
+    "count": 5,
+    "pages": 5
+  },
+  "results": [
+    {
+      "id": 3,
+      "title": "A Wizard of Earthsea"
+    }
+  ]
+}

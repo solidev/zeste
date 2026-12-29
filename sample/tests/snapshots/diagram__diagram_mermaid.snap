@@ -1,0 +1,125 @@
+---
+source: sample/tests/diagram.rs
+expression: source
+---
+erDiagram
+    %% network
+    network_region {
+        bigint id PK
+        bigint parent_id FK "null"
+    }
+    network_station {
+        bigint id PK
+        bigint region_id FK
+        bigint manager_id FK "null"
+    }
+    network_line {
+        bigint id PK
+        bigint logo_id FK "null"
+    }
+    network_image {
+        bigint id PK
+    }
+    network_note {
+        uuid id PK
+        bigint station_id FK
+    }
+    network_reply {
+        bigint id PK
+        uuid note_id FK
+    }
+    network_operator {
+        character_varying(10) code PK
+    }
+    network_line_grant {
+        bigint id PK
+        bigint target_id FK
+        bigint user_id FK "null"
+        bigint group_id FK "null"
+    }
+    network_region_grant {
+        bigint id PK
+        bigint target_id FK
+        bigint user_id FK "null"
+        bigint group_id FK "null"
+    }
+    %% accounts
+    accounts_user {
+        bigint id PK
+        bigint home_station_id FK "null"
+    }
+    accounts_group {
+        bigint id PK
+    }
+    %% fleet
+    fleet_train {
+        bigint id PK
+        bigint depot_id FK
+    }
+    fleet_wagon {
+        bigint id PK
+        bigint train_id FK
+    }
+    fleet_driver {
+        bigint id PK
+        bigint user_id FK "null"
+    }
+    %% timetable
+    timetable_journey {
+        bigint id PK
+        bigint train_id FK
+        bigint driver_id FK "null"
+        bigint origin_id FK
+        bigint destination_id FK
+    }
+    timetable_stop {
+        bigint id PK
+        bigint journey_id FK
+        bigint station_id FK
+    }
+    %% booking
+    booking_passenger {
+        uuid id PK
+        bigint user_id FK "null"
+    }
+    booking_goods {
+        bigint id PK
+    }
+    booking_reservation {
+        uuid id PK
+        bigint journey_id FK
+        bigint wagon_id FK
+        uuid passenger_id FK "null"
+        bigint goods_id FK "null"
+        bigint booked_by_id FK "null"
+    }
+    network_region }o--o| network_region : "parent (children) [cascade]"
+    network_station }o--|| network_region : "region (stations) [restrict]"
+    network_station }o..o| accounts_user : "manager (managed_stations) [set_null]"
+    network_line }o--o| network_image : "logo [set_null]"
+    network_line }o--o{ network_image : "images, through network_line_images"
+    network_note }o--|| network_station : "station [cascade]"
+    network_reply }o--|| network_note : "note [cascade]"
+    network_line_grant }o--|| network_line : "target [cascade]"
+    network_line_grant }o..o| accounts_user : "user_id, unfollowed [cascade]"
+    network_line_grant }o..o| accounts_group : "group_id, unfollowed [cascade]"
+    network_region_grant }o--|| network_region : "target [cascade]"
+    network_region_grant }o..o| accounts_user : "user_id, unfollowed [cascade]"
+    network_region_grant }o..o| accounts_group : "group_id, unfollowed [cascade]"
+    accounts_user }o--o| network_station : "home_station (residents) [set_null]"
+    accounts_user }o--o{ accounts_group : "groups, through accounts_user_groups"
+    fleet_train }o--|| network_station : "depot (depot_trains) [restrict]"
+    fleet_wagon }o--|| fleet_train : "train (wagons) [cascade]"
+    fleet_driver }o--o| accounts_user : "user (drivers) [set_null]"
+    timetable_journey }o--|| fleet_train : "train (journeys) [restrict]"
+    timetable_journey }o--o| fleet_driver : "driver (journeys) [set_null]"
+    timetable_journey }o--|| network_station : "origin (departures) [restrict]"
+    timetable_journey }o--|| network_station : "destination (arrivals) [restrict]"
+    timetable_stop }o--|| timetable_journey : "journey (stops) [cascade]"
+    timetable_stop }o--|| network_station : "station (stops) [restrict]"
+    booking_passenger }o--o| accounts_user : "user (passengers) [set_null]"
+    booking_reservation }o--|| timetable_journey : "journey (reservations) [cascade]"
+    booking_reservation }o--|| fleet_wagon : "wagon (reservations) [restrict]"
+    booking_reservation }o--o| booking_passenger : "passenger (reservations) [cascade]"
+    booking_reservation }o--o| booking_goods : "goods (reservations) [cascade]"
+    booking_reservation }o--o| accounts_user : "booked_by (reservations) [set_null]"

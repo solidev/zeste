@@ -1,0 +1,51 @@
+{
+  "operationId": "loans_give_back",
+  "summary": "Gives the book back: the loan is closed today",
+  "tags": [
+    "loans"
+  ],
+  "x-allowed": [
+    "staff",
+    "authenticated"
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "description": "Who may call it: staff, authenticated.",
+  "parameters": [
+    {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "integer"
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "The action's answer.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/LoanOut"
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "Refused: a message, or the messages per field or parameter."
+    },
+    "401": {
+      "description": "No credentials, or wrong ones."
+    },
+    "403": {
+      "description": "Signed in, but not allowed."
+    },
+    "404": {
+      "description": "Not found, or outside what the user may see."
+    }
+  }
+}

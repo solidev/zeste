@@ -1,0 +1,9 @@
+---
+source: crates/zeste-query/tests/resolver.rs
+expression: select.to_sql().unwrap().to_string()
+---
+SELECT "tags_through"."book_id", "t0"."id", "t0"."name"
+FROM "tag" AS "t0"
+INNER JOIN "book_tags" AS "tags_through" ON "tags_through"."tag_id" = "t0"."id"
+WHERE "tags_through"."book_id" IN (CAST($1 AS bigint), CAST($2 AS bigint))
+-- [Int(1), Int(2)]

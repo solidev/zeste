@@ -1,0 +1,66 @@
+[book]
+title = "zeste"
+description = "A framework for REST APIs on PostgreSQL, in Rust, for people who know Django and Django REST framework"
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+
+[output.html]
+git-repository-url = "https://github.com/solidev/zeste"
+# More room for code, SQL and tables: theme/wide.css.
+additional-css = ["theme/wide.css", "theme/d2.css"]
+# Quotes as written: mdbook 0.5 curls them by default, and the book quotes
+# the compiler's and the tools' messages, which must read as they print.
+smart-punctuation = false
+
+# Links to the API documentation, written by path and checked at build:
+# [`Query`](api:zeste::query::Query), or [`zeste::query::Query`] (STYLE.md).
+# `make book` builds zeste's crates' documentation into `docs` first.
+[preprocessor.api-links]
+command = "cargo run -q -p book-links --"
+after = ["links"]
+# The documentation the links are checked against.
+docs = "../target/book-api/doc"
+# Where they point: the copy published next to the book (book/book/api,
+# from the src/api link). To docs.rs instead:
+# base = "https://docs.rs/{crate}/0.0.1/"
+base = "api/"
+
+# For coding agents (tools/book-llms): llms.txt (the pages, by part) and
+# llms-full.txt (every page in one file) written from the book as it is
+# built, its includes expanded and its API links resolved; AGENTS.md,
+# written by hand, checked against the code it quotes. Written to `out`,
+# which `make book` copies next to the book: AGENTS.md, llms.txt and
+# llms-full.txt at the site's root.
+[preprocessor.llms]
+command = "cargo run -q -p book-llms --"
+after = ["links", "api-links"]
+before = ["d2"]
+renderers = ["html"]
+out = "../target/book-llms"
+agents = "agents/AGENTS.md"
+repository = ".."
+# Pages for zeste's own contributors, not for an application's.
+exclude = ["contributing.md"]
+
+# Diagrams: a ```d2 block of a page, drawn by D2 when the book is built,
+# one SVG per mdbook theme, kept in `cache` and drawn again only when it
+# changed (tools/book-d2's README, STYLE.md's "Diagrams"). After `links`,
+# so that a block can {{#include}} a file: the diagrams `zeste diagram`
+# writes. `make d2-check` says whether D2 is installed.
+[preprocessor.d2]
+command = "cargo run -q -p book-d2 --"
+after = ["links"]
+renderers = ["html"]
+cache = "../target/book-d2"
+layout = "tala"
+
+# The D2 theme each mdbook theme's drawing is made with (`d2 themes`).
+[preprocessor.d2.themes]
+light = 0
+rust = 105
+coal = 200
+navy = 200
+ayu = 200

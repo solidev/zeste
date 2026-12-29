@@ -1,0 +1,77 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/contact.rs:14
+msgid "Écrivez votre message."
+msgstr "Escriba su mensaje."
+
+#: src/contact.rs:18
+msgid "Merci."
+msgstr "Gracias."
+
+#: src/feeds.rs:16 src/home.html:4 templates/base.html:5
+msgid "La bibliothèque"
+msgstr "La biblioteca"
+
+#: src/feeds.rs:18
+msgid "Les nouvelles"
+msgstr "Las noticias"
+
+#: src/home.rs:47
+msgid "Cette page n'existe pas."
+msgstr "Esta página no existe."
+
+#: src/articles/article.html:7
+msgid "Cet article n'est pas traduit."
+msgstr "Este artículo no está traducido."
+
+#: src/books/detail.html:9
+msgid "Emprunter"
+msgstr "Tomar prestado"
+
+#: src/books/detail.html:11
+msgid "Emprunté."
+msgstr "Prestado."
+
+#: src/books/list.html:3 src/books/list.html:6
+msgid "Les livres"
+msgstr "Los libros"
+
+#: src/books/list.html:7
+msgid "Chercher"
+msgstr "Buscar"
+
+#: src/books/list.html:12
+msgid "Aucun livre."
+msgstr "Ningún libro."
+
+#: src/home.html:5
+msgid "{n} livre"
+msgid_plural "{n} livres"
+msgstr[0] "{n} libro"
+msgstr[1] "{n} libros"
+
+#: src/sign_in.html:5
+msgid "Nom ou mot de passe inconnu."
+msgstr "Nombre o contraseña desconocidos."
+
+#: src/sign_in.html:6
+msgid "Nom"
+msgstr "Nombre"
+
+#: src/sign_in.html:7
+msgid "Mot de passe"
+msgstr "Contraseña"
+
+#: src/sign_in.html:9
+msgid "Se connecter"
+msgstr "Entrar"
+
+#: templates/base.html:13
+msgid "Vous êtes connecté."
+msgstr "Ha iniciado sesión."

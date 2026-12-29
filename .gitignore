@@ -1,0 +1,8 @@
+target/
+*.snap.new
+book/book/
+media/
+public/
+.cargo/
+book/src/api
+book/src/d2

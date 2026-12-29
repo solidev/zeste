@@ -1,0 +1,9 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(q)
+---
+SELECT "t0"."id", (SELECT COUNT(*) FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id") AS "reviews"
+FROM "book" AS "t0"
+WHERE (SELECT COUNT(*) FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id") >= CAST($1 AS bigint) AND (SELECT COUNT(*) FROM "tag" AS "t1" INNER JOIN "book_tags" AS "tags_through" ON "tags_through"."tag_id" = "t1"."id" WHERE "tags_through"."book_id" = "t0"."id") = CAST($2 AS bigint)
+ORDER BY (SELECT COUNT(*) FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id") DESC
+-- [Int(2), Int(0)]

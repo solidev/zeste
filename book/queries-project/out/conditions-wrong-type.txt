@@ -1,0 +1,6 @@
+error[E0277]: a `std::string::String` column cannot be compared with `{integer}`
+  --> src/conditions.rs:39:34
+39 |     let _ = Station::status().eq(3);
+   |                               -- ^ not a `std::string::String`, nor a value or a column it compares with
+   |                               |
+   |                               required by a bound introduced by this call

@@ -1,0 +1,12 @@
+{
+  "id": 1,
+  "code": "L1",
+  "name": "Atlantique",
+  "flags": [],
+  "content_src": "From *Paris*",
+  "content_html": "<p>From <em>Paris</em></p>\n",
+  "created": "2026-12-28T19:49:45.074325Z",
+  "updated": "2026-12-28T19:49:45.074325Z",
+  "logo": null,
+  "images": []
+}

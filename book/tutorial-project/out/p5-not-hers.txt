@@ -1,0 +1,6 @@
+GET /loans/3
+status: 404
+{"detail":"Not found."}
+{
+  "detail": "Not found."
+}

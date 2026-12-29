@@ -1,0 +1,9 @@
+---
+source: crates/zeste-query/tests/resolver.rs
+expression: sql(q)
+---
+WITH RECURSIVE "cat_tree"("id") AS (SELECT "t0"."id" FROM "category" AS "t0" WHERE "t0"."id" = CAST($1 AS bigint) UNION ALL SELECT "t0"."id" FROM "category" AS "t0" INNER JOIN "cat_tree" ON "t0"."parent_id" = "cat_tree"."id")
+SELECT "t0"."id", "t0"."name", "t0"."parent_id"
+FROM "category" AS "t0"
+WHERE "t0"."id" IN (SELECT "cat_tree"."id" FROM "cat_tree")
+-- [Int(5)]

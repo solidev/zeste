@@ -1,0 +1,14 @@
+[package]
+name = "network-shared"
+description = "Railway sample, network: what the other domains' resources show of a station"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+network-models = { path = "../network-models" }
+# The users: a station's manager is one (`relations`).
+accounts-models = { path = "../../accounts/accounts-models" }

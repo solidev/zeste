@@ -1,0 +1,19 @@
+{
+  "list": {
+    "$ref": "#/components/schemas/CursorNav_page_of_ReservationOut_without_booked_by"
+  },
+  "fields": [
+    "code",
+    "created",
+    "goods",
+    "id",
+    "journey",
+    "journey_details",
+    "passenger",
+    "passenger_details",
+    "seat",
+    "signature",
+    "status",
+    "wagon"
+  ]
+}

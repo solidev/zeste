@@ -1,0 +1,26 @@
+{
+  "operationId": "notes_in_region_station_list",
+  "tags": [
+    "notes"
+  ],
+  "parameters": [
+    {
+      "name": "region",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "integer"
+      },
+      "description": "The key of the parent (regions): one the user may see, else a 404."
+    },
+    {
+      "name": "station",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "integer"
+      },
+      "description": "The key of the parent (stations): one the user may see, else a 404."
+    }
+  ]
+}

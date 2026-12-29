@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tr!(self.frame, "Les livres") }}{% endblock %}
+
+{% block content %}
+<h1>{{ tr!(self.frame, "Les livres") }}</h1>
+<form><input name="search" value="{{ list.search }}"><button>{{ tr!(self.frame, "Chercher") }}</button></form>
+<ul>
+{%- for (book, url) in list.rows %}
+  <li><a href="{{ url }}">{{ book.title }}</a>, {{ book.year }}</li>
+{%- else %}
+  <li>{{ tr!(self.frame, "Aucun livre.") }}</li>
+{%- endfor %}
+</ul>
+<p>
+  {% if let Some(url) = list.prev_url() %}<a href="{{ url }}">←</a>{% endif %}
+  {% if let Some(url) = list.next_url() %}<a href="{{ url }}">→</a>{% endif %}
+</p>
+{% endblock %}

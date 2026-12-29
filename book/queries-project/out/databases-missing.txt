@@ -1,0 +1,1 @@
+the models of lab_visit are in the database `stats`, and the application was given none of that name (given: default): add it with `Databases::with("stats", …)`, or correct `#[model(database = …)]`

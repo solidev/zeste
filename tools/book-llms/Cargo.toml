@@ -1,0 +1,14 @@
+[package]
+name = "book-llms"
+description = "The book's mdbook preprocessor for coding agents: llms.txt and llms-full.txt written from the book, AGENTS.md checked against the code it quotes"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[[bin]]
+name = "book-llms"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+serde_json.workspace = true

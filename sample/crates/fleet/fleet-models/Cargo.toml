@@ -1,0 +1,11 @@
+[package]
+name = "fleet-models"
+description = "Railway sample, fleet: the models"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste.workspace = true
+network-models = { path = "../../network/network-models" }
+accounts-models = { path = "../../accounts/accounts-models" }

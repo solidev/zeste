@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Stations{% endblock %}
+
+{% block content %}
+<h1>Stations</h1>
+{% if let Some(problem) = list.problem.as_deref() %}<p class="warning">{{ problem }}</p>{% endif %}
+<form><input name="search" value="{{ list.search }}"><button>Search</button></form>
+<table>
+  <tr><th><a href="{{ list.order_url("name") }}">Station</a></th>
+      <th><a href="{{ list.order_url("city") }}">City</a></th></tr>
+  {%- for line in list.rows %}
+  <tr><td><a href="{{ line.url }}">{{ line.name }}</a></td><td>{{ line.city }}</td></tr>
+  {%- endfor %}
+</table>
+{% if let Some(url) = list.prev_url() %}<a href="{{ url }}">←</a>{% endif %}
+{% if let Some(url) = list.next_url() %}<a href="{{ url }}">→</a>{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+# zeste-translate's tests: the master's (French) file holds the ids'
+# texts only.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "accueil.intro"
+msgstr ""
+"Un premier paragraphe,\n"
+"et un <em>second</em>."
+
+msgid "accueil.bienvenue"
+msgstr "Bienvenue, {name} !"
+
+msgid "accueil.vide"
+msgstr ""
+
+msgid "accueil.retard"
+msgid_plural "accueil.retard"
+msgstr[0] "Vous avez {n} livre en retard.\nMerci de le rapporter."
+msgstr[1] "Vous avez {n} livres en retard.\nMerci de les rapporter."
+
+msgid "accueil.compte"
+msgid_plural "accueil.compte"
+msgstr[0] "Un seul lecteur."
+msgstr[1] "{count} lecteurs."

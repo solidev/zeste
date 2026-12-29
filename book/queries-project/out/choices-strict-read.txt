@@ -1,0 +1,1 @@
+database: error deserializing column 1: `archived` is not a choice of `book_queries::lab::OrderStatus` (draft, sent, paid): the column holds a value from before its choices; add `#[choice(other)] Other(String)` to the type to keep such values

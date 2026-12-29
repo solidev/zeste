@@ -1,0 +1,28 @@
+{
+  "parameters": {
+    "page": "page",
+    "pagesize": "page_size"
+  },
+  "nav": {
+    "size": 100,
+    "page": 1,
+    "next": null,
+    "prev": null,
+    "count": 2,
+    "pages": 1
+  },
+  "results": [
+    {
+      "id": 3,
+      "code": "BRE",
+      "name": "Brest",
+      "status": "open"
+    },
+    {
+      "id": 4,
+      "code": "QUI",
+      "name": "Quimper",
+      "status": "closed"
+    }
+  ]
+}

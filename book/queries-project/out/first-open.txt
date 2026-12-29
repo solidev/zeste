@@ -1,0 +1,5 @@
+(3, "Brest")
+(6, "Milano Centrale")
+(1, "Paris Montparnasse")
+(2, "Rennes")
+(5, "Toulouse Matabiau")

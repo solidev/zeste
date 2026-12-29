@@ -1,0 +1,17 @@
+{
+  "type": "array",
+  "items": {
+    "type": "string",
+    "enum": [
+      "urgent",
+      "later",
+      "private"
+    ],
+    "x-enum-descriptions": [
+      "Urgent",
+      "Later",
+      "Private"
+    ],
+    "description": "`urgent`: Urgent; `later`: Later; `private`: Private"
+  }
+}

@@ -1,0 +1,18 @@
+[package]
+name = "queries"
+description = "An example of zeste: a railway's queries, without an API. Paths, conditions, aggregates, rows, windows, unions, CTEs, upserts, raw statements, full-text and vector search"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+# `vector`: pgvector's distances. No web framework: nothing is served.
+zeste = { workspace = true, features = ["cli", "vector"] }
+# The users the grants of the articles name.
+zeste-auth.workspace = true
+serde.workspace = true
+jiff.workspace = true
+
+[dev-dependencies]
+# The tests' #[zeste::test].
+zeste = { workspace = true, features = ["testing"] }

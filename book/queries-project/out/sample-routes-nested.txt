@@ -1,0 +1,20 @@
+  /regions/{region}/stations               GET POST
+  /regions/{region}/stations/{id}          GET PUT PATCH DELETE
+  /regions/{region}/stations/count         GET
+  /regions/{region}/stations/{id}/count    GET
+  /regions/{region}/stations/geojson       GET
+  /regions/{region}/stations/by_code/{code} GET
+  /regions/{region}/stations/similar       GET
+  /regions/{region}/stations/clock         GET
+  /stations/{station}/notes                GET POST
+  /stations/{station}/notes/{id}           GET PUT PATCH DELETE
+  /regions/{region}/stations/{station}/notes GET POST
+  /regions/{region}/stations/{station}/notes/{id} GET PUT PATCH DELETE
+  /notes/{note}/replies                    GET POST
+  /notes/{note}/replies/{id}               GET PUT PATCH
+  /journeys/{journey}/reservations         GET POST
+  /journeys/{journey}/reservations/{id}    GET PUT PATCH DELETE
+  /journeys/{journey}/reservations/{id}/cancel POST
+  /journeys/{journey}/reservations/{id}/ticket GET
+  /journeys/{journey}/reservations/{id}/scans/{name} GET
+  /journeys/{journey}/reservations/{id}/scans POST (body up to 256 MiB)

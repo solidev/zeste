@@ -1,0 +1,483 @@
+{
+  "extensions": [
+    "postgis",
+    "unaccent",
+    "pg_trgm",
+    "vector"
+  ],
+  "objects": [
+    {
+      "kind": "FUNCTION",
+      "name": "folded(text)",
+      "sql": "CREATE FUNCTION folded(text) RETURNS text\n    LANGUAGE sql STABLE STRICT\n    AS $$ SELECT btrim(regexp_replace(upper(unaccent($1)), '\\s+', ' ', 'g')) $$;\n"
+    }
+  ],
+  "tables": [
+    {
+      "name": "network_region",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(100)"
+        },
+        {
+          "name": "parent_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "network_region",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "network_region_parent_id_fkey",
+            "index": "network_region_parent_id_idx"
+          }
+        },
+        {
+          "name": "restricted",
+          "sql_type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "shape",
+          "sql_type": "geography(MultiPolygon,4326)",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "network_station",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "code",
+          "sql_type": "character varying(8)",
+          "unique": "network_station_code_key"
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "city",
+          "sql_type": "character varying(100)"
+        },
+        {
+          "name": "status",
+          "sql_type": "character varying(10)",
+          "default": "'open'"
+        },
+        {
+          "name": "platforms",
+          "sql_type": "integer",
+          "default": "0"
+        },
+        {
+          "name": "services",
+          "sql_type": "character varying(20)[]",
+          "default": "'{}'"
+        },
+        {
+          "name": "opened",
+          "sql_type": "date",
+          "nullable": true
+        },
+        {
+          "name": "region_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "network_region",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "network_station_region_id_fkey",
+            "index": "network_station_region_id_idx"
+          }
+        },
+        {
+          "name": "manager_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "accounts_user",
+            "column": "id",
+            "on_delete": "set_null",
+            "name": "network_station_manager_id_fkey",
+            "index": "network_station_manager_id_idx"
+          }
+        },
+        {
+          "name": "photo",
+          "sql_type": "character varying(500)",
+          "nullable": true
+        },
+        {
+          "name": "position",
+          "sql_type": "geography(Point,4326)",
+          "nullable": true
+        },
+        {
+          "name": "opens_at",
+          "sql_type": "time without time zone",
+          "nullable": true
+        },
+        {
+          "name": "facilities",
+          "sql_type": "jsonb",
+          "default": "'{}'::jsonb"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "network_station_status_idx",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "network_station_region_id_status_idx",
+          "columns": [
+            "region_id",
+            "status"
+          ]
+        },
+        {
+          "name": "network_station_name_lower_idx",
+          "sql": "(lower(name))"
+        }
+      ],
+      "checks": [
+        {
+          "name": "network_station_platforms_check",
+          "sql": "platforms >= 0"
+        }
+      ]
+    },
+    {
+      "name": "network_line",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "code",
+          "sql_type": "character varying(10)",
+          "unique": "network_line_code_key"
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "logo_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "network_image",
+            "column": "id",
+            "on_delete": "set_null",
+            "name": "network_line_logo_id_fkey",
+            "index": "network_line_logo_id_idx"
+          }
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        },
+        {
+          "name": "updated",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        },
+        {
+          "name": "flags",
+          "sql_type": "character varying(30)[]",
+          "default": "'{}'"
+        },
+        {
+          "name": "content_src",
+          "sql_type": "text",
+          "default": "''"
+        },
+        {
+          "name": "content_html",
+          "sql_type": "text",
+          "default": "''"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "network_line_flags_idx",
+          "sql": "USING gin (flags)"
+        }
+      ]
+    },
+    {
+      "name": "network_image",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "file",
+          "sql_type": "character varying(500)"
+        },
+        {
+          "name": "width",
+          "sql_type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "height",
+          "sql_type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "mimetype",
+          "sql_type": "character varying(30)",
+          "nullable": true
+        },
+        {
+          "name": "title",
+          "sql_type": "character varying(200)",
+          "default": "''"
+        },
+        {
+          "name": "credits",
+          "sql_type": "character varying(500)",
+          "default": "''"
+        }
+      ]
+    },
+    {
+      "name": "network_note",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "uuid",
+          "primary_key": true,
+          "default": "gen_random_uuid()",
+          "manual_key": true
+        },
+        {
+          "name": "text",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "station_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "network_station",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "network_note_station_id_fkey",
+            "index": "network_note_station_id_idx"
+          }
+        }
+      ]
+    },
+    {
+      "name": "network_reply",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "note_id",
+          "sql_type": "uuid",
+          "references": {
+            "table": "network_note",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "network_reply_note_id_fkey",
+            "index": "network_reply_note_id_idx"
+          }
+        },
+        {
+          "name": "text",
+          "sql_type": "character varying(200)"
+        }
+      ]
+    },
+    {
+      "name": "network_operator",
+      "columns": [
+        {
+          "name": "code",
+          "sql_type": "character varying(10)",
+          "primary_key": true,
+          "manual_key": true
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(100)"
+        }
+      ]
+    },
+    {
+      "name": "network_line_grant",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "target_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "network_line",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "network_line_grant_target_id_fkey",
+            "index": "network_line_grant_target_id_idx"
+          }
+        },
+        {
+          "name": "user_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "accounts_user",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "network_line_grant_user_id_fkey",
+            "index": "network_line_grant_user_id_idx"
+          }
+        },
+        {
+          "name": "group_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "accounts_group",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "network_line_grant_group_id_fkey",
+            "index": "network_line_grant_group_id_idx"
+          }
+        },
+        {
+          "name": "permission",
+          "sql_type": "character varying(10)"
+        }
+      ],
+      "checks": [
+        {
+          "name": "network_line_grant_who_check",
+          "sql": "user_id IS NOT NULL OR group_id IS NOT NULL"
+        }
+      ]
+    },
+    {
+      "name": "network_region_grant",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "target_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "network_region",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "network_region_grant_target_id_fkey",
+            "index": "network_region_grant_target_id_idx"
+          }
+        },
+        {
+          "name": "user_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "accounts_user",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "network_region_grant_user_id_fkey",
+            "index": "network_region_grant_user_id_idx"
+          }
+        },
+        {
+          "name": "group_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "accounts_group",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "network_region_grant_group_id_fkey",
+            "index": "network_region_grant_group_id_idx"
+          }
+        },
+        {
+          "name": "permission",
+          "sql_type": "character varying(10)"
+        }
+      ],
+      "checks": [
+        {
+          "name": "network_region_grant_who_check",
+          "sql": "user_id IS NOT NULL OR group_id IS NOT NULL"
+        }
+      ]
+    },
+    {
+      "name": "network_line_images",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "line_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "network_line",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "network_line_images_line_id_fkey",
+            "index": "network_line_images_line_id_idx"
+          }
+        },
+        {
+          "name": "image_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "network_image",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "network_line_images_image_id_fkey",
+            "index": "network_line_images_image_id_idx"
+          }
+        }
+      ],
+      "uniques": [
+        {
+          "name": "network_line_images_line_id_image_id_key",
+          "columns": [
+            "line_id",
+            "image_id"
+          ]
+        }
+      ]
+    }
+  ]
+}

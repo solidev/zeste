@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(ranked)
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id", "t0"."score" AS "score"
+FROM ((SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id", CAST($1 AS bigint) AS "score" FROM "book" AS "t0" LIMIT 1) UNION ALL (SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id", CAST($2 AS bigint) AS "score" FROM "book" AS "t0" LIMIT 2) UNION ALL (SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id", CAST($3 AS bigint) AS "score" FROM "book" AS "t0" LIMIT 3)) AS "t0"
+ORDER BY "t0"."score" DESC
+-- [Int(3), Int(2), Int(1)]

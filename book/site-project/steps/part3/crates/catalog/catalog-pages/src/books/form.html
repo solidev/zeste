@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{%- import "fields.html" as f %}
+
+{% block title %}A book{% endblock %}
+
+{% block content %}
+<h1>A book</h1>
+<form method="post">
+  {% for error in form.non_field_errors() %}<p class="error">{{ error }}</p>{% endfor %}
+  {% call f::text(form, "title", "Title") %}{% endcall %}
+  {% call f::text(form, "slug", "In its URL") %}{% endcall %}
+  {% call f::typed(form, "year", "Year", "number", "1") %}{% endcall %}
+  {% call f::select(form, "author", "Author", authors, false) %}{% endcall %}
+  {% call f::checkbox(form, "available", "On the shelves") %}{% endcall %}
+  <button>Save</button>
+</form>
+{% endblock %}

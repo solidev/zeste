@@ -1,0 +1,10 @@
+---
+source: crates/zeste/tests/rows.rs
+expression: sql
+---
+SELECT "t0"."code", "region"."id" AS "region__id", "region"."name" AS "region__name", ("region__parent"."id" IS NOT NULL), "region__parent"."id" AS "region__parent__id", "region__parent"."name" AS "region__parent__name", (SELECT COUNT(*) FROM "rows_depot" AS "t1" WHERE "t1"."region_id" = "region"."id"), ("backup"."id" IS NOT NULL), "backup"."id" AS "backup__id", "backup"."name" AS "backup__name", ("region__parent"."id" IS NOT NULL), "region__parent"."id" AS "region__parent__id", "region__parent"."name" AS "region__parent__name", "t0"."floors"
+FROM "rows_depot" AS "t0"
+LEFT JOIN "rows_region" AS "backup" ON "backup"."id" = "t0"."backup_id"
+INNER JOIN "rows_region" AS "region" ON "region"."id" = "t0"."region_id"
+LEFT JOIN "rows_region" AS "region__parent" ON "region__parent"."id" = "region"."parent_id"
+ORDER BY "t0"."id"

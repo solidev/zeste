@@ -1,0 +1,10 @@
+$ zeste check
+error[E0080]: evaluation panicked: `fields(..)` of `author_details` names `nmae`: AuthorOut has no such field
+  --> crates/catalog/catalog-api/src/books/serializers.rs:11:54
+   |
+11 |     #[nested(key = author_id, on_request, fields(id, nmae))]
+   |                                                      ^^^^ evaluation of `books::serializers::_` failed here
+
+For more information about this error, try `rustc --explain E0080`.
+error: could not compile `catalog-api` (lib) due to 1 previous error
+[exit 101]

@@ -1,0 +1,5 @@
+(1, Some("PAR"), ["Paris"])
+(2, Some("REN"), ["Rennes"])
+(3, Some("BRE, QUI"), ["Brest", "Quimper"])
+(4, Some("TLS"), ["Toulouse"])
+(5, Some("MIL"), ["Milano"])

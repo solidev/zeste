@@ -1,0 +1,7 @@
+$ zeste migrate
+applied auth 0001_initial
+applied zeste_auth 0001_initial
+applied zeste_auth 0002_blacklist
+applied zeste_auth 0003_email
+applied zeste_auth 0004_api_tokens
+applied zeste_auth 0005_token_scopes

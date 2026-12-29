@@ -1,0 +1,3 @@
+$ zeste messages -p catalog-pages
+catalog-pages: locale/fr.po: created
+catalog-pages: locale/en.po: 0 new, 0 gone

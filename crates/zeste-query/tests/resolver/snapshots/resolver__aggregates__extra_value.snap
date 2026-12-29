@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/aggregates.rs
+expression: sql(plain)
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id", CAST($1 AS bigint) AS "score"
+FROM "book" AS "t0"
+ORDER BY CAST($2 AS bigint) DESC
+-- [Int(7), Int(7)]

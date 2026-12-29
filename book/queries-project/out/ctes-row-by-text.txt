@@ -1,0 +1,6 @@
+error[E0277]: the columns of a `Cte<Busy>` are typed: read them with `c()`, not named by text
+   --> src/ctes.rs:61:33
+ 61 |     let _ = busy.r().alias("b").col::<StationId>("station");
+    |                                 ^^^ `col` and `select` name a column by text, for a CTE built with `Cte::new` only
+help: the trait `zeste::zeste_query::TextColumns` is not implemented for `Busy`
+   --> src/ctes.rs:24:1

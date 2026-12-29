@@ -1,0 +1,174 @@
+{
+  "tables": [
+    {
+      "name": "zeste_auth_code",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "user_id",
+          "sql_type": "uuid"
+        },
+        {
+          "name": "hash",
+          "sql_type": "character varying(64)"
+        },
+        {
+          "name": "expires",
+          "sql_type": "timestamp with time zone"
+        },
+        {
+          "name": "attempts",
+          "sql_type": "integer",
+          "default": "0"
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "zeste_auth_code_user_id_idx",
+          "columns": [
+            "user_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zeste_auth_blacklist",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "jti",
+          "sql_type": "character varying(64)",
+          "nullable": true,
+          "unique": "zeste_auth_blacklist_jti_key"
+        },
+        {
+          "name": "user_id",
+          "sql_type": "uuid"
+        },
+        {
+          "name": "issued_before",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "expires",
+          "sql_type": "timestamp with time zone"
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "zeste_auth_blacklist_user_id_idx",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "zeste_auth_blacklist_expires_idx",
+          "columns": [
+            "expires"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zeste_auth_email",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "user_id",
+          "sql_type": "uuid",
+          "unique": "zeste_auth_email_user_id_key"
+        },
+        {
+          "name": "email",
+          "sql_type": "character varying(254)"
+        },
+        {
+          "name": "hash",
+          "sql_type": "character varying(64)",
+          "unique": "zeste_auth_email_hash_key"
+        },
+        {
+          "name": "expires",
+          "sql_type": "timestamp with time zone"
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "zeste_auth_email_expires_idx",
+          "columns": [
+            "expires"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zeste_auth_api_token",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "user_id",
+          "sql_type": "uuid"
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(100)"
+        },
+        {
+          "name": "prefix",
+          "sql_type": "character varying(16)"
+        },
+        {
+          "name": "hash",
+          "sql_type": "character varying(64)",
+          "unique": "zeste_auth_api_token_hash_key"
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone"
+        },
+        {
+          "name": "expires",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "zeste_auth_api_token_user_id_idx",
+          "columns": [
+            "user_id"
+          ]
+        }
+      ]
+    }
+  ]
+}

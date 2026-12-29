@@ -1,0 +1,179 @@
+{
+  "tables": [
+    {
+      "name": "booking_passenger",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "uuid",
+          "primary_key": true,
+          "default": "gen_random_uuid()",
+          "manual_key": true
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(100)"
+        },
+        {
+          "name": "email",
+          "sql_type": "character varying(200)",
+          "nullable": true
+        },
+        {
+          "name": "user_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "accounts_user",
+            "column": "id",
+            "on_delete": "set_null",
+            "name": "booking_passenger_user_id_fkey",
+            "index": "booking_passenger_user_id_idx"
+          }
+        }
+      ]
+    },
+    {
+      "name": "booking_goods",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "description",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "weight_kg",
+          "sql_type": "integer"
+        },
+        {
+          "name": "fragile",
+          "sql_type": "boolean",
+          "default": "false"
+        }
+      ],
+      "checks": [
+        {
+          "name": "booking_goods_weight_check",
+          "sql": "weight_kg > 0"
+        }
+      ]
+    },
+    {
+      "name": "booking_reservation",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "uuid",
+          "primary_key": true,
+          "default": "gen_random_uuid()",
+          "manual_key": true
+        },
+        {
+          "name": "code",
+          "sql_type": "character varying(12)",
+          "unique": "booking_reservation_code_key"
+        },
+        {
+          "name": "status",
+          "sql_type": "character varying(10)",
+          "default": "'booked'"
+        },
+        {
+          "name": "journey_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "timetable_journey",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "booking_reservation_journey_id_fkey",
+            "index": "booking_reservation_journey_id_idx"
+          }
+        },
+        {
+          "name": "wagon_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "fleet_wagon",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "booking_reservation_wagon_id_fkey",
+            "index": "booking_reservation_wagon_id_idx"
+          }
+        },
+        {
+          "name": "passenger_id",
+          "sql_type": "uuid",
+          "nullable": true,
+          "references": {
+            "table": "booking_passenger",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "booking_reservation_passenger_id_fkey",
+            "index": "booking_reservation_passenger_id_idx"
+          }
+        },
+        {
+          "name": "goods_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "booking_goods",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "booking_reservation_goods_id_fkey",
+            "index": "booking_reservation_goods_id_idx"
+          }
+        },
+        {
+          "name": "seat",
+          "sql_type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "booked_by_id",
+          "sql_type": "bigint",
+          "nullable": true,
+          "references": {
+            "table": "accounts_user",
+            "column": "id",
+            "on_delete": "set_null",
+            "name": "booking_reservation_booked_by_id_fkey",
+            "index": "booking_reservation_booked_by_id_idx"
+          }
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        },
+        {
+          "name": "signature",
+          "sql_type": "bytea",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "booking_reservation_seat_idx",
+          "columns": [
+            "journey_id",
+            "wagon_id",
+            "seat"
+          ],
+          "unique": true,
+          "condition": "status = 'booked' AND seat IS NOT NULL"
+        }
+      ],
+      "checks": [
+        {
+          "name": "booking_reservation_one_subject_check",
+          "sql": "(passenger_id IS NULL) <> (goods_id IS NULL)"
+        }
+      ]
+    }
+  ]
+}

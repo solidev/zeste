@@ -1,0 +1,16 @@
+[package]
+name = "code-size"
+description = "zeste's code size: lines of code per file and per function, read by a parser (make size)"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[[bin]]
+name = "code-size"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+syn = { version = "2", features = ["full", "visit"] }
+quote = "1"
+proc-macro2 = { version = "1", features = ["span-locations"] }

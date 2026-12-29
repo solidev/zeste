@@ -1,0 +1,21 @@
+# The queries of the book's chapters on queries, built against the sample's
+# models: `run.sh` renders each one and writes its SQL in `out/`, which the
+# chapters include. Not a member of zeste's workspace.
+[package]
+name = "book-queries"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+zeste = { path = "../../crates/zeste", features = ["trigram"] }
+network-models = { path = "../../sample/crates/network/network-models" }
+network-shared = { path = "../../sample/crates/network/network-shared" }
+fleet-models = { path = "../../sample/crates/fleet/fleet-models" }
+timetable-models = { path = "../../sample/crates/timetable/timetable-models" }
+booking-models = { path = "../../sample/crates/booking/booking-models" }
+accounts-models = { path = "../../sample/crates/accounts/accounts-models" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+serde = { version = "1", features = ["derive"] }

@@ -1,0 +1,6 @@
+error[E0277]: `(std::string::String,)` does not name a CTE's columns
+   --> src/ctes.rs:61:29
+ 61 |     let _ = Cte::of("busy", Query::<Journey>::new().select(Journey::code()));
+    |             -------         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not a `#[derive(Row)]` struct
+    |             |
+    |             required by a bound introduced by this call

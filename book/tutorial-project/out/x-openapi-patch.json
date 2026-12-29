@@ -1,0 +1,95 @@
+{
+  "operationId": "books_partial_update",
+  "summary": "Change a book",
+  "tags": [
+    "books"
+  ],
+  "x-allowed": [
+    "staff"
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "description": "Changes the fields the body sends, and answers the object afterwards.\n\nWho may call it: staff.",
+  "parameters": [
+    {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "integer"
+      }
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/BookIn"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "The object afterwards.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/BookOut"
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "Refused: a message, or the messages per field or parameter.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldErrors"
+              },
+              {
+                "$ref": "#/components/schemas/Error"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "401": {
+      "description": "No credentials, or wrong ones.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/Error"
+          }
+        }
+      }
+    },
+    "403": {
+      "description": "Signed in, but not allowed.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/Error"
+          }
+        }
+      }
+    },
+    "404": {
+      "description": "Not found, or outside what the user may see.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/Error"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+POST /books {"title": "Dune", "year": 1965, "author": 1}
+status: 201
+{"id":1,"title":"Dune","year":1965,"author":1}
+{
+  "id": 1,
+  "title": "Dune",
+  "year": 1965,
+  "author": 1
+}

@@ -1,0 +1,43 @@
+GET /books?fields=title,author_details
+status: 200
+{"parameters":{"page":"page","pagesize":"page_size"},"nav":{"size":100,"page":1,"next":null,"prev":null,"count":3,"pages":1},"results":[{"id":1,"author_details":{"id":1,"name":"Frank Herbert"},"title":"Dune"},{"id":2,"author_details":{"id":2,"name":"Ursula K. Le Guin"},"title":"The Dispossessed"},{"id":3,"author_details":{"id":2,"name":"Ursula K. Le Guin"},"title":"A Wizard of Earthsea"}]}
+{
+  "parameters": {
+    "page": "page",
+    "pagesize": "page_size"
+  },
+  "nav": {
+    "size": 100,
+    "page": 1,
+    "next": null,
+    "prev": null,
+    "count": 3,
+    "pages": 1
+  },
+  "results": [
+    {
+      "id": 1,
+      "author_details": {
+        "id": 1,
+        "name": "Frank Herbert"
+      },
+      "title": "Dune"
+    },
+    {
+      "id": 2,
+      "author_details": {
+        "id": 2,
+        "name": "Ursula K. Le Guin"
+      },
+      "title": "The Dispossessed"
+    },
+    {
+      "id": 3,
+      "author_details": {
+        "id": 2,
+        "name": "Ursula K. Le Guin"
+      },
+      "title": "A Wizard of Earthsea"
+    }
+  ]
+}

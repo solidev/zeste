@@ -1,0 +1,1 @@
+(Alarm { id: 1, level: High }, 1)

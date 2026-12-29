@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<form method="post" action="/auth/token">
+  {% if failed %}<p class="error">{{ tr!(self.frame, "Nom ou mot de passe inconnu.") }}</p>{% endif %}
+  <label>{{ tr!(self.frame, "Nom") }} <input name="username"></label>
+  <label>{{ tr!(self.frame, "Mot de passe") }} <input name="password" type="password"></label>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button>{{ tr!(self.frame, "Se connecter") }}</button>
+</form>
+{% endblock %}

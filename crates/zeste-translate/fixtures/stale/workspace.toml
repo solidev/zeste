@@ -1,0 +1,5 @@
+# Appended to the Cargo.toml of tests/errors.rs's project: the crate is a
+# library's catalogue, its list of its texts this folder's
+# locale/zeste-errors.pot.
+[package.metadata.zeste]
+source_language = "en"

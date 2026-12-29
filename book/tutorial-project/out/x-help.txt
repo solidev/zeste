@@ -1,0 +1,69 @@
+$ zeste help-app
+Library 0.1.0
+
+usage: <command> [options]
+
+migrations
+  make [--name NAME] [--rename OLD=NEW]...   write the migrations of what changed in the models
+                                             (--rename old_table=new_table, table.old_column=new_column;
+                                              otherwise asked)
+  check                                      fail if the models do not hold together across domains,
+                                             have changes without a migration, if a folder's
+                                             index (embedded.rs) is not what its files are, if this
+                                             binary is older than its migrations, or if a search
+                                             (or the feature `trigram`, `vector`) needs an extension no
+                                             domain declares
+  status                                     what the database has applied, and has not
+  migrate [--fake] [--fake-initial] [--only a,b]
+                                             apply what it has not (--fake: only record it;
+                                             --fake-initial: record a domain's first migration
+                                             whose tables are there; --only: these domains)
+  constraints [--sql]                        the constraints and indexes the models and the database
+                                             do not have alike (--sql: the statements that rename them)
+  verify [--against URL [--schema S]]        apply every migration to an empty schema, compare it
+                                             with the models, drop the schema
+
+schema
+  schema                                     the DDL of the models
+  schema diff                                a draft of what would make the database match the models
+  dbcheck [--rules FILE] [--sample N]        compare the models with the database: tables, columns, types;
+                                             the values that are not choices, in the columns of
+                                             choices; the rows of typed JSON columns that are not
+                                             their type (--sample: the first N rows of each); with
+                                             the rules file, each key's on_delete too
+
+  dumpdata [TABLE...] [--output FILE]       the rows of the tables (every table without one) as
+                                             fixtures: Django's JSON (model, pk, fields)
+  loaddata FILE...                           fixtures written into the tables, in one transaction:
+                                             a row already there updated (Django's fixtures too)
+
+api
+  openapi [--domain NAME] [--out FILE]       the OpenAPI document (--domain: one domain's paths,
+                                             and the components they use)
+  routes                                     the routes, by domain
+  serve [--bind ADDR]                        serve the API (BIND, or 127.0.0.1:8080)
+
+the plugins'
+  auth-clean                                 delete the sign-in codes, the signed-out tokens and the
+                                             addresses to confirm that have expired
+  createsuperuser                            create a superuser: asks the name, the email and the
+                                             password; --noinput --username <name> [--email
+                                             <address>] takes the password from
+                                             ZESTE_SUPERUSER_PASSWORD
+  changepassword                             change a user's password: changepassword <username>,
+                                             asks it twice
+  diagram                                    the models and their relations, to draw: --format d2
+                                             (by default), mermaid, dot, plantuml; --domains a,b,
+                                             --tables t,u: only these; --exclude r,s: without these
+                                             relations (fk, m2m, declared, unfollowed; a name;
+                                             table.column); --columns all|keys|none; --types;
+                                             --on-delete; --group (by domain); --out FILE
+
+the application's
+  create-user                                creates a member: create-user NAME PASSWORD
+
+The database is DATABASE_URL, or --database URL when given. With models in
+another database (#[model(database = "stats")]), status, migrate, constraints,
+verify, schema diff and dbcheck take --to stats: that database's domains, at
+DATABASE_URL_STATS or --database.
+  help                                       this list

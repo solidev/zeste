@@ -1,0 +1,8 @@
+error[E0599]: no associated function or constant named `departures` found for struct `Station` in the current scope
+  --> src/models.rs:56:85
+56 |     let _ = Query::<network_models::Station>::new().filter(network_models::Station::departures().count().ge(2));
+   |                                                                                     ^^^^^^^^^^ associated function or constant not found in `Station`
+   = help: items from traits can only be used if the trait is in scope
+help: trait `StationDepartures` which provides `departures` is implemented but not in scope; perhaps you want to import it
+ 4 + use timetable_models::StationDepartures;
+

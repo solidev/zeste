@@ -1,0 +1,4 @@
+$ zeste add model catalog Book title:String slug:String year:i32
+  wrote crates/catalog/catalog-models/src/book.rs
+  edited crates/catalog/catalog-models/src/lib.rs
+No migration is written: `zeste make` writes it, once Book is what it should be.

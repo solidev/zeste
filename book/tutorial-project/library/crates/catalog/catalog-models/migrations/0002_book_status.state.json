@@ -1,0 +1,52 @@
+{
+  "tables": [
+    {
+      "name": "catalog_author",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(100)"
+        }
+      ]
+    },
+    {
+      "name": "catalog_book",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "title",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "year",
+          "sql_type": "integer"
+        },
+        {
+          "name": "author_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "catalog_author",
+            "column": "id",
+            "on_delete": "restrict",
+            "name": "catalog_book_author_id_fkey",
+            "index": "catalog_book_author_id_idx"
+          }
+        },
+        {
+          "name": "status",
+          "sql_type": "character varying(10)",
+          "default": "'available'"
+        }
+      ]
+    }
+  ]
+}

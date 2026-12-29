@@ -1,0 +1,12 @@
+[package]
+name = "accounts-ops"
+description = "Railway sample, accounts: signing in"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+zeste.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+accounts-models = { path = "../../accounts/accounts-models" }

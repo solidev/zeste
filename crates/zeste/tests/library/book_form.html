@@ -1,0 +1,9 @@
+{%- import "fields.html" as f -%}
+<form method="post">
+  {% for error in form.non_field_errors() %}<p class="error">{{ error }}</p>{% endfor %}
+  {% call f::text(form, "slug", "Identifiant") %}{% endcall %}
+  {% call f::text(form, "title", "Titre") %}{% endcall %}
+  {% call f::text(form, "year", "Année") %}{% endcall %}
+  {% call f::checkbox(form, "lent", "Prêté") %}{% endcall %}
+  <button>Enregistrer</button>
+</form>

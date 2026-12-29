@@ -1,0 +1,105 @@
+# zeste-auth's answers and default mails in French: simplejwt's,
+# dj-rest-auth's and Django's own French where its English is theirs.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "A user with that username already exists."
+msgstr "Un utilisateur avec ce nom existe déjà."
+
+msgid "A user with that email address already exists."
+msgstr "Un utilisateur avec cette adresse électronique existe déjà."
+
+msgid "No active account found with the given credentials"
+msgstr "Aucun compte actif n'a été trouvé avec les identifiants fournis"
+
+msgid "Token is invalid or expired"
+msgstr "Le jeton est invalide ou expiré"
+
+msgid "Token is blacklisted"
+msgstr "Le jeton a été banni"
+
+msgid "Successfully logged out."
+msgstr "Déconnexion effectuée avec succès."
+
+msgid "Successfully logged out everywhere."
+msgstr "Déconnexion effectuée partout avec succès."
+
+msgid "Verification e-mail sent."
+msgstr "L'e-mail de vérification a été envoyé."
+
+msgid "Invalid or expired token."
+msgstr "Jeton invalide ou expiré."
+
+msgid "Invalid or expired code."
+msgstr "Code invalide ou expiré."
+
+msgid "Your old password was entered incorrectly. Please enter it again."
+msgstr "Votre ancien mot de passe est incorrect. Veuillez le rectifier."
+
+msgid "New password has been saved."
+msgstr "Le nouveau mot de passe a été sauvegardé."
+
+msgid "This password is too short. It must contain at least {min} characters."
+msgstr "Ce mot de passe est trop court. Il doit contenir au minimum {min} caractères."
+
+msgid "At most 20 paths, each starting with `/`: the token calls these and below."
+msgstr "Au plus 20 chemins, chacun commençant par `/` : le jeton appelle ceux-ci et ce qui est dessous."
+
+msgid "A list of paths, each starting with `/`."
+msgstr "Une liste de chemins, chacun commençant par `/`."
+
+msgid "A name of 1 to 100 characters: what the token is for."
+msgstr "Un nom de 1 à 100 caractères : ce à quoi sert le jeton."
+
+msgid "A number of days from 1 to {most}, or none."
+msgstr "Un nombre de jours de 1 à {most}, ou aucun."
+
+msgid "Your sign-in code: {code}"
+msgstr "Votre code de connexion : {code}"
+
+msgid "Your password"
+msgstr "Votre mot de passe"
+
+msgid "Your account"
+msgstr "Votre compte"
+
+msgid "Your new account"
+msgstr "Votre nouveau compte"
+
+msgid "Your new address"
+msgstr "Votre nouvelle adresse"
+
+msgid "Hello {username},"
+msgstr "Bonjour {username},"
+
+msgid "your sign-in code is {code}. It is valid {minutes} minutes, once."
+msgstr "votre code de connexion est {code}. Il est valable {minutes} minutes, une fois."
+
+msgid "Or open {link}"
+msgstr "Ou ouvrez {link}"
+
+msgid "If you did not ask for it, ignore this mail."
+msgstr "Si vous ne l'avez pas demandé, ignorez ce message."
+
+msgid "If you did not sign up, ignore this mail."
+msgstr "Si vous ne vous êtes pas inscrit, ignorez ce message."
+
+msgid "to choose a new password, use this token: {token}"
+msgstr "pour choisir un nouveau mot de passe, utilisez ce jeton : {token}"
+
+msgid "to reactivate your account, use this token: {token}"
+msgstr "pour réactiver votre compte, utilisez ce jeton : {token}"
+
+msgid "to activate your account, use this token: {token}"
+msgstr "pour activer votre compte, utilisez ce jeton : {token}"
+
+msgid "to make {email} your address, use this token: {token}"
+msgstr "pour que {email} devienne votre adresse, utilisez ce jeton : {token}"
+
+msgid "Until then, {email} stays your address. If you did not ask for it, ignore this mail."
+msgstr "D'ici là, {email} reste votre adresse. Si vous ne l'avez pas demandé, ignorez ce message."

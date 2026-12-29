@@ -1,0 +1,6 @@
+error[E0599]: no method named `staton` found for struct `BusyColumns` in the current scope
+  --> src/ctes.rs:61:22
+22 | #[derive(Debug, Row)]
+   |                 --- method `staton` not found for this struct
+...
+61 |     let _ = busy.c().staton();

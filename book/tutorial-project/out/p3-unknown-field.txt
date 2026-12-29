@@ -1,0 +1,6 @@
+GET /books?fields=price
+status: 400
+{"detail":"Unknown field(s): price."}
+{
+  "detail": "Unknown field(s): price."
+}

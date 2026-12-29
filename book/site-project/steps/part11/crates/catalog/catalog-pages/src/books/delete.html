@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tr!(self.layout, "Delete {title}", title = self.book.title) }}{% endblock %}
+
+{% block content %}
+<form method="post">
+  <p>{{ tr!(self.layout, "Delete {title}?", title = self.book.title) }}</p>
+  <button>{{ tr!(self.layout, "Delete") }}</button>
+</form>
+{% endblock %}

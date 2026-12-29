@@ -1,0 +1,6 @@
+error[E0277]: the columns of a `Cte<Descent<Region>>` are typed: read them with `c()`, not named by text
+   --> src/trees.rs:168:43
+168 |     let _ = Station::region_id().eq(below.col::<i64>("id"));
+    |                                           ^^^ `col` and `select` name a column by text, for a CTE built with `Cte::new` only
+    = help: the trait `zeste::zeste_query::TextColumns` is not implemented for `Descent<Region>`
+    = note: `cte.c().key()` reads a column checked when the code compiles; `cte.values(|c| c.key())` selects it, for `in_sub`

@@ -1,0 +1,30 @@
+[package]
+name = "zeste-plugin-example"
+description = "Not published: a plugin written outside zeste's core with its public API only, the book's \"A plugin in its own crate\"; built and tested by make lint and make test, so that a change of zeste that makes the public API insufficient fails here"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+# ANCHOR: dependencies
+[features]
+# What a test reads of the plugin (`t.visits()`): zeste's tests.
+testing = ["zeste-core/testing"]
+
+[dependencies]
+# zeste's core, not `zeste`: the facade re-exports plugin crates, and a
+# plugin crate depending on it would make a cycle.
+zeste-core = { workspace = true, features = ["postgres"] }
+# Its log, as zeste's own.
+tracing.workspace = true
+
+[[test]]
+name = "visits"
+required-features = ["testing"]
+
+[dev-dependencies]
+# Its tests and its example application are an application's: they use
+# the facade, as an application does.
+zeste = { workspace = true, features = ["testing"] }
+tokio.workspace = true
+serde.workspace = true
+# ANCHOR_END: dependencies

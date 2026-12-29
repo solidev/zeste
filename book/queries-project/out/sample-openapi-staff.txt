@@ -1,0 +1,6 @@
+145 operations
+The network: stations, lines, granted_lines, images, regions, notes, replies, operators
+The fleet: trains, wagons
+The timetable: journeys, dashboard, signals/departed
+Booking: reservations
+Signing in: auth

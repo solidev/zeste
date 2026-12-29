@@ -1,0 +1,46 @@
+{
+  "tables": [
+    {
+      "name": "lending_loan",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "book_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "catalog_book",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "lending_loan_book_id_fkey",
+            "index": "lending_loan_book_id_idx"
+          }
+        },
+        {
+          "name": "borrower_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "auth_user",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "lending_loan_borrower_id_fkey",
+            "index": "lending_loan_borrower_id_idx"
+          }
+        },
+        {
+          "name": "borrowed_on",
+          "sql_type": "date",
+          "default": "CURRENT_DATE"
+        },
+        {
+          "name": "returned_on",
+          "sql_type": "date",
+          "nullable": true
+        }
+      ]
+    }
+  ]
+}

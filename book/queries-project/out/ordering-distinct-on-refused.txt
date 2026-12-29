@@ -1,0 +1,1 @@
+`distinct_on` keeps the first row of each value of its 1 key(s) in the query's order: the order starts with the same key(s), in any order and direction (`order_by([..key.asc(), then the rest])`)

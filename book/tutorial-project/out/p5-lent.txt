@@ -1,0 +1,8 @@
+POST /loans {"book": 1}
+status: 400
+{"book":["This book is already lent."]}
+{
+  "book": [
+    "This book is already lent."
+  ]
+}

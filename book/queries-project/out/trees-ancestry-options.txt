@@ -1,0 +1,7 @@
+| `Region::ancestry(3)` | [1, 2, 3] |
+| `Region::ancestry(3).without_self()` | [1, 2] |
+| `Region::ancestry(3).max_up(1)` | [2, 3] |
+| `Region::ancestry(3).up_to_level(1)` | [2, 3] |
+| `Region::ancestry(3).at_level(1)` | [2] |
+| `Region::subtree(Region::ancestry(3).at_level(1))` | [2, 3] |
+| `Region::ancestry_where(Region::name().eq("Finistère"))` | [1, 2, 3] |

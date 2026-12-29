@@ -1,0 +1,23 @@
+[
+  {
+    "code": "PAR",
+    "region": {
+      "id": 1,
+      "name": "France",
+      "parent": null,
+      "stations": 1
+    }
+  },
+  {
+    "code": "BRE",
+    "region": {
+      "id": 3,
+      "name": "Finistère",
+      "parent": {
+        "id": 2,
+        "name": "Bretagne"
+      },
+      "stations": 2
+    }
+  }
+]
