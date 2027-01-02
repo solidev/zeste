@@ -214,7 +214,9 @@ impl<T: ParamType> ParamType for Vec<T> {
             .collect()
     }
     fn schema() -> Value {
-        json!({ "type": "string", "description": "Comma-separated." })
+        let mut list = crate::openapi::listed(&T::schema());
+        list["description"] = json!("Comma-separated.");
+        list
     }
 }
 

@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{Map, Value, json};
 
-use super::{Components, JsonKey, JsonSchema, ObjectSchema};
+use super::{Components, JsonKey, JsonSchema, Mistakes, ObjectSchema};
 
 impl<T: JsonSchema> JsonSchema for Option<T> {
     fn schema(components: &mut Components) -> Value {
@@ -17,6 +17,10 @@ impl<T: JsonSchema> JsonSchema for Option<T> {
 
     fn read_schema(components: &mut Components) -> Value {
         nullable(T::read_schema(components))
+    }
+
+    fn check<'a>(sent: &'a Value, mistakes: &mut Mistakes<'a>) {
+        T::check(sent, mistakes)
     }
 
     const ANY_JSON: bool = T::ANY_JSON;
@@ -55,6 +59,10 @@ impl<T: JsonSchema> JsonSchema for Vec<T> {
         json!({ "type": "array", "items": T::read_schema(components) })
     }
 
+    fn check<'a>(sent: &'a Value, mistakes: &mut Mistakes<'a>) {
+        mistakes.items::<T>(sent)
+    }
+
     const ANY_JSON: bool = T::ANY_JSON;
 
     fn schema_name() -> String {
@@ -82,6 +90,10 @@ impl<T: JsonSchema> JsonSchema for [T] {
         Vec::<T>::read_schema(components)
     }
 
+    fn check<'a>(sent: &'a Value, mistakes: &mut Mistakes<'a>) {
+        mistakes.items::<T>(sent)
+    }
+
     const ANY_JSON: bool = T::ANY_JSON;
 
     fn schema_name() -> String {
@@ -96,6 +108,10 @@ impl<T: JsonSchema, const N: usize> JsonSchema for [T; N] {
 
     fn read_schema(components: &mut Components) -> Value {
         json!({ "type": "array", "items": T::read_schema(components), "minItems": N, "maxItems": N })
+    }
+
+    fn check<'a>(sent: &'a Value, mistakes: &mut Mistakes<'a>) {
+        mistakes.items::<T>(sent)
     }
 
     const ANY_JSON: bool = T::ANY_JSON;
@@ -114,6 +130,10 @@ impl<T: JsonSchema, S> JsonSchema for std::collections::HashSet<T, S> {
         json!({ "type": "array", "items": T::read_schema(components), "uniqueItems": true })
     }
 
+    fn check<'a>(sent: &'a Value, mistakes: &mut Mistakes<'a>) {
+        mistakes.items::<T>(sent)
+    }
+
     const ANY_JSON: bool = T::ANY_JSON;
 
     fn schema_name() -> String {
@@ -128,6 +148,10 @@ impl<T: JsonSchema> JsonSchema for std::collections::BTreeSet<T> {
 
     fn read_schema(components: &mut Components) -> Value {
         std::collections::HashSet::<T>::read_schema(components)
+    }
+
+    fn check<'a>(sent: &'a Value, mistakes: &mut Mistakes<'a>) {
+        mistakes.items::<T>(sent)
     }
 
     const ANY_JSON: bool = T::ANY_JSON;
@@ -160,6 +184,10 @@ impl<K: JsonKey, V: JsonSchema, S> JsonSchema for std::collections::HashMap<K, V
         map_schema::<K, V>(components, true)
     }
 
+    fn check<'a>(sent: &'a Value, mistakes: &mut Mistakes<'a>) {
+        mistakes.values::<V>(sent)
+    }
+
     const ANY_JSON: bool = V::ANY_JSON;
 
     fn schema_name() -> String {
@@ -174,6 +202,10 @@ impl<K: JsonKey, V: JsonSchema> JsonSchema for BTreeMap<K, V> {
 
     fn read_schema(components: &mut Components) -> Value {
         map_schema::<K, V>(components, true)
+    }
+
+    fn check<'a>(sent: &'a Value, mistakes: &mut Mistakes<'a>) {
+        mistakes.values::<V>(sent)
     }
 
     const ANY_JSON: bool = V::ANY_JSON;
@@ -214,6 +246,10 @@ macro_rules! pointer {
                 T::read_schema(components)
             }
 
+            fn check<'a>(sent: &'a Value, mistakes: &mut Mistakes<'a>) {
+                T::check(sent, mistakes)
+            }
+
             const ANY_JSON: bool = T::ANY_JSON;
 
             fn schema_name() -> String {
@@ -233,6 +269,10 @@ impl<T: JsonSchema + ToOwned + ?Sized> JsonSchema for std::borrow::Cow<'_, T> {
 
     fn read_schema(components: &mut Components) -> Value {
         T::read_schema(components)
+    }
+
+    fn check<'a>(sent: &'a Value, mistakes: &mut Mistakes<'a>) {
+        T::check(sent, mistakes)
     }
 
     const ANY_JSON: bool = T::ANY_JSON;
@@ -256,6 +296,12 @@ macro_rules! tuple {
                 let items = vec![$($name::read_schema(components)),+];
                 let n = items.len();
                 json!({ "type": "array", "prefixItems": items, "minItems": n, "maxItems": n })
+            }
+
+            fn check<'a>(sent: &'a Value, mistakes: &mut Mistakes<'a>) {
+                let mut index = 0;
+                $(mistakes.item::<$name>(sent, index); index += 1;)+
+                let _ = index;
             }
 
             fn schema_name() -> String {

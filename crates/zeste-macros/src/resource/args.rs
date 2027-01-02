@@ -30,6 +30,10 @@ impl ResourceArgs {
             self.title = Some(crate::view::title(meta)?);
         } else if key("one") {
             self.one = Some(crate::view::title(meta)?);
+        } else if key("main") {
+            self.main = true;
+        } else if key("touches") {
+            self.touches = Some(crate::actions::models(meta)?);
         } else if key("out") {
             self.out = Some(meta.value()?.parse()?);
         } else if key("filters") {
@@ -87,7 +91,7 @@ impl ResourceArgs {
                  `delete`, `without(..)`, `hooks`, `hooks_write(..)`, `mode`, `query`, `actions`, `actions(..)`, `page_size`, `max_page_size`, \
                  `pagination`, `max_rows`, `walk`, `count`, `throttle(..)`, `body_limit`, `nested(..)`, `flat`, \
                  `ignore_unknown_fields`, `lookup`, `options`, `behaviours`, `exports`, `parameters`, \
-                 `similar(..)`, `semantic(..)`, `title` or `one`",
+                 `similar(..)`, `semantic(..)`, `title`, `one`, `main` or `touches(..)`",
             ));
         }
         Ok(())

@@ -1,7 +1,7 @@
 //! queries/relations.md
 
 use accounts_models::User;
-use network_models::Station;
+use network_models::{Station, StationPath};
 use network_shared::relations::{StationManager as _, StationPathManager as _};
 use timetable_models::{Journey, StationDepartures as _};
 use zeste::db::Db;
@@ -19,6 +19,13 @@ macro_rules! ids {
         show::value($name, ids.into_iter().map(|(id,)| id).collect::<Vec<_>>());
     }};
 }
+
+// ANCHOR: either
+/// A large station, in a region that is not restricted.
+fn is_hub(station: &StationPath) -> Cond {
+    station.platforms().ge(8) & station.region().restricted().eq(false)
+}
+// ANCHOR_END: either
 
 pub async fn all(db: &Db) -> Result<(), Box<dyn std::error::Error>> {
     // ANCHOR: origin
@@ -99,6 +106,15 @@ pub async fn all(db: &Db) -> Result<(), Box<dyn std::error::Error>> {
         Journey,
         Query::<Journey>::new().filter(in_rennes)
     );
+    // ANCHOR: either-used
+    let hubs = Query::<Station>::new().filter(is_hub(&StationPath::root()));
+    let from_a_hub = Query::<Journey>::new().filter(is_hub(&Journey::origin()));
+    let by_a_hub =
+        Query::<Journey>::new().filter(Journey::stops().any(|stop| is_hub(&stop.station())));
+    // ANCHOR_END: either-used
+    ids!(db, "relations-either", Station, hubs);
+    ids!(db, "relations-either-origin", Journey, from_a_hub);
+    ids!(db, "relations-either-any", Journey, by_a_hub);
     // ANCHOR: nested
     // Stations from which a journey leaves that stops at Rennes.
     let leaving = Station::departures().any(|j| j.stops().any(|s| s.station_id().eq(2)));

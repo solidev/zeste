@@ -154,6 +154,10 @@ struct ResourceArgs {
     title: Option<LitStr>,
     /// `one = "…"`: one of its objects, with its article.
     one: Option<LitStr>,
+    /// The models of other resources its writes change.
+    touches: Option<Vec<syn::Path>>,
+    /// The one of its table's resources that its keys name.
+    main: bool,
     /// `throttle(..)`.
     throttle: Option<crate::throttle::Throttle>,
     /// `body_limit = "64 MiB"`: its writes' largest body, in bytes.

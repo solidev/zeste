@@ -131,7 +131,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/authors"
             },
             "description": "`?author=2`: the books of one author."
           },
@@ -355,7 +356,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/books"
             }
           },
           {
@@ -467,7 +469,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/books"
             }
           },
           {
@@ -589,7 +592,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/books"
             }
           },
           {
@@ -711,7 +715,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/books"
             }
           }
         ],
@@ -1023,7 +1028,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/authors"
             }
           },
           {
@@ -1135,7 +1141,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/authors"
             }
           },
           {
@@ -1257,7 +1264,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/authors"
             }
           },
           {
@@ -1379,7 +1387,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/authors"
             }
           }
         ],
@@ -1770,7 +1779,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/loans"
             }
           },
           {
@@ -1823,7 +1833,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/loans"
             }
           },
           {
@@ -1945,7 +1956,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/loans"
             }
           },
           {
@@ -2070,7 +2082,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/loans"
             }
           }
         ],
@@ -2798,7 +2811,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/authors"
           },
           "books_count": {
             "type": "integer",
@@ -2808,7 +2822,8 @@
             "type": "string"
           }
         },
-        "description": "An author as the API shows it."
+        "description": "An author as the API shows it.",
+        "x-resource": "/authors"
       },
       "BookIn": {
         "type": "object",
@@ -2833,7 +2848,8 @@
             "description": "`available`: Available; `withdrawn`: Withdrawn"
           },
           "author": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/authors"
           }
         },
         "required": [
@@ -2847,7 +2863,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/books"
           },
           "author_details": {
             "$ref": "#/components/schemas/AuthorOut",
@@ -2872,10 +2889,12 @@
             "description": "`available`: Available; `withdrawn`: Withdrawn"
           },
           "author": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/authors"
           }
         },
-        "description": "A book as the API shows it: every column, and its author on request."
+        "description": "A book as the API shows it: every column, and its author on request.",
+        "x-resource": "/books"
       },
       "Error": {
         "type": "object",
@@ -2910,7 +2929,8 @@
         "type": "object",
         "properties": {
           "book": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/books"
           }
         },
         "required": [
@@ -2922,7 +2942,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/loans"
           },
           "borrowed_on": {
             "type": "string",
@@ -2937,13 +2958,15 @@
             "description": "Empty while the book is still out."
           },
           "book": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/books"
           },
           "borrower": {
             "type": "integer"
           }
         },
-        "description": "A loan as the API shows it."
+        "description": "A loan as the API shows it.",
+        "x-resource": "/loans"
       },
       "Nav": {
         "type": "object",

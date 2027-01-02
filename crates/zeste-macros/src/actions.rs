@@ -28,7 +28,9 @@ use syn::spanned::Spanned;
 use syn::{Error, ImplItem, ItemImpl, Result};
 
 use args::parse_args;
-pub use args::{ActionArgs, PartialArgs, PathPart, parse_key, path_parts, segments};
+pub use args::{
+    ActionArgs, PartialArgs, PathPart, models, parse_key, path_parts, segments, touched,
+};
 pub use set::{SetName, parse_set};
 pub use write::write;
 

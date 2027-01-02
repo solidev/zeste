@@ -194,8 +194,13 @@ impl RequestBuilder {
         async move {
             let mut this = self;
             let (state, request) = this.served_as();
-            let mut answer = this.client.dispatcher.dispatch(&state, request).await;
-            let (pieces, cut) = read_stream(&mut answer).await;
+            // The tables it writes: what its `touches(..)` must say.
+            let served = async {
+                let mut answer = this.client.dispatcher.dispatch(&state, request).await;
+                let (pieces, cut) = read_stream(&mut answer).await;
+                (answer, pieces, cut)
+            };
+            let ((answer, pieces, cut), wrote) = zeste_db::wrote(served).await;
             let response = Response {
                 method: this.method,
                 path: match this.query.is_empty() {
@@ -209,7 +214,7 @@ impl RequestBuilder {
                 cut,
             };
             if this.check {
-                this.client.hold_to_document(&response, caller);
+                this.client.hold_to_document(&response, &wrote, caller);
             }
             response
         }
@@ -244,15 +249,21 @@ impl RequestBuilder {
 
 impl Client {
     /// Fails the test when `response` is not what the OpenAPI document
-    /// says of its operation, with the place of the request (`caller`).
-    fn hold_to_document(&self, response: &Response, caller: &std::panic::Location<'_>) {
+    /// says of its operation, or when it `wrote` a table its `touches(..)`
+    /// does not name, with the place of the request (`caller`).
+    fn hold_to_document(
+        &self,
+        response: &Response,
+        wrote: &[&str],
+        caller: &std::panic::Location<'_>,
+    ) {
         let template = self.dispatcher.template(
             &response.method,
             response.path.split('?').next().unwrap_or(""),
         );
         if let Err(problems) = self
             .checker
-            .check(&self.state, template.as_deref(), response)
+            .check(&self.state, template.as_deref(), response, wrote)
         {
             panic!(
                 "{} {} answered {} not as the OpenAPI document says ({caller}; \

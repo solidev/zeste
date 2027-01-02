@@ -174,7 +174,13 @@ fn parameters(filter: &Filter) -> Vec<TokenStream> {
     let (value, names) = (&filter.value, &filter.names);
     let json = quote!(::zeste::__private::serde_json::json);
     let (schema, note) = match inner(value, "Vec") {
-        Some(_) => (quote!(#json!({ "type": "string" })), "Comma-separated."),
+        Some(item) => {
+            let item = crate::util::text_schema(item);
+            (
+                quote!(::zeste::api::openapi::listed(&#item)),
+                "Comma-separated.",
+            )
+        }
         None if is(value, "String") => (quote!(#json!({ "type": "string" })), ""),
         None if is(value, "bool") => (quote!(#json!({ "type": "boolean" })), ""),
         None => (crate::util::text_schema(value), ""),

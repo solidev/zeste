@@ -61,6 +61,7 @@ this chapter explain them with examples; the links lead there.
 | Key | Meaning |
 | --- | --- |
 | `max_length = 200` | the length of a text: `character varying(200)` |
+| `format = "email"` | what the value is, for the inputs, the outputs and the document: `email`, `uri`, `money-cents` ([the formats](column-options.md#format)) |
 | `db_default = "'open'"` | the column's default, in SQL |
 | `default = Status::Open` | a Rust value, what a generated input writes on a creation |
 | `unique`, `unique = "…"` | the column is unique; with a name, the constraint's name |
@@ -175,7 +176,7 @@ the path `Model::type_()`.
 | Mistake | Message |
 | --- | --- |
 | an unknown key in `#[model(..)]` | ``unknown key: expected `table`, `pk`, `tree`, `database`, `scoped`, `manual_key`, `key_name`, `prefix`, `key`, `behaviours`, `hooks` or `grants(..)` `` |
-| an unknown key in `#[column(..)]` | ``unknown key: expected `max_length`, `sql`, `default`, `db_default`, `unique`, `index`, `read`, `generated` or `spatial_index` `` |
+| an unknown key in `#[column(..)]` | ``unknown key: expected `max_length`, `format`, `sql`, `default`, `db_default`, `unique`, `index`, `read`, `generated` or `spatial_index` `` |
 | `#[column(primary_key)]` | ``the primary key is said on the model, not on its column: `#[model(pk = "siren")]`, and `manual_key` when the application gives its values`` |
 | a type zeste does not know, without `sql` nor `max_length` | ``cannot tell the SQL type of `Cover` ``, with a note: the `sql`, a text's length, or `EnumType` |
 | a foreign key field not ending in `_id` | ``a foreign key field is named `<relation>_id`, or the relation is given: #[fk(Target, name = relation)]`` |

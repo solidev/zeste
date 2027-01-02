@@ -28,7 +28,8 @@
           "id": {
             "type": "string",
             "pattern": "^rep_",
-            "description": "A key, `rep_` and the key."
+            "description": "A key, `rep_` and the key.",
+            "x-resource": "/replies"
           },
           "note": {
             "type": "string",

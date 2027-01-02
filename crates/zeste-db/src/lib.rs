@@ -67,7 +67,7 @@ pub use postgres::statement::{self, Checked, Statement};
 pub use postgres::{
     Batches, Chunks, Db, FromColumn, FromPartialRow, FromRow, Id, InvalidKey, Listener, Locals,
     NestedRow, Nests, Partial, PartialModel, PoolStatus, Recording, Row, Rows, ToLocal, Tx, files,
-    fixtures, geo, get, inspect, migrations, nested, observe, record, schema, types,
+    fixtures, geo, get, inspect, migrations, nested, observe, record, schema, types, wrote,
 };
 pub use serde_json;
 /// The crates a model's column types come from: dates and times, JSON.

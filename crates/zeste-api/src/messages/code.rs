@@ -11,6 +11,7 @@ impl Msg {
             Msg::NotNull => "null",
             Msg::Blank => "blank",
             Msg::MaxLength { .. } => "max_length",
+            Msg::MinLength { .. } => "min_length",
             Msg::MinValue { .. } => "min_value",
             Msg::MaxValue { .. } => "max_value",
             Msg::NotAChoice { .. } | Msg::SelectChoice | Msg::OneOf { .. } => "invalid_choice",

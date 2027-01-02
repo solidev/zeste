@@ -2,7 +2,7 @@
 //! sent, a component of its own when the type is named), `read_schema`
 //! (as read: the same component when serde reads what it sends,
 //! `<Name>Request` otherwise), `schema_name` (with its type arguments'
-//! names); and `impl ObjectSchema` when the type is always sent as an
+//! names), `check` (`checks.rs`); and `impl ObjectSchema` when the type is always sent as an
 //! object, which is what lets another type flatten it.
 
 use proc_macro2::{Span, TokenStream};
@@ -14,7 +14,12 @@ use super::Built;
 
 /// The type's `impl JsonSchema`, and its `impl ObjectSchema` when it has
 /// one.
-pub(super) fn all(input: &DeriveInput, sent: &Built, read: &Built) -> TokenStream {
+pub(super) fn all(
+    input: &DeriveInput,
+    sent: &Built,
+    read: &Built,
+    check: &TokenStream,
+) -> TokenStream {
     let api = quote!(::zeste::api);
     let json_ = quote!(::zeste::__private::serde_json);
     let name = &input.ident;
@@ -50,6 +55,8 @@ pub(super) fn all(input: &DeriveInput, sent: &Built, read: &Built) -> TokenStrea
                 #(#read_checks)*
                 #read_schema
             }
+
+            #check
 
             fn schema_name() -> ::std::string::String {
                 #schema_name

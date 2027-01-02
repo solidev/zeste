@@ -494,6 +494,7 @@ to the client.
 | `delete`, `delete(answer = T)` | `DELETE` is accepted; it answers `T` (its hook gives it), an empty 204 without | `DestroyModelMixin` |
 | `without(..)` | operations it does not answer: `list`, `retrieve`, `create`, `update`, `partial_update`, `destroy` ([Which routes exist](#which-routes-exist)) | the mixins left out |
 | `hooks` | you write `impl Writes for …` yourself, to [check or complete the writes](inputs.md#hooks) | `perform_create`, `perform_update`, `perform_destroy` |
+| `touches(Model, …)` | the other resources its hooks write, by their models: `x-touches` on its `POST`, `PUT`, `PATCH`, `DELETE` ([What an action writes](actions.md#touches)) | says nothing |
 | `hooks_write(a, b)` | the columns the `creating` hook writes, by their names as sent: a creation's [required columns](inputs.md#required-columns) | |
 | `mode = T` | the type of the resource's [permission modes](permissions.md#modes) | `get_queryset` per user |
 | `query = …` | the base query of a resource without modes: the rows it can see; if it mentions `user`, an anonymous request sees no row | `get_queryset` |
@@ -510,6 +511,7 @@ to the client.
 | `walk = "300ms"` | how long a page may be looked for along the index of its order: past it, its rows are found first ([a filter that keeps few rows](pagination.md#walk)) | `None`: as long as it takes |
 | `ignore_unknown_fields` | an unknown name in `fields`, `omit` or `include` is ignored instead of being a 400 | |
 | `title = "…"`, `one = "…"` | its name for readers, and one of its objects with its article (`"Stations"`, `"a station"`): the OpenAPI tag's display name and the summaries ([Titles](openapi.md#titles)); made from the path and the model when not given | |
+| `main` | when several resources serve the table: the one its keys name in the OpenAPI document ([Whose key it is](openapi.md#whose-key)) | `zeste check` warns of a table without one |
 
 A resource needs at least one `#[rule(..)]`: without one, nobody could
 call it, and the derive refuses to compile.

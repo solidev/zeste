@@ -139,6 +139,7 @@ pub(super) fn action<R: Resource<Model: Keyed<Key: FromColumn>>>(
         reads: &[],
         status: 200,
         throttle: None,
+        touches: None,
         transfer: Default::default(),
         answers: &[],
         answer,

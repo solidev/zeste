@@ -37,21 +37,30 @@ pub mod derive;
 mod document;
 pub(crate) mod documents;
 mod forms;
+pub mod limits;
 mod refusals;
 mod schema;
 #[cfg(test)]
 mod tests;
 mod text;
+mod touched;
 mod values;
+mod whose;
 
 pub use components::short_name;
 pub use containers::nullable;
 pub use document::Document;
 pub(crate) use document::Group;
+pub use limits::{Format, Limits, Mistakes};
 pub use schema::{AnyJson, JsonKey, JsonSchema, ObjectSchema};
 pub use text::{humane, title_or};
 
 pub use documents::Documents;
+pub use touched::TOUCHES;
+pub use whose::RESOURCE;
+pub(crate) use whose::Served;
+#[doc(hidden)]
+pub use whose::{listed, mark};
 
 use serde_json::{Value, json};
 

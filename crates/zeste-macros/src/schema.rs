@@ -15,9 +15,12 @@
 //!   (`parse/field.rs`);
 //! - `build.rs`: the schema's body, as sent or as read: a struct's there,
 //!   an enum's in `build/enumeration.rs`;
+//! - `checks.rs`: the body of `check`, what its fields' limits refuse of
+//!   what was sent;
 //! - `emit.rs`: the `impl JsonSchema` (and `ObjectSchema`) of the type.
 
 mod build;
+mod checks;
 mod emit;
 mod parse;
 mod rule;
@@ -69,6 +72,10 @@ pub(crate) struct Field {
     pub(crate) name: String,
     /// Its name as serde reads it.
     pub(crate) read_name: String,
+    /// `alias`: the other names serde reads it under.
+    pub(crate) aliases: Vec<String>,
+    /// `max_length`, `min`, `format`…: what its value may be.
+    pub(crate) limits: crate::limits::Limits,
     /// `skip`, `skip_deserializing`: not read.
     pub(crate) skip_read: bool,
     /// `default`: may be absent when read.
@@ -104,6 +111,8 @@ struct Variant {
     /// `rename_all`: its fields' names, sent and read.
     rename_all: Option<Rule>,
     read_rename: Option<String>,
+    /// `alias`: the other names serde reads it under.
+    aliases: Vec<String>,
     read_rename_all: Option<Rule>,
     /// Not sent (`skip`, `skip_serializing`), not read.
     skip: bool,
@@ -130,5 +139,6 @@ pub fn expand(input: DeriveInput) -> Result<TokenStream> {
     let c = container(&input)?;
     let sent = build(&input, &c, false)?;
     let read = build(&input, &c, true)?;
-    Ok(emit::all(&input, &sent, &read))
+    let check = checks::check(&input, &c)?;
+    Ok(emit::all(&input, &sent, &read, &check))
 }

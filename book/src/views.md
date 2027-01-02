@@ -198,7 +198,10 @@ The same signal again is refused, on the body's field:
 The attribute turns the function into a unit struct of its name, which
 `Api::endpoint` takes; the function is still there, as the struct's
 associated function of the same name: a test calls
-`departed::departed(&ctx, departure)`.
+`departed::departed(&ctx, departure)`. An argument may have the
+function's name (`async fn bill(ctx: &Ctx, #[path] bill: BillId)`); a
+variable made in its body may not, unless an argument does too: the name
+is the struct there.
 
 Use an endpoint for a URL of one action, and a view as soon as there
 are two: the view says once the path and the rules they share, and

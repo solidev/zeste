@@ -18,7 +18,7 @@ use serde_json::{Map, Value, json};
 use super::{Described, Document};
 use crate::openapi::refusals::{allowed, who};
 use crate::openapi::text::lower_first;
-use crate::openapi::{HIDDEN, Parameter};
+use crate::openapi::{HIDDEN, Parameter, touched};
 use crate::operations::Operations;
 use crate::permissions::Actions;
 
@@ -186,6 +186,9 @@ impl<'a> ResourceDoc<'a> {
         operation["description"] = json!(allowed_text);
         if let Some(hides) = self.hidden(action) {
             operation[HIDDEN] = hides;
+        }
+        if matches!(action, "create" | "update" | "partial_update" | "destroy") {
+            touched::mark(&mut operation, Some(resource.table), resource.touches);
         }
         Some(operation)
     }

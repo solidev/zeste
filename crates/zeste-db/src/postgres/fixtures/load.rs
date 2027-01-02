@@ -1,6 +1,5 @@
-//! [`load`]: fixtures written into their tables, in one transaction: the
-//! tables in the order their keys need (a key to a row of the same table,
-//! or of a table loaded after, set once every row is in), each row inserted or, its key already
+//! [`load`]: fixtures written into their tables, in one transaction: each
+//! row after those its keys name (`order.rs`), inserted or, its key already
 //! there, updated; the many-to-many lists replacing the links; the
 //! identities set past the keys loaded.
 
@@ -10,6 +9,7 @@ use serde_json::{Map, Value};
 use zeste_query::{HopKind, Table, Value as SqlValue};
 
 use super::batches::{batches, set_after, set_late, upsert, written};
+use super::order::{Placed, in_order};
 use super::{identity_past, q, table_of};
 use crate::{Db, Error};
 
@@ -37,26 +37,24 @@ pub async fn load(db: &Db, tables: &[Table], objects: &[Value]) -> Result<Loaded
         rows.push(read(tables, object)?);
     }
     let order = ordered(tables, &rows);
+    let placed = in_order(&rows, &order);
     let tx = db.begin().await?;
-    let mut loaded = Loaded::default();
-    // A key to a row of a table loaded at or after its own (its own
-    // table's, a cycle between tables): written once every row is in.
-    let late: Vec<Vec<&'static str>> = (0..order.len())
-        .map(|at| late_keys(order[at], &order[at..]))
-        .collect();
-    for (table, late) in order.iter().zip(&late) {
-        let mine: Vec<&Row<'_>> = rows.iter().filter(|r| r.table.name == table.name).collect();
-        for batch in batches(&mine, |row| written(row, late)) {
-            upsert(tx.db(), table, &batch).await?;
+    for run in placed.chunk_by(|a, b| (a.level, a.row.table.name) == (b.level, b.row.table.name)) {
+        for batch in batches(run, written) {
+            upsert(tx.db(), run[0].row.table, &batch).await?;
         }
-        loaded.tables.push((table.name, mine.len()));
     }
-    for (table, late) in order.iter().zip(&late) {
-        let mine: Vec<&Row<'_>> = rows.iter().filter(|r| r.table.name == table.name).collect();
-        for batch in batches(&mine, |row| set_after(row, late)) {
+    let mut loaded = Loaded::default();
+    for table in order {
+        let mine: Vec<Placed<'_>> = (placed.iter())
+            .filter(|p| p.row.table.name == table.name)
+            .cloned()
+            .collect();
+        for batch in batches(&mine, set_after) {
             set_late(tx.db(), table, &batch).await?;
         }
         identity_past(tx.db(), table.name, table.primary_key, table.columns).await?;
+        loaded.tables.push((table.name, mine.len()));
     }
     relink(tx.db(), &rows).await?;
     tx.commit().await?;
@@ -136,26 +134,11 @@ fn ordered<'t>(tables: &'t [Table], rows: &[Row<'t>]) -> Vec<&'t Table> {
                 None => true,
             })
         });
-        // A cycle between tables: the first left, its keys as they come.
+        // A cycle between tables: the first left; their rows are put in
+        // order one by one.
         out.push(wanted.remove(ready.unwrap_or(0)));
     }
     out
-}
-
-/// The nullable keys of `table` to a table of `from_here` (itself and
-/// those loaded after it: a tree's parent, a cycle between tables):
-/// written once every row is in.
-fn late_keys(table: &Table, from_here: &[&Table]) -> Vec<&'static str> {
-    table
-        .columns
-        .iter()
-        .filter(|c| c.nullable)
-        .filter(|c| {
-            c.references
-                .is_some_and(|r| from_here.iter().any(|t| t.name == r.table))
-        })
-        .map(|c| c.name)
-        .collect()
 }
 
 /// A many-to-many relation as its link table holds it: the table, its

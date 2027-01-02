@@ -193,6 +193,16 @@ pub async fn line_name(ctx: &Ctx, #[path] line: LineId) -> Result<String, ApiErr
     Ok(found.ok_or(ApiError::NotFound)?.name)
 }
 
+/// A delay's minutes: the segment has the function's name.
+#[endpoint(GET, path = "delays/{delay}/minutes", rule(anyone))]
+pub async fn delay(ctx: &Ctx, #[path] delay: i64) -> Result<i64, ApiError> {
+    let found = ctx
+        .db
+        .first(&Query::<Delay>::new().filter(Delay::id().eq(delay)))
+        .await?;
+    Ok(found.ok_or(ApiError::NotFound)?.minutes)
+}
+
 /// `Bearer staff`, `Bearer user`; anything else is refused.
 struct Tokens;
 
@@ -236,6 +246,7 @@ fn app() -> Application {
                 .endpoint(payment_webhook),
         )
         .endpoint(line_name)
+        .endpoint(delay)
 }
 
 async fn database(schema: &str) -> Option<(Application, AppState, Db)> {
@@ -424,6 +435,8 @@ async fn endpoints_and_segments_of_a_resource() {
     // The application's own endpoint, with a segment.
     let (status, _, body) = send(&app, &state, Some("user"), "GET", "/names/2", None).await;
     assert_eq!((status, body), (200, json!("South")));
+    let (status, _, body) = send(&app, &state, None, "GET", "/delays/2/minutes", None).await;
+    assert_eq!((status, body), (200, json!(30)));
     let (status, _, _) = send(&app, &state, None, "GET", "/names/2", None).await;
     assert_eq!(status, 401);
 
@@ -595,7 +608,10 @@ fn the_document_describes_views_and_endpoints() {
     let parameters = line["parameters"].as_array().unwrap();
     assert_eq!(
         parameters[0],
-        json!({ "name": "line", "in": "path", "required": true, "schema": { "type": "integer" } })
+        json!({
+            "name": "line", "in": "path", "required": true,
+            "schema": { "type": "integer", "x-resource": "/lines" },
+        })
     );
     assert!(
         parameters

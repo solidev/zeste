@@ -14,6 +14,7 @@ This page takes each key in turn. There are eight:
 | Key | What it does | Django |
 | --- | --- | --- |
 | [`max_length = n`](#max_length-the-length-of-a-text) | a text of at most `n` characters | `max_length=` |
+| [`format = "…"`](#format) | what the text or the number is: `email`, `uri`, `money-cents` | `EmailField`, `URLField` |
 | [`db_default = "SQL"`](#db_default-the-databases-default) | the column's default, in SQL | `db_default=` |
 | [`default = value`](#default-a-value-for-the-inputs) | a Rust value, what a generated input writes on a creation | `default=` |
 | [`unique`](#unique-one-row-per-value) | a unique constraint on the column | `unique=True` |
@@ -25,7 +26,7 @@ This page takes each key in turn. There are eight:
 A key that does not exist is a compile error that lists the right ones:
 
 ```text
-error: unknown key: expected `max_length`, `sql`, `default`, `db_default`, `unique`, `index`, `read`, `generated` or `spatial_index`
+error: unknown key: expected `max_length`, `format`, `sql`, `default`, `db_default`, `unique`, `index`, `read`, `generated` or `spatial_index`
    |
    | #[column(max_lenght = 3)]
    |          ^^^^^^^^^^
@@ -52,6 +53,34 @@ it is the length of the file's key.
 The database refuses a longer value. The [input](../inputs.md) checks it
 earlier, with a clear message, when it has the same key:
 `#[input(max_length = 50)]`.
+
+## `format`: what a text or a number is {#format}
+
+An address, or an amount in cents, is a text or a number to PostgreSQL.
+The column says what it is, for the inputs and the screens:
+
+```rust
+// crates/zeste/tests/limits.rs
+{{#include ../../../crates/zeste/tests/limits.rs:column}}
+```
+
+| `format` | The column | An input |
+| --- | --- | --- |
+| `"email"` | a text | refuses what does not read as an email address |
+| `"uri"` | a text | refuses what is not an `http://` or `https://` address |
+| `"money-cents"` | a whole number | takes any amount: the word is for the screens, which show `1250` as `12.50` and ask for it so |
+
+The inputs and the outputs written from the model (`fields = all`) take
+it, as they take `max_length`, and the [OpenAPI
+document](../openapi.md) says it (`"format": "money-cents"`). A field
+written by hand says it itself: `#[input(format = "email")]`,
+`#[field(format = "email")]`, and `#[computed(.., format =
+"money-cents")]` for a total that is no column. The currency is not said:
+a column does not know it.
+
+The list is closed: another word, or a format on a column it is not for,
+does not compile. The database checks nothing, and there is no migration:
+a row written in SQL is not held to it.
 
 ## `db_default`: the database's default
 

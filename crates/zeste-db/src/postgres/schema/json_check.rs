@@ -126,7 +126,7 @@ impl Db {
             let rows: Vec<(String, String)> =
                 self.query_sql(&sql, &[last, Value::Int(limit)]).await?;
             for (row_key, text) in &rows {
-                if let Err((place, reason)) = (check.read)(text) {
+                if let Err((place, reason)) = check.check(text) {
                     let seen = reasons.entry((place, reason)).or_default();
                     seen.0 += 1;
                     if seen.1.len() < KEYS_SAID {

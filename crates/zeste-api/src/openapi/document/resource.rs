@@ -21,6 +21,11 @@ impl Document {
     pub fn resource<R: Writes>(mut self) -> Document {
         let described = self.described::<R>();
         self.add(described);
+        self.served.push(crate::openapi::Served {
+            table: <R::Model as zeste_query::Model>::TABLE,
+            path: self.slash.apply(&format!("/{}", R::PATH)),
+            main: R::MAIN,
+        });
         self.throttled_resource::<R>(R::PATH);
         self
     }
@@ -85,6 +90,8 @@ impl Document {
             (None, None) => <zeste_query::KeyOf<R::Model> as zeste_query::Key>::schema(),
         };
         Described {
+            table: <R::Model as zeste_query::Model>::TABLE,
+            touches: R::TOUCHES,
             path: R::PATH,
             url: R::PATH.to_owned(),
             ids: R::PATH.to_owned(),
@@ -145,6 +152,7 @@ impl Document {
         a: &crate::Action<H>,
     ) -> DescribedAction {
         DescribedAction {
+            touches: a.touches,
             name: a.name,
             detail: a.detail,
             method: a.method,

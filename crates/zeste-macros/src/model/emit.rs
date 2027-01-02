@@ -50,6 +50,7 @@ pub(super) fn all(model: &ModelDef) -> TokenStream {
         relations::hops(model),
         columns::column_values(model),
         columns::defaults(model),
+        columns::formats(model),
         keys::by_table(model),
         path::path(model),
         path::from_root(model),

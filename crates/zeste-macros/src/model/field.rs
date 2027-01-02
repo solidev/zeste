@@ -19,6 +19,8 @@ use super::{
 #[derive(Default)]
 pub(super) struct ColumnAttrs {
     pub(super) max_length: Option<LitInt>,
+    /// `format = "email"`, for the inputs and the outputs.
+    format: Option<crate::limits::Format>,
     pub(super) sql: Option<LitStr>,
     /// `db_default = "…"`: SQL, the database's default (Django's
     /// `db_default`).
@@ -82,6 +84,7 @@ impl ModelDef {
             path_type: path_type(&field.ty),
             value_type: option_inner(&field.ty).unwrap_or(&field.ty).clone(),
             max_length: attrs.max_length.clone(),
+            format: attrs.format,
             key_prefix,
             raw_key: own_key.then(|| raw_key.clone()),
             key_type: {
@@ -122,6 +125,8 @@ impl ModelDef {
             attr.parse_nested_meta(|meta| {
                 if meta.path.is_ident("max_length") {
                     attrs.max_length = Some(meta.value()?.parse()?);
+                } else if meta.path.is_ident("format") {
+                    attrs.format = Some(crate::limits::Format::parse(&meta)?);
                 } else if meta.path.is_ident("sql") {
                     attrs.sql = Some(meta.value()?.parse()?);
                 } else if meta.path.is_ident("db_default") {
@@ -164,7 +169,7 @@ impl ModelDef {
                     )));
                 } else {
                     return Err(meta.error(
-                        "unknown key: expected `max_length`, `sql`, `default`, `db_default`, `unique`, \
+                        "unknown key: expected `max_length`, `format`, `sql`, `default`, `db_default`, `unique`, \
                          `index`, `read`, `generated` or `spatial_index`",
                     ));
                 }

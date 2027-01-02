@@ -37,6 +37,14 @@ pub trait JsonSchema {
         Self::schema(components)
     }
 
+    /// What of `sent`, a body as it was sent, its limits refuse
+    /// (`#[schema(max_length = 254)]`), added to `mistakes` at its place;
+    /// `#[derive(JsonSchema)]` writes it. Nothing by default. What is not
+    /// of the type is left to serde.
+    fn check<'a>(sent: &'a Value, mistakes: &mut super::Mistakes<'a>) {
+        let _ = (sent, mistakes);
+    }
+
     /// The name its schema has among the components, when it has one: a
     /// generic type's instances are named after it
     /// (`Envelope_for_StationOut`). The type's own name by default.
@@ -155,6 +163,9 @@ impl<T: JsonSchema> JsonSchema for zeste_query::Json<T> {
     }
     fn read_schema(components: &mut Components) -> Value {
         T::read_schema(components)
+    }
+    fn check<'a>(sent: &'a Value, mistakes: &mut super::Mistakes<'a>) {
+        T::check(sent, mistakes)
     }
     fn schema_name() -> String {
         T::schema_name()

@@ -284,7 +284,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "Stations of a region, or of any region below it."
           },
@@ -293,7 +294,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "Stations of a region, or of any region below it.\n\nThe same as `region`."
           },
@@ -302,7 +304,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "x-resource": "/regions"
             },
             "description": "Stations of these regions, or of a region one level below them.\n\nComma-separated."
           },
@@ -583,7 +586,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
                     "description": "What it offers, beyond its services: a typed JSON column\n(`jsonb`), its keys queried by their types."
                   },
                   "region": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-resource": "/regions"
                   },
                   "manager": {
                     "type": [
@@ -690,7 +694,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             }
           },
           {
@@ -868,7 +873,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             }
           },
           {
@@ -988,7 +994,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
                     "description": "What it offers, beyond its services: a typed JSON column\n(`jsonb`), its keys queried by their types."
                   },
                   "region": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-resource": "/regions"
                   },
                   "manager": {
                     "type": [
@@ -1107,7 +1114,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             }
           },
           {
@@ -1227,7 +1235,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
                     "description": "What it offers, beyond its services: a typed JSON column\n(`jsonb`), its keys queried by their types."
                   },
                   "region": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-resource": "/regions"
                   },
                   "manager": {
                     "type": [
@@ -1346,7 +1355,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             }
           },
           {
@@ -1573,7 +1583,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             }
           },
           {
@@ -2096,7 +2107,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -2242,7 +2254,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "Stations of a region, or of any region below it."
           },
@@ -2251,7 +2264,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "Stations of a region, or of any region below it.\n\nThe same as `region`."
           },
@@ -2260,7 +2274,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "x-resource": "/regions"
             },
             "description": "Stations of these regions, or of a region one level below them.\n\nComma-separated."
           },
@@ -2429,7 +2444,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -2550,7 +2566,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
                     "description": "What it offers, beyond its services: a typed JSON column\n(`jsonb`), its keys queried by their types."
                   },
                   "region": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-resource": "/regions"
                   },
                   "manager": {
                     "type": [
@@ -2657,7 +2674,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -2666,7 +2684,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             }
           },
           {
@@ -2844,7 +2863,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -2853,7 +2873,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             }
           },
           {
@@ -2973,7 +2994,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
                     "description": "What it offers, beyond its services: a typed JSON column\n(`jsonb`), its keys queried by their types."
                   },
                   "region": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-resource": "/regions"
                   },
                   "manager": {
                     "type": [
@@ -3092,7 +3114,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -3101,7 +3124,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             }
           },
           {
@@ -3221,7 +3245,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
                     "description": "What it offers, beyond its services: a typed JSON column\n(`jsonb`), its keys queried by their types."
                   },
                   "region": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-resource": "/regions"
                   },
                   "manager": {
                     "type": [
@@ -3340,7 +3365,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -3349,7 +3375,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             }
           },
           {
@@ -3473,7 +3500,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -3585,7 +3613,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -3594,7 +3623,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             }
           },
           {
@@ -3705,7 +3735,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -3817,7 +3848,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -3937,7 +3969,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -4051,7 +4084,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           }
@@ -4480,7 +4514,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           },
           {
@@ -4645,7 +4680,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           },
           {
@@ -4786,7 +4822,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           },
           {
@@ -4927,7 +4964,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           }
         ],
@@ -5040,7 +5078,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-resource": "/lines"
                   }
                 }
               }
@@ -5137,7 +5176,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           }
         ],
@@ -5253,7 +5293,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           }
         ],
@@ -5484,7 +5525,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           }
         ],
@@ -5600,7 +5642,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           }
         ],
@@ -5615,7 +5658,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
                     "properties": {
                       "id": {
                         "type": "integer",
-                        "description": "The image's key (or `pk`)."
+                        "description": "The image's key (or `pk`).",
+                        "x-resource": "/images"
                       }
                     },
                     "required": [
@@ -5732,7 +5776,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           }
         ],
@@ -5745,7 +5790,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
                 "properties": {
                   "pk": {
                     "type": "integer",
-                    "description": "The image's key (or `id`)."
+                    "description": "The image's key (or `id`).",
+                    "x-resource": "/images"
                   }
                 },
                 "required": [
@@ -5853,7 +5899,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           },
           {
@@ -5968,7 +6015,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           }
         ],
@@ -6084,7 +6132,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           }
         ],
@@ -6200,7 +6249,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           }
         ],
@@ -6302,7 +6352,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           }
         ],
@@ -6596,7 +6647,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/lines"
             }
           },
           {
@@ -7089,7 +7141,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/images"
             }
           },
           {
@@ -7254,7 +7307,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/images"
             }
           },
           {
@@ -7418,7 +7472,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/images"
             }
           },
           {
@@ -7582,7 +7637,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/images"
             }
           }
         ],
@@ -7986,7 +8042,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             }
           },
           {
@@ -8151,7 +8208,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             }
           },
           {
@@ -8292,7 +8350,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             }
           },
           {
@@ -9268,7 +9327,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -9457,7 +9517,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -9585,7 +9646,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -9755,7 +9817,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -9901,7 +9964,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -10047,7 +10111,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -10161,7 +10226,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -10170,7 +10236,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -10359,7 +10426,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -10368,7 +10436,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -10496,7 +10565,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -10505,7 +10575,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -10675,7 +10746,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -10684,7 +10756,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -10830,7 +10903,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -10839,7 +10913,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -10985,7 +11060,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/regions"
             },
             "description": "The key of the parent (regions): one the user may see, else a 404."
           },
@@ -10994,7 +11070,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The key of the parent (stations): one the user may see, else a 404."
           },
@@ -11165,7 +11242,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": false,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/notes"
             },
             "description": "The replies of a note, by its UUID."
           },
@@ -11922,7 +12000,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": false,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/notes"
             },
             "description": "The replies of a note, by its UUID."
           },
@@ -13596,7 +13675,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The objects whose `depot_id` is this value."
           },
@@ -13871,7 +13951,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/trains"
             }
           },
           {
@@ -14036,7 +14117,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/trains"
             }
           },
           {
@@ -14177,7 +14259,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/trains"
             }
           },
           {
@@ -14318,7 +14401,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/trains"
             }
           }
         ],
@@ -14428,7 +14512,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/trains"
             },
             "description": "The key of the parent (trains): one the user may see, else a 404."
           },
@@ -14623,7 +14708,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/trains"
             },
             "description": "The key of the parent (trains): one the user may see, else a 404."
           },
@@ -14758,7 +14844,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/trains"
             },
             "description": "The key of the parent (trains): one the user may see, else a 404."
           },
@@ -14932,7 +15019,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/trains"
             },
             "description": "The key of the parent (trains): one the user may see, else a 404."
           },
@@ -15082,7 +15170,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/trains"
             },
             "description": "The key of the parent (trains): one the user may see, else a 404."
           },
@@ -15232,7 +15321,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/trains"
             },
             "description": "The key of the parent (trains): one the user may see, else a 404."
           },
@@ -15429,7 +15519,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The objects whose `origin_id` is this value."
           },
@@ -15438,7 +15529,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             },
             "description": "The objects whose `destination_id` is this value."
           },
@@ -15447,7 +15539,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/trains"
             },
             "description": "The objects whose `train_id` is this value."
           },
@@ -15485,7 +15578,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "x-resource": "/stations"
             },
             "description": "Journeys that call at one of these stations: where they start,\nwhere they end, or where they stop.\n\nComma-separated."
           },
@@ -15754,7 +15848,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             }
           },
           {
@@ -15919,7 +16014,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             }
           },
           {
@@ -16060,7 +16156,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             }
           },
           {
@@ -16201,7 +16298,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             }
           }
         ],
@@ -16306,7 +16404,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             }
           },
           {
@@ -16432,7 +16531,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             }
           }
         ],
@@ -16551,7 +16651,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             }
           }
         ],
@@ -16868,7 +16969,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/stations"
             }
           },
           {
@@ -17244,7 +17346,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The objects whose `journey_id` is this value."
           },
@@ -17538,7 +17641,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           },
           {
@@ -17614,7 +17718,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           },
           {
@@ -17755,7 +17860,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           },
           {
@@ -17897,7 +18003,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           }
         ],
@@ -18008,7 +18115,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           }
         ],
@@ -18126,7 +18234,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           }
         ],
@@ -18254,7 +18363,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           },
           {
@@ -18390,7 +18500,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           }
         ],
@@ -18619,7 +18730,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The key of the parent (journeys): one the user may see, else a 404."
           },
@@ -18711,7 +18823,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The objects whose `journey_id` is this value."
           },
@@ -18856,7 +18969,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The key of the parent (journeys): one the user may see, else a 404."
           },
@@ -19013,7 +19127,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The key of the parent (journeys): one the user may see, else a 404."
           },
@@ -19023,7 +19138,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           },
           {
@@ -19098,7 +19214,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The key of the parent (journeys): one the user may see, else a 404."
           },
@@ -19108,7 +19225,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           },
           {
@@ -19248,7 +19366,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The key of the parent (journeys): one the user may see, else a 404."
           },
@@ -19258,7 +19377,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           },
           {
@@ -19399,7 +19519,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The key of the parent (journeys): one the user may see, else a 404."
           },
@@ -19409,7 +19530,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           }
         ],
@@ -19519,7 +19641,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The key of the parent (journeys): one the user may see, else a 404."
           },
@@ -19529,7 +19652,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           }
         ],
@@ -19646,7 +19770,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The key of the parent (journeys): one the user may see, else a 404."
           },
@@ -19656,7 +19781,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           }
         ],
@@ -19783,7 +19909,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The key of the parent (journeys): one the user may see, else a 404."
           },
@@ -19793,7 +19920,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           },
           {
@@ -19928,7 +20056,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/journeys"
             },
             "description": "The key of the parent (journeys): one the user may see, else a 404."
           },
@@ -19938,7 +20067,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "x-resource": "/reservations"
             }
           }
         ],
@@ -22166,7 +22296,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/images"
           },
           "file": {
             "type": [
@@ -22222,14 +22353,16 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "type": "string"
           }
         },
-        "description": "An image as it goes out."
+        "description": "An image as it goes out.",
+        "x-resource": "/images"
       },
       "JourneyBrief": {
         "type": "object",
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/journeys"
           },
           "code": {
             "type": "string",
@@ -22244,7 +22377,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "format": "date-time"
           }
         },
-        "description": "A journey as a reservation shows it."
+        "description": "A journey as a reservation shows it.",
+        "x-resource": "/journeys"
       },
       "JourneyIn": {
         "type": "object",
@@ -22273,7 +22407,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "format": "date-time"
           },
           "train": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/trains"
           },
           "driver": {
             "type": [
@@ -22282,10 +22417,12 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             ]
           },
           "origin": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/stations"
           },
           "destination": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/stations"
           }
         },
         "required": [
@@ -22302,7 +22439,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/journeys"
           },
           "origin_details": {
             "$ref": "#/components/schemas/StationBrief",
@@ -22353,7 +22491,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "format": "date-time"
           },
           "train": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/trains"
           },
           "driver": {
             "type": [
@@ -22362,12 +22501,15 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             ]
           },
           "origin": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/stations"
           },
           "destination": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/stations"
           }
-        }
+        },
+        "x-resource": "/journeys"
       },
       "LineIn": {
         "type": "object",
@@ -22375,7 +22517,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           "images": {
             "type": "array",
             "items": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/images"
             },
             "description": "The images of its gallery, all at once: the ids of existing\nimages (the gallery's actions add and remove them one by one)."
           },
@@ -22400,7 +22543,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "x-resource": "/images"
           }
         },
         "required": [
@@ -22413,7 +22557,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/lines"
           },
           "code": {
             "type": "string",
@@ -22449,7 +22594,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
               "integer",
               "null"
             ],
-            "description": "Written by the input, or by the actions of `Logo`."
+            "description": "Written by the input, or by the actions of `Logo`.",
+            "x-resource": "/images"
           },
           "logo_details": {
             "anyOf": [
@@ -22465,14 +22611,16 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           "images": {
             "type": "array",
             "items": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/images"
             },
             "description": "The images of its gallery, added and removed by the actions of\n`Images`."
           },
           "images_by_title": {
             "type": "array",
             "items": {
-              "type": "integer"
+              "type": "integer",
+              "x-resource": "/images"
             },
             "description": "The same images, by title.\n\nOnly sent when asked for, with `fields` or `include`."
           },
@@ -22490,7 +22638,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "description": "The levels the user holds on the line (`[\"edit\", \"read\"]`), from\nits grants: sent when asked (`?fields=id,user_level`).\n\nOnly sent when asked for, with `fields` or `include`."
           }
         },
-        "description": "A line as it goes out."
+        "description": "A line as it goes out.",
+        "x-resource": "/lines"
       },
       "MeIn": {
         "type": "object",
@@ -22507,7 +22656,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "x-resource": "/stations"
           }
         },
         "required": []
@@ -22524,7 +22674,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
               "integer",
               "null"
             ],
-            "description": "The station they live near: what the timetable shows first."
+            "description": "The station they live near: what the timetable shows first.",
+            "x-resource": "/stations"
           },
           "username": {
             "type": "string"
@@ -22547,7 +22698,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "type": "object",
         "properties": {
           "journey": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/journeys"
           },
           "status": {
             "type": "string",
@@ -22617,7 +22769,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "maxLength": 200
           },
           "station": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/stations"
           }
         },
         "required": [
@@ -22634,7 +22787,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           },
           "station": {
             "type": "integer",
-            "description": "Taken from the URL (station): what the body says of it is ignored."
+            "description": "Taken from the URL (station): what the body says of it is ignored.",
+            "x-resource": "/stations"
           }
         },
         "required": [
@@ -22650,7 +22804,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           },
           "station": {
             "type": "integer",
-            "description": "Taken from the URL (station): what the body says of it is ignored."
+            "description": "Taken from the URL (station): what the body says of it is ignored.",
+            "x-resource": "/stations"
           }
         },
         "required": [
@@ -22663,7 +22818,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           "id": {
             "type": "string",
             "pattern": "^note_",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/notes"
           },
           "replies": {
             "type": "array",
@@ -22676,9 +22832,11 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "type": "string"
           },
           "station": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/stations"
           }
-        }
+        },
+        "x-resource": "/notes"
       },
       "OffsetNav": {
         "type": "object",
@@ -22751,7 +22909,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "properties": {
           "code": {
             "type": "string",
-            "maxLength": 10
+            "maxLength": 10,
+            "x-resource": "/operators"
           },
           "name": {
             "type": "string",
@@ -22769,12 +22928,14 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           "code": {
             "type": "string",
             "pattern": "^oper_",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/operators"
           },
           "name": {
             "type": "string"
           }
-        }
+        },
+        "x-resource": "/operators"
       },
       "Page_of_ImageOut": {
         "type": "object",
@@ -23077,7 +23238,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "x-resource": "/regions"
           }
         },
         "required": [
@@ -23089,7 +23251,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/regions"
           },
           "name": {
             "type": "string",
@@ -23099,10 +23262,12 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "x-resource": "/regions"
           }
         },
-        "description": "A region as a station shows it."
+        "description": "A region as a station shows it.",
+        "x-resource": "/regions"
       },
       "RegisterIn": {
         "type": "object",
@@ -23123,7 +23288,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "x-resource": "/stations"
           }
         },
         "required": [
@@ -23136,13 +23302,15 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           "id": {
             "type": "string",
             "pattern": "^rep_",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/replies"
           },
           "text": {
             "type": "string"
           }
         },
-        "description": "A reply inside its note."
+        "description": "A reply inside its note.",
+        "x-resource": "/replies"
       },
       "ReplyIn": {
         "type": "object",
@@ -23153,7 +23321,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           },
           "note": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "x-resource": "/notes"
           }
         },
         "required": [
@@ -23171,7 +23340,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           "note": {
             "type": "string",
             "format": "uuid",
-            "description": "Taken from the URL (note): what the body says of it is ignored."
+            "description": "Taken from the URL (note): what the body says of it is ignored.",
+            "x-resource": "/notes"
           }
         },
         "required": [
@@ -23184,7 +23354,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           "id": {
             "type": "string",
             "pattern": "^rep_",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/replies"
           },
           "note_details": {
             "$ref": "#/components/schemas/NoteOut",
@@ -23200,9 +23371,11 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           "note": {
             "type": "string",
             "pattern": "^note_",
-            "description": "A key, `note_` and the key."
+            "description": "A key, `note_` and the key.",
+            "x-resource": "/notes"
           }
-        }
+        },
+        "x-resource": "/replies"
       },
       "ReservationIn": {
         "type": "object",
@@ -23215,7 +23388,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "minimum": 1
           },
           "journey": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/journeys"
           },
           "wagon": {
             "type": "integer"
@@ -23251,7 +23425,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           },
           "journey": {
             "type": "integer",
-            "description": "Taken from the URL (journey): what the body says of it is ignored."
+            "description": "Taken from the URL (journey): what the body says of it is ignored.",
+            "x-resource": "/journeys"
           },
           "wagon": {
             "type": "integer"
@@ -23280,7 +23455,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/reservations"
           },
           "booked_by": {
             "type": [
@@ -23339,7 +23515,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "description": "What the ticket machine signed, when it has: a binary column\n(`bytea`), sent in base64. Inputs from the model leave it out."
           },
           "journey": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/journeys"
           },
           "wagon": {
             "type": "integer"
@@ -23357,7 +23534,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
               "null"
             ]
           }
-        }
+        },
+        "x-resource": "/reservations"
       },
       "Room": {
         "type": "object",
@@ -23401,7 +23579,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "type": "object",
         "properties": {
           "journey": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/journeys"
           },
           "status": {
             "type": "string"
@@ -23418,7 +23597,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/stations"
           },
           "code": {
             "type": "string",
@@ -23432,7 +23612,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "type": "string"
           }
         },
-        "description": "A station as another object shows it: enough to name it."
+        "description": "A station as another object shows it: enough to name it.",
+        "x-resource": "/stations"
       },
       "StationIn": {
         "type": "object",
@@ -23532,7 +23713,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "description": "What it offers, beyond its services: a typed JSON column\n(`jsonb`), its keys queried by their types."
           },
           "region": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/regions"
           },
           "manager": {
             "type": [
@@ -23647,7 +23829,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           },
           "region": {
             "type": "integer",
-            "description": "Taken from the URL (region): what the body says of it is ignored."
+            "description": "Taken from the URL (region): what the body says of it is ignored.",
+            "x-resource": "/regions"
           },
           "manager": {
             "type": [
@@ -23667,7 +23850,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/stations"
           },
           "manager_name": {
             "type": "string",
@@ -23814,7 +23998,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "description": "What it offers, beyond its services: a typed JSON column\n(`jsonb`), its keys queried by their types."
           },
           "region": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/regions"
           },
           "manager": {
             "type": [
@@ -23822,7 +24007,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
               "null"
             ]
           }
-        }
+        },
+        "x-resource": "/stations"
       },
       "StopOut": {
         "type": "object",
@@ -23851,10 +24037,12 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "format": "date-time"
           },
           "journey": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/journeys"
           },
           "station": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/stations"
           }
         },
         "description": "A stop as its journey shows it."
@@ -23863,7 +24051,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "type": "object",
         "properties": {
           "station": {
-            "type": "integer"
+            "type": "integer",
+            "x-resource": "/stations"
           },
           "departures": {
             "type": "integer"
@@ -23911,7 +24100,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           },
           "depot": {
             "type": "integer",
-            "description": "The station it is kept at."
+            "description": "The station it is kept at.",
+            "x-resource": "/stations"
           }
         },
         "required": [
@@ -23926,7 +24116,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/trains"
           },
           "depot_details": {
             "$ref": "#/components/schemas/StationBrief",
@@ -23967,9 +24158,11 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           },
           "depot": {
             "type": "integer",
-            "description": "The station it is kept at."
+            "description": "The station it is kept at.",
+            "x-resource": "/stations"
           }
-        }
+        },
+        "x-resource": "/trains"
       },
       "WagonIn": {
         "type": "object",
@@ -24003,7 +24196,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
           },
           "train": {
             "type": "integer",
-            "description": "Its train: staff only (a field's own rule, wherever the wagon goes\nout).\n\nOnly sent to the users allowed to read it."
+            "description": "Its train: staff only (a field's own rule, wherever the wagon goes\nout).\n\nOnly sent to the users allowed to read it.",
+            "x-resource": "/trains"
           },
           "position": {
             "type": "integer",
@@ -24025,7 +24219,8 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Always sent."
+            "description": "Always sent.",
+            "x-resource": "/regions"
           },
           "shape": {
             "type": [
@@ -24078,10 +24273,12 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "x-resource": "/regions"
           }
         },
-        "description": "A region as it goes out."
+        "description": "A region as it goes out.",
+        "x-resource": "/regions"
       }
     },
     "securitySchemes": {

@@ -191,6 +191,7 @@ impl Variant {
             "skip_serializing" => self.skip = true,
             "skip_deserializing" => self.skip_read = true,
             "untagged" => self.untagged = true,
+            "alias" => self.aliases.push(meta.value()?.parse::<LitStr>()?.value()),
             name @ ("serialize_with" | "with") => {
                 return Err(meta.error(format!(
                     "`#[serde({name})]` writes this variant as its function does, which \

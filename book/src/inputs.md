@@ -175,6 +175,7 @@ base64. Each field gets:
 | `T` | `Option<T>`: required on `POST` and `PUT` |
 | `Option<T>` | `Option<Option<T>>`: `null` accepted, not required |
 | `#[column(max_length = N)]` on text | `max_length = N` |
+| `#[column(format = "…")]` | `format = "…"` |
 | nullable text, or text whose default is empty | `allow_blank` |
 | `#[fk(..)]` on `producer_id` | `name = "producer"`, `fk`: the object must exist |
 | `db_default = "…"` | `optional`: not sent, the database's default applies |
@@ -265,6 +266,9 @@ pub platforms: Option<i32>,
 
 - `max_length = N`: a text of at most `N` characters.
 - `min = N` and `max = N`: bounds for a number.
+- `format = "email"` or `"uri"`: a text that is one; `"money-cents"`: an
+  amount in cents, said to the screens ([the
+  formats](models/column-options.md#format)).
 - `choices("a", "b")`: the values accepted, as DRF's `ChoiceField`, for a
   `String` field. A field whose type is an enum of choices
   ([`TextChoices`](api:trait@zeste::TextChoices), [Types of your own](models/custom-types.md)) needs none:
@@ -335,6 +339,14 @@ Each error names the field it belongs to. The function sees only what the
 body sent: on a `PATCH`, a field that was not sent is `None`. A check
 that needs the object as it is in the database goes in a
 [hook](#hooks).
+
+So does a check that one of two fields is there: `validate` is not told
+whether the row is new, and cannot tell a creation that gives neither
+(to refuse) from a `PATCH` that leaves both alone. `creating` and
+`updating` know, and call one function of yours with what the row will
+hold: the input's two values, and on a `PATCH` the current ones for those
+it did not send. Keep the table's [`#[check(..)]`](models/constraints.md#checks)
+beside it: it holds for every other way to write.
 
 ## Foreign keys, uniqueness and many-to-many fields
 
@@ -739,6 +751,7 @@ database and from the old application's rules ([Inspect](inspect.md)).
 | `description = "…"` | the OpenAPI description, instead of the doc comment (or the model column's); `""` gives none |
 | `max_length = N` | a text of at most `N` characters |
 | `min = N`, `max = N` | bounds for a number |
+| `format = "…"` | `email`, `uri` (checked), `money-cents` (said): [the formats](models/column-options.md#format) |
 | `choices("a", "b")` | the values accepted |
 | `default = …` | the value of a creation that does not send the field; for a nullable field too, a value and not `null` |
 | `optional` | can be left out of a creation: the column's database default applies |
@@ -777,6 +790,9 @@ database and from the old application's rules ([Inspect](inspect.md)).
 | `Expected a date and time without an offset, as YYYY-MM-DDTHH:MM:SS.` | the same for a `DateTime` |
 | `Expected a moment with its offset, as YYYY-MM-DDTHH:MM:SSZ or …+01:00.` | the same for a `Timestamp` |
 | `Ensure this field has no more than N characters.` | `max_length` |
+| `Ensure this field has at least N characters.` | `min_length`, in a [body's type](actions.md#limits) |
+| `Enter a valid email address.` | `format = "email"` |
+| `Enter a valid URL.` | `format = "uri"` |
 | `Ensure this value is greater than or equal to N.` | `min` |
 | `Ensure this value is less than or equal to N.` | `max` |
 | `"x" is not a valid choice.` | `choices` |

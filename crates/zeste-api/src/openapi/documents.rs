@@ -18,13 +18,15 @@ use std::collections::BTreeSet;
 
 use serde_json::{Map, Value};
 
+use super::touched;
+use super::whose::{self, Named, Served};
 use super::{Group, HIDDEN, READABLE};
 use crate::auth::Identity;
 use crate::fields::Readable;
 use crate::permissions::group_matches;
 
 /// The methods of a path item: its other keys are not operations.
-const METHODS: [&str; 8] = [
+pub(super) const METHODS: [&str; 8] = [
     "get", "put", "post", "delete", "options", "head", "patch", "trace",
 ];
 
@@ -39,17 +41,25 @@ pub struct Documents {
     full: Value,
     groups: Vec<Group>,
     readable: Vec<Readable>,
+    /// The resources, by the tables they serve.
+    served: Vec<Served>,
 }
 
 impl Documents {
-    pub(crate) fn new(raw: Value, groups: Vec<Group>, readable: Vec<Readable>) -> Documents {
+    pub(crate) fn new(
+        raw: Value,
+        groups: Vec<Group>,
+        readable: Vec<Readable>,
+        served: Vec<Served>,
+    ) -> Documents {
         let mut full = raw.clone();
-        strip(&mut full);
+        strip(&mut full, &whose::named(&served, |_| true));
         Documents {
             raw,
             full,
             groups,
             readable,
+            served,
         }
     }
 
@@ -57,6 +67,25 @@ impl Documents {
     /// `zeste openapi` writes).
     pub fn full(&self) -> &Value {
         &self.full
+    }
+
+    /// The document with zeste's marks.
+    pub(super) fn raw(&self) -> &Value {
+        &self.raw
+    }
+
+    /// The resources, by the tables they serve.
+    pub(super) fn served(&self) -> &[Served] {
+        &self.served
+    }
+
+    /// What `zeste check` says of the resources' tables (several resources
+    /// of one, a `touches(..)` of a table without any): what
+    /// it refuses, and what it warns of.
+    pub(crate) fn served_problems(&self) -> (Vec<String>, Vec<String>) {
+        let (mut problems, warnings) = whose::problems(&self.served);
+        problems.extend(touched::problems(&self.raw, &self.served));
+        (problems, warnings)
     }
 
     /// The same, taken.
@@ -108,7 +137,11 @@ impl Documents {
         if let Some(user) = user {
             self.hide_fields(&mut document, user);
         }
-        strip(&mut document);
+        let named = whose::named(&self.served, |path| match user {
+            None => true,
+            Some(user) => sees(&self.raw, path, user),
+        });
+        strip(&mut document, &named);
         let paths = kept_paths(&mut document, group, user);
         let (tags, schemes) = used(&paths);
         retain_tags(&mut document, &tags);
@@ -286,23 +319,34 @@ impl Documents {
     }
 }
 
-/// zeste's marks taken out.
-fn strip(value: &mut Value) {
+/// May `user` call something of the resource at `path`? A document names
+/// no resource its reader cannot open.
+fn sees(document: &Value, path: &str, user: Option<&Identity>) -> bool {
+    let under = format!("{}/", path.trim_end_matches('/'));
+    let paths = document["paths"].as_object().into_iter().flatten();
+    paths
+        .filter(|(at, _)| *at == path || at.starts_with(&under))
+        .filter_map(|(_, item)| item.as_object())
+        .flatten()
+        .any(|(key, operation)| METHODS.contains(&key.as_str()) && may_call(operation, user))
+}
+
+/// zeste's marks taken out, a table's made its resource's path.
+fn strip(value: &mut Value, named: &Named) {
     match value {
         Value::Object(map) => {
-            // Looked for before removed: most objects have neither, and a
+            // Looked for before removed: most objects have none, and a
             // look-up hashes the key.
-            if map
-                .keys()
-                .any(|key| key == READABLE || key == HIDDEN || key == crate::sse::NAMES)
-            {
+            if map.keys().any(|key| key.starts_with("x-zeste-")) {
                 map.remove(READABLE);
                 map.remove(HIDDEN);
                 map.remove(crate::sse::NAMES);
+                whose::name(map, named);
+                touched::name(map, named);
             }
-            map.values_mut().for_each(strip);
+            map.values_mut().for_each(|value| strip(value, named));
         }
-        Value::Array(items) => items.iter_mut().for_each(strip),
+        Value::Array(items) => items.iter_mut().for_each(|item| strip(item, named)),
         _ => {}
     }
 }

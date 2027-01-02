@@ -59,6 +59,22 @@ fn schema_of(ty: &Type, span: Span, read: bool) -> TokenStream {
     }
 }
 
+/// The schema of a field's value, of the type `ty`, with its limits. A
+/// type they are not for is refused once, on the side the field is sent
+/// (read, when it is not sent).
+fn value_of(f: &Field, ty: &Type, read: bool) -> TokenStream {
+    let schema = schema_of(ty, f.span, read);
+    if f.limits.span().is_none() {
+        return schema;
+    }
+    let limits = f.limits.tokens();
+    let kinds = (!read || f.skip).then(|| f.limits.kinds(ty));
+    quote!({
+        #kinds
+        ::zeste::api::openapi::limits::limited(#schema, &#limits)
+    })
+}
+
 /// Is the field left out (not sent, or not read)?
 fn left_out(f: &Field, read: bool) -> bool {
     match read {
@@ -79,7 +95,7 @@ fn object_parts(
     let mut out = Vec::new();
     for f in fields.iter().filter(|f| !left_out(f, read)) {
         let (ty, optional) = described_type(f, c, read);
-        let schema = schema_of(&ty, f.span, read);
+        let schema = value_of(f, &ty, read);
         if f.flatten {
             let flattened = f.as_ty.clone().unwrap_or_else(|| f.ty.clone());
             objects.push((flattened, f.span));
@@ -112,7 +128,7 @@ fn tuple_items(fields: &[Field], c: &Container, read: bool) -> Vec<TokenStream> 
         .map(|f| {
             let (ty, _) = described_type(f, c, read);
             let description = text(&f.description);
-            let schema = schema_of(&ty, f.span, read);
+            let schema = value_of(f, &ty, read);
             quote!(#api::openapi::derive::described(#schema, #description))
         })
         .collect()
@@ -190,7 +206,7 @@ impl Side<'_> {
                 ));
             };
             let (ty, _) = described_type(f, c, false);
-            return Ok(schema_of(&ty, f.span, read));
+            return Ok(value_of(f, &ty, read));
         }
         Ok(match data {
             Fields::Named(_) => self.object(&fs),
@@ -199,7 +215,7 @@ impl Side<'_> {
                 self.named = false;
                 let f = sent[0];
                 let (ty, _) = described_type(f, c, false);
-                let inner = schema_of(&ty, f.span, read);
+                let inner = value_of(f, &ty, read);
                 quote!(#api::openapi::derive::described(#inner, #description))
             }
             Fields::Unnamed(_) => {

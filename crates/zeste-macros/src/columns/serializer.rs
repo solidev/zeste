@@ -96,7 +96,8 @@ fn time_columns(model: &ModelColumns, spec: &Spec) -> Result<bool> {
 }
 
 /// The keys the model gives a column's field.
-fn given(spec: &Spec, column: &ColumnData, times: bool, own_doc: bool) -> Vec<Meta> {
+/// (`as_is`: not turned into something else by a `with` of its own).
+fn given(spec: &Spec, column: &ColumnData, times: bool, own_doc: bool, as_is: bool) -> Vec<Meta> {
     let mut keys: Vec<Meta> = Vec::new();
     let sent = column.sent(spec.keys_as_columns);
     if sent != column.name() {
@@ -107,6 +108,9 @@ fn given(spec: &Spec, column: &ColumnData, times: bool, own_doc: bool) -> Vec<Me
             true => syn::parse_quote!(with = ::zeste::django::time::local_opt),
             false => syn::parse_quote!(with = ::zeste::django::time::local),
         });
+    }
+    if let Some(format) = column.format.as_ref().filter(|_| as_is) {
+        keys.push(syn::parse_quote!(format = #format));
     }
     if !own_doc {
         let description = column
@@ -123,7 +127,7 @@ fn given(spec: &Spec, column: &ColumnData, times: bool, own_doc: bool) -> Vec<Me
 fn generated(model: &ModelColumns, spec: &Spec, column: &ColumnData, times: bool) -> Result<Field> {
     let (field, ty) = (column.field(), value_type(spec, column, times));
     let doc = column_doc(model, column);
-    let keys = given(spec, column, times, false);
+    let keys = given(spec, column, times, false, true);
     Ok(syn::parse_quote! {
         #[doc = #doc]
         #[field(#(#keys),*)]
@@ -163,7 +167,7 @@ fn overridden(
     }
     let own_doc = field.attrs.iter().any(|a| a.path().is_ident("doc"));
     let times = times && !has_with;
-    let given = given(spec, column, times, own_doc);
+    let given = given(spec, column, times, own_doc, !has_with);
     field.attrs = written::merged(&field.attrs, "field", given)?;
     if !own_doc {
         let doc = column_doc(model, column);

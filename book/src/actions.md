@@ -109,6 +109,32 @@ answered by a [replica](databases.md) of the database, and it may be
 [kept by the cache](#kept-by-the-cache). Use another method for an
 action that writes. An action always answers a body, a `DELETE`'s too.
 
+## What an action writes besides its resource {#touches}
+
+A screen that shows a list refreshes it when the list's resource was
+written. An action that writes another resource says so with `touches`,
+and the [OpenAPI document](openapi.md) names it, for the screens to read:
+
+```rust
+// crates/zeste/tests/touches.rs
+{{#include ../../crates/zeste/tests/touches.rs:touches}}
+```
+
+```json
+"x-touches": ["/bills"]
+```
+
+`touches` takes models, as `cached` does: the document gives the paths of
+the resources that serve them, and `zeste check` refuses a model no
+resource serves. `touches()` says the action writes its own resource
+only. An [endpoint](views.md) has no resource: it names all it writes.
+The hooks of a resource may write others too: `#[resource(..,
+touches(Bill))]` says it of its creations, updates and deletions. On a
+`GET`, `touches` does not compile.
+
+The [tests' client](testing.md#touches) fails a request that wrote a
+resource's table its `touches` does not name.
+
 ## What an action receives {#what-an-action-receives}
 
 An action asks for what it needs through its arguments. zeste recognises
@@ -183,6 +209,44 @@ body that does not fit the type is a 400, said as an input's errors are
 required."]}`). With
 `#[serde(deny_unknown_fields)]`, as on `Delay`, an unknown key is
 refused too.
+
+#### What its texts and numbers may be {#limits}
+
+A field of the body says more than its type with `#[schema(..)]`:
+
+```rust
+// crates/zeste/tests/limits.rs
+{{#include ../../crates/zeste/tests/limits.rs:body}}
+```
+
+The document says it (`maxLength`, `minimum`, `format`), and the body is
+held to it as it is read: the action runs only on a body that fits. The
+errors are an [input's](inputs.md), all in one answer, each at its place:
+
+```json
+{
+  "email": ["Enter a valid email address."],
+  "lines": {"1": {"label": ["Ensure this field has no more than 10 characters."]}}
+}
+```
+
+| Option | The value |
+| --- | --- |
+| `max_length = N`, `min_length = N` | a text of at most, at least `N` characters |
+| `min = N`, `max = N` | a number, its bounds included |
+| `format = "email"` | a text that reads as an email address |
+| `format = "uri"` | a text that is an `http://` or `https://` address, and no other (`javascript:…` in a link is a script) |
+| `format = "money-cents"` | a whole number of cents: said for the screens, which show `1250` as `12.50`; not checked |
+
+On an `Option`, they are the value's when there is one; on a list, each
+item's. A limit on a type it does not fit, or a format that is not in
+this table, does not compile.
+
+The same type in a [JSON column](models/fields.md#json) is held to the same
+limits when an input writes it, and `zeste dbcheck` reports the rows
+written before. zeste checks nothing in an `untagged` enum, whose variant
+serde does not tell, nor in a type whose `JsonSchema` is written by hand
+without its [`check`](api:zeste::api::openapi::JsonSchema::check).
 
 The `#[query]` arguments are described in the [OpenAPI](openapi.md)
 document, as parameters, and the `#[body]` as the request's body, from
@@ -717,6 +781,7 @@ a write's hook.
 | `path = "…"` | Its URL, when it is not its name; segments `{name}` read by `#[path]` arguments. `""` on a view: the view's own path. |
 | `cached` | On a `GET` only: the cache keeps its answers and [`ETags`](api:zeste::cache::ETags) tags them. |
 | `cached(Model, …)` | The same, stale on a write to these models' tables too. A view's `cached` names them all. |
+| `touches(Model, …)` | Not on a `GET`: the other resources it writes, by their models; `x-touches` in the document ([What an action writes](#touches)). `touches()`: none. |
 | `status = N` | The status of its answer: a 2xx other than 204. 200 by default. |
 | `sse` | On a `GET` only, not `cached`: it answers [`Sse<T>`](api:zeste::api::Sse), events sent as they come ([Events](events.md)). |
 | `body_limit = "2 GiB"` | The largest body it reads (bytes, `KiB`, `MiB`, `GiB`), instead of `ZESTE_BODY_LIMIT`; a `413` past it ([Limits](limits.md#a-body-larger-than-most)). |

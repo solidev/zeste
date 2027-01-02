@@ -9,7 +9,7 @@ use super::{Document, ResourceDoc, answer, explain, responses};
 use crate::openapi::document::DescribedAction;
 use crate::openapi::refusals::refusals;
 use crate::openapi::text::summarized;
-use crate::openapi::{Parameter, humane};
+use crate::openapi::{Parameter, humane, touched};
 
 impl Document {
     /// Adds each action someone may call to `paths`: at a path of its own,
@@ -47,6 +47,7 @@ impl Document {
         let (summary, rest) = summarized(action.description);
         let summary = summary.unwrap_or_else(|| humane(action.name));
         let mut operation = doc.operation(action.name, summary)?;
+        touched::mark(&mut operation, Some(resource.table), action.touches);
         // An object action named as a list action: an id of its own
         // (the list's keeps `<path>_<name>`).
         if action.detail

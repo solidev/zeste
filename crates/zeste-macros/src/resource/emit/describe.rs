@@ -9,7 +9,7 @@ use quote::quote;
 
 use crate::resource::ResourceDef;
 
-/// `DESCRIPTION` (its doc comment), `TITLE`, `ONE`, each when said.
+/// `DESCRIPTION` (its doc comment), `TITLE`, `ONE`, `MAIN`, `TOUCHES`, each when said.
 pub(super) fn constants(def: &ResourceDef) -> TokenStream {
     let description = def
         .description
@@ -25,7 +25,16 @@ pub(super) fn constants(def: &ResourceDef) -> TokenStream {
         .one
         .as_ref()
         .map(|one| quote!(const ONE: &'static str = #one;));
-    quote!(#description #title #one)
+    let main = (def.args.main).then(|| {
+        quote!(
+            const MAIN: bool = true;
+        )
+    });
+    let touches = def.args.touches.as_deref().map(|models| {
+        let tables = crate::actions::touched(Some(models));
+        quote!(const TOUCHES: ::core::option::Option<&'static [&'static str]> = #tables;)
+    });
+    quote!(#description #title #one #main #touches)
 }
 
 /// `fn exports`, with `exports(..)`: each export's definition.

@@ -180,6 +180,8 @@ impl Selection {
             self.name = Some(meta.value()?.parse()?);
         } else if meta.path.is_ident("description") {
             self.description = Some(meta.value()?.parse()?);
+        } else if meta.path.is_ident("format") {
+            self.format = Some(crate::limits::Format::parse(meta)?);
         } else if meta.path.is_ident("mandatory") {
             self.mandatory = true;
         } else if meta.path.is_ident("on_request") {

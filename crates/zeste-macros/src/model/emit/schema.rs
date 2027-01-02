@@ -121,7 +121,16 @@ fn column_def(model: &ModelDef, c: &Column) -> TokenStream {
             json: {
                 #[allow(unused_imports)]
                 use #q::json::check::NotJsonChecked as _;
-                #q::json::check::JsonCheckOf::<#choices_of>::CHECK
+                #[allow(unused_imports)]
+                use ::zeste::api::openapi::limits::NotLimited as _;
+                match #q::json::check::JsonCheckOf::<#choices_of>::CHECK {
+                    ::core::option::Option::Some(check) => ::core::option::Option::Some(
+                        check.with_limits(
+                            ::zeste::api::openapi::limits::LimitsOf::<#choices_of>::CHECK,
+                        ),
+                    ),
+                    none => none,
+                }
             },
         }
     }

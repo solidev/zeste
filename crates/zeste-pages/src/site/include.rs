@@ -57,6 +57,8 @@ impl<L: SiteLanguage> Pages<L> {
             }
             self.pages.push(page);
         }
+        // By the site's names, as a crate of mails writes them.
+        self.links.extend(pages.links);
         self.included.extend(pages.included);
         self.warned.extend(pages.warned);
         self

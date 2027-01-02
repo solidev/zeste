@@ -14,6 +14,15 @@ blank
 max_length
   en: Ensure this field has no more than 3 characters.
   fr: Assurez-vous que ce champ comporte au plus 3 caractères.
+min_length
+  en: Ensure this field has at least 3 characters.
+  fr: Assurez-vous que ce champ comporte au moins 3 caractères.
+invalid
+  en: Enter a valid email address.
+  fr: Saisissez une adresse e-mail valide.
+invalid
+  en: Enter a valid URL.
+  fr: Saisissez une URL valide.
 min_value
   en: Ensure this value is greater than or equal to 1.
   fr: Assurez-vous que cette valeur est supérieure ou égale à 1.

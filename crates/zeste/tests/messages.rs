@@ -26,6 +26,9 @@ fn every() -> Vec<Msg> {
         Msg::NotNull,
         Msg::Blank,
         Msg::MaxLength { max: 3 },
+        Msg::MinLength { min: 3 },
+        Msg::Email,
+        Msg::Url,
         Msg::MinValue { min: "1".into() },
         Msg::MaxValue { max: "3".into() },
         Msg::NotAChoice {
@@ -211,6 +214,9 @@ fn listed(msg: &Msg) {
         | Msg::NotNull
         | Msg::Blank
         | Msg::MaxLength { .. }
+        | Msg::MinLength { .. }
+        | Msg::Email
+        | Msg::Url
         | Msg::MinValue { .. }
         | Msg::MaxValue { .. }
         | Msg::NotAChoice { .. }

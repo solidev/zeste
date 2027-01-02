@@ -74,7 +74,7 @@ fn property(field: &Field, i: usize, model: &Path) -> TokenStream {
     quote! {
         let mut schema = <#ty as #api::openapi::JsonSchema>::schema(components);
         if let ::core::option::Option::Some(prefix) = prefixes.get(#i).copied().flatten() {
-            schema = #api::keys::schema(prefix);
+            schema = #api::keys::schema_of(prefix, &schema);
             if #nullable {
                 schema["type"] = #json_::json!(["string", "null"]);
             }

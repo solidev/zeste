@@ -45,6 +45,10 @@ pub(crate) struct Group {
 
 /// What a resource says of itself, without its types.
 struct Described {
+    /// Its model's table.
+    table: &'static str,
+    /// What its writes change besides (`touches(..)`).
+    touches: Option<&'static [&'static str]>,
     /// Its own path: its tag.
     path: &'static str,
     /// The path its routes are under: its own, or a nested form's
@@ -95,6 +99,8 @@ struct Described {
 }
 
 struct DescribedAction {
+    /// What it writes besides its resource (`touches(..)`).
+    touches: Option<&'static [&'static str]>,
     name: &'static str,
     detail: bool,
     method: Method,
@@ -128,6 +134,8 @@ pub struct Document {
     /// What the API is: `info.description`.
     description: String,
     paths: Map<String, Value>,
+    /// The resources added, with the tables they serve: whose key is whose.
+    served: Vec<super::Served>,
     components: Components,
     /// The export formats: name and media type.
     formats: Vec<(&'static str, &'static str)>,
@@ -160,6 +168,7 @@ impl Document {
             version: version.to_owned(),
             description: String::new(),
             paths: Map::new(),
+            served: Vec::new(),
             components: Components::default(),
             formats: Vec::new(),
             tags: Vec::new(),

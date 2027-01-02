@@ -219,6 +219,7 @@ impl<'a> Action<'a> {
         }};
         let (cached, status) = (self.args.cached, self.args.status);
         let throttle = crate::throttle::option(&self.args.throttle);
+        let touches = super::touched(self.args.touches.as_deref());
         let transfer = self.transfer();
         let answers = crate::actions::answers::tokens(&self.args.answers, &self.name);
         quote! {
@@ -251,6 +252,7 @@ impl<'a> Action<'a> {
                 reads: #reads_tables,
                 status: #status,
                 throttle: #throttle,
+                touches: #touches,
                 answer: #answer,
                 transfer: #transfer,
                 answers: #answers,

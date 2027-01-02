@@ -80,6 +80,11 @@ fn a_date_in_an_action_s_body_is_refused_at_its_key() {
     struct Period {
         days: Vec<jiff::civil::Date>,
     }
+    impl crate::openapi::JsonSchema for Period {
+        fn schema(_: &mut crate::openapi::Components) -> Value {
+            json!({ "type": "object" })
+        }
+    }
     assert!(body_as::<Period>(&json!({"days": ["2026-01-02"]})).is_ok());
     let Err(ApiError::Validation(errors)) = body_as::<Period>(&json!({"days": ["20260102"]}))
     else {

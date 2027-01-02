@@ -73,6 +73,7 @@ impl InputField {
             m2m: None,
             default: None,
             max_length: None,
+            format: None,
             min: None,
             max: None,
             validate: None,
@@ -121,6 +122,8 @@ impl InputField {
             self.default = Some(meta.value()?.parse()?);
         } else if key("max_length") {
             self.max_length = Some(meta.value()?.parse()?);
+        } else if key("format") {
+            self.format = Some(crate::limits::Format::parse(meta)?);
         } else if key("min") {
             self.min = Some(meta.value()?.parse()?);
         } else if key("max") {
@@ -134,7 +137,7 @@ impl InputField {
         } else {
             return Err(meta.error(
                 "unknown key: expected `name`, `column`, `description`, `optional`, `default`, \
-                 `allow_blank`, `keep_spaces`, `max_length`, `min`, `max`, `choices(..)`, \
+                 `allow_blank`, `keep_spaces`, `max_length`, `format`, `min`, `max`, `choices(..)`, \
                  `fk`, `m2m`, `skip`, `validate`, `normalize` or `folder`",
             ));
         }

@@ -66,6 +66,8 @@ struct SerializerArgs {
 /// What every kind of field can say about its selection.
 #[derive(Default)]
 struct Selection {
+    /// `format = "money-cents"`: what its text or number is.
+    format: Option<crate::limits::Format>,
     name: Option<LitStr>,
     /// `description = "…"`: what the document says of it instead of its
     /// doc comment (`""`: nothing).

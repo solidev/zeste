@@ -35,7 +35,8 @@ zeste::field_group! {
 ```
 
 [`field_group!`](api:zeste::field_group!) takes a name, `tracked`, and a list of fields written
-exactly as in a struct, with their attributes and doc comments.
+exactly as in a struct, with their attributes and doc comments. The group
+can have a doc comment too, above its name.
 
 ## Using it
 

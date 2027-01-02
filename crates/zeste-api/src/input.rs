@@ -500,6 +500,34 @@ impl<'a> Reader<'a> {
         None
     }
 
+    /// A JSON field's value held to the limits of its type
+    /// (`#[schema(max_length = 254)]`): a mistake is at its key. Nothing is
+    /// said of a field already refused.
+    pub fn limits<T: crate::openapi::JsonSchema>(&mut self, field: &str) {
+        if !located::in_json::<T>() || self.errors.has(field) {
+            return;
+        }
+        if let Some(value) = self.body.get(field) {
+            crate::openapi::Mistakes::of::<T>(value).add_to(&mut self.errors, Some(field));
+        }
+    }
+
+    /// A list's texts held to `format`, each mistake at its index.
+    pub fn format(&mut self, field: &str, format: crate::openapi::Format) {
+        if self.errors.has(field) {
+            return;
+        }
+        if let Some(value) = self.body.get(field) {
+            let limits = crate::openapi::Limits {
+                format: Some(format),
+                ..crate::openapi::Limits::NONE
+            };
+            let mut mistakes = crate::openapi::Mistakes::default();
+            mistakes.limits(value, &limits);
+            mistakes.add_to(&mut self.errors, Some(field));
+        }
+    }
+
     /// A field that cannot be null. `None`: not sent, or sent wrong (the
     /// error is recorded).
     pub fn field<T: DeserializeOwned>(&mut self, field: &str, required: bool) -> Option<T> {

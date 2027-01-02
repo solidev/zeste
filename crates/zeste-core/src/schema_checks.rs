@@ -136,7 +136,96 @@
 //! pub struct Counted {
 //!     #[schema(descripton = "How many.")]
 //!     pub count: i64,
-//!     // error: unknown `#[schema(..)]` option `descripton` on a field: expected `as` or `description`
+//!     // error: unknown `#[schema(..)]` option `descripton` on a field: expected `as`, `description`, `max_length`, `min_length`, `min`, `max` or `format`
+//! }
+//! ```
+//!
+//! A length on a number, and bounds on what is not one:
+//!
+//! ```compile_fail
+//! # use zeste::JsonSchema;
+//! # use serde::Serialize;
+//! #[derive(Serialize, JsonSchema)]
+//! pub struct Counted {
+//!     #[schema(max_length = 3)]
+//!     pub count: i64,
+//!     // error: `i64` is not a text: `max_length`, `min_length` and the formats `email` and `uri` are a text's
+//! }
+//! ```
+//!
+//! ```compile_fail
+//! # use zeste::JsonSchema;
+//! # use serde::Serialize;
+//! #[derive(Serialize, JsonSchema)]
+//! pub struct Asked {
+//!     #[schema(min = 3)]
+//!     pub urgent: bool,
+//!     // error: `bool` is not a number: `min` and `max` are a number's
+//! }
+//! ```
+//!
+//! A format misspelt, which would check nothing, and an amount that is not a
+//! number of cents:
+//!
+//! ```compile_fail
+//! # use zeste::JsonSchema;
+//! # use serde::Serialize;
+//! #[derive(Serialize, JsonSchema)]
+//! pub struct Asked {
+//!     #[schema(format = "emial")]
+//!     pub email: String,
+//!     // error: unknown format `emial`: expected `email`, `uri` (checked), or `money-cents` (an amount in cents, said to the screens)
+//! }
+//! ```
+//!
+//! ```compile_fail
+//! # use zeste::JsonSchema;
+//! # use serde::Serialize;
+//! #[derive(Serialize, JsonSchema)]
+//! pub struct Bill {
+//!     #[schema(format = "money-cents")]
+//!     pub total: f64,
+//!     // error: `f64` is not a whole number: an amount in `money-cents` is a number of cents
+//! }
+//! ```
+//!
+//! The same on a column, whose inputs and outputs take it:
+//!
+//! ```compile_fail
+//! # use zeste::Model;
+//! # use zeste::db::Id;
+//! #[derive(Debug, Clone, Model)]
+//! #[model(table = "billing_bill")]
+//! pub struct Bill {
+//!     pub id: BillId,
+//!     #[column(format = "email")]
+//!     pub total: i64,
+//!     // error: `i64` is not a text: `max_length`, `min_length` and the formats `email` and `uri` are a text's
+//! }
+//! ```
+//!
+//! Limits no value fits, and one nothing would check:
+//!
+//! ```compile_fail
+//! # use zeste::JsonSchema;
+//! # use serde::Serialize;
+//! #[derive(Serialize, JsonSchema)]
+//! pub struct Named {
+//!     #[schema(min_length = 10, max_length = 3)]
+//!     pub name: String,
+//!     // error: no value fits: the smallest allowed is larger than the largest
+//! }
+//! ```
+//!
+//! ```compile_fail
+//! # use zeste::JsonSchema;
+//! # use serde::Serialize;
+//! #[derive(Serialize, JsonSchema)]
+//! #[serde(untagged)]
+//! pub enum Answer {
+//!     Count(i64),
+//!     Text(#[schema(max_length = 3)] String),
+//!     // error: serde does not say which variant of an `untagged` enum it read: this limit would not be checked; tag the enum, or check the value in the action
 //! }
 //! ```
 //!

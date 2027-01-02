@@ -89,6 +89,17 @@ fn actions() {
         )),
         "`cached` is for a GET action",
     );
+    says(
+        expand(parse_quote!(
+            impl Books {
+                #[action(GET, touches(Loan))]
+                async fn count(ctx: &Ctx) -> Result<i64, ApiError> {
+                    Ok(1)
+                }
+            }
+        )),
+        "`touches` says what an action writes: a GET changes nothing",
+    );
     // Events: a browser's `EventSource` sends a GET; never kept.
     says(
         expand(parse_quote!(

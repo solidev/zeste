@@ -151,6 +151,9 @@ Mailer::from_env()?
 
 The last argument is the HTML, `Some("…")`, or `None` for none.
 
+The address of a page of the site, for a mail's `link`:
+[From a mail, an action, a job](pages/pages-and-forms.md#links).
+
 ### Templates of a plugin
 
 A plugin that sends mail of its own (`zeste-auth` sends sign-in codes,

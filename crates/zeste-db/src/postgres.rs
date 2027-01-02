@@ -48,6 +48,7 @@ mod tx;
 pub mod types;
 mod upsert;
 mod write;
+mod wrote;
 
 pub use connect::PoolStatus;
 pub use listen::Listener;
@@ -72,6 +73,7 @@ pub use recording::{Recording, record};
 #[doc(hidden)]
 pub use row::Reads;
 pub use row::{FromColumn, FromPartialRow, FromRow, Row, get};
+pub use wrote::wrote;
 
 use crate::Error;
 use observe::{Kind, Observers, Statement};

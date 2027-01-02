@@ -601,10 +601,11 @@ zeste loaddata stations.json users.json
   `jsonb`, geographies, vectors, enumerated types make the round trip.
 
 `loaddata` writes **every file in one transaction**: all the rows, or
-none. The tables go in the order their keys need, whatever the files'
-order; a nullable key to a row of its own table (a tree's parent) or of a
-table loaded after (two tables pointing to each other) is set once every
-row is in. A row whose key is there is **updated**, not doubled (a
+none. Each row goes in after those its keys name, whatever the files'
+order, in its own table (a tree's parent) as in two tables that point to
+each other: a `CHECK` that wants a key finds it. Only when rows name each
+other in a loop is one of their keys, a nullable one, set once every row
+is in. A row whose key is there is **updated**, not doubled (a
 fixture loaded twice changes nothing). A many-to-many list replaces the
 row's links (it runs no hook). The identities are set past the keys loaded: the next row
 the application makes gets a key of its own.

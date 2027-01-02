@@ -7,6 +7,7 @@ use zeste::prelude::*;
 use super::{request, sql};
 
 zeste::field_group! {
+    /// Who wrote a row, and how it is marked.
     tracked {
         pub created_by: Option<i64>,
         #[column(max_length = 30)]

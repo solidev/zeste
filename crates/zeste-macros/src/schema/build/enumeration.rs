@@ -7,7 +7,7 @@ use quote::quote;
 use syn::ext::IdentExt as _;
 use syn::{Error, Fields, Result};
 
-use super::{Side, described_type, left_out, object_parts, schema_of, text, tuple_items};
+use super::{Side, described_type, left_out, object_parts, text, tuple_items, value_of};
 use crate::schema::Field;
 use crate::schema::parse::{fields, variant};
 
@@ -114,7 +114,7 @@ impl Side<'_> {
                 if internal {
                     self.objects.push((ty.clone(), f.span));
                 }
-                let schema = schema_of(&ty, f.span, read);
+                let schema = value_of(f, &ty, read);
                 let content = quote!(#api::openapi::derive::Content::Value(#schema));
                 (content, !untagged)
             }

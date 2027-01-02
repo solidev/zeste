@@ -21,6 +21,18 @@ msgid "Ensure this field has no more than {max} characters."
 msgstr ""
 
 #: src/messages/msg.rs
+msgid "Ensure this field has at least {min} characters."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter a valid email address."
+msgstr ""
+
+#: src/messages/msg.rs
+msgid "Enter a valid URL."
+msgstr ""
+
+#: src/messages/msg.rs
 msgid "Ensure this value is greater than or equal to {min}."
 msgstr ""
 

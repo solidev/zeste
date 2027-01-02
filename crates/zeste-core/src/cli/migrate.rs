@@ -59,6 +59,7 @@ fn check_resources(app: &Application) -> Result {
     let (paging, mut warnings) = app.pagination_problems();
     problems.extend(paging);
     warnings.extend(app.plugin_warnings());
+    warnings.extend(app.document_warnings());
     for warning in &warnings {
         println!("warning: {warning}");
     }

@@ -351,7 +351,13 @@ own](openapi.md#types-of-your-own).
 | `std::time::Duration` has no JSON schema | the type of `#[schema(as = …)]` must have a schema too |
 | `#[serde(remote)]`: the derive cannot see what is sent; implement `zeste::api::openapi::JsonSchema` by hand | the same for `variant_identifier` and `field_identifier` |
 | `i64` is not sent as an object: its keys cannot be spread into another object | `#[serde(flatten)]` and a newtype variant of `#[serde(tag = …)]` spread an object's keys: a struct with named fields, a map, an output or a row. serde would refuse anything else when the value is written. The error points at the field |
-| unknown `#[schema(..)]` option `descripton` on a field: expected `as` or `description` | a field takes `as` and `description`; a type or a variant `description` |
+| unknown `#[schema(..)]` option `descripton` on a field: expected `as`, `description`, `max_length`, `min_length`, `min`, `max` or `format` | a field takes these; a type or a variant `description` |
+| `i64` is not a text: `max_length`, `min_length` and the formats `email` and `uri` are a text's | a number's limits are `min` and `max`; a type of yours written as a text says them on its own field |
+| `bool` is not a number: `min` and `max` are a number's | a text's length is `min_length` and `max_length` |
+| unknown format `emial`: expected `email`, `uri` (checked), or `money-cents` (an amount in cents, said to the screens) | the list is closed: a word nobody reads would check nothing ([What its texts and numbers may be](actions.md#limits)) |
+| `f64` is not a whole number: an amount in `money-cents` is a number of cents | an `i64` of cents; an amount in units has no format |
+| no value fits: the smallest allowed is larger than the largest | the two limits were exchanged |
+| serde does not say which variant of an `untagged` enum it read: this limit would not be checked; tag the enum, or check the value in the action | `#[serde(tag = "kind")]`, which says it |
 | a union has no JSON schema: derive `JsonSchema` on a struct or an enum | serde does not send a union either |
 
 ## Translated fields: `#[i18n]`, `#[derive(Languages)]` {#i18n}

@@ -21,6 +21,8 @@ pub struct ActionArgs {
     pub cached: bool,
     /// The models whose tables a `cached` answer reads (`cached(Line)`).
     pub reads: Vec<syn::Path>,
+    /// `touches(Invoice)`: the models of other resources it writes.
+    pub touches: Option<Vec<syn::Path>>,
     /// The status of its answer: 200 unless said.
     pub status: u16,
     /// `throttle(..)`: a budget of its own.
@@ -58,11 +60,10 @@ pub fn parse_key(meta: &syn::meta::ParseNestedMeta, args: &mut PartialArgs) -> R
     } else if meta.path.is_ident("cached") {
         args.cached = Some(meta.path.span());
         if meta.input.peek(syn::token::Paren) {
-            let content;
-            syn::parenthesized!(content in meta.input);
-            let models = content.parse_terminated(syn::Path::parse_mod_style, syn::Token![,])?;
-            args.reads.extend(models);
+            args.reads.extend(models(meta)?);
         }
+    } else if meta.path.is_ident("touches") {
+        args.touches = Some((meta.path.span(), models(meta)?));
     } else if meta.path.is_ident("status") {
         let lit: syn::LitInt = meta.value()?.parse()?;
         let status: u16 = lit.base10_parse()?;
@@ -91,6 +92,25 @@ pub fn parse_key(meta: &syn::meta::ParseNestedMeta, args: &mut PartialArgs) -> R
     Ok(true)
 }
 
+/// `(Invoice, Subscription)`: models, by their paths.
+pub fn models(meta: &syn::meta::ParseNestedMeta) -> Result<Vec<syn::Path>> {
+    let content;
+    syn::parenthesized!(content in meta.input);
+    let models = content.parse_terminated(syn::Path::parse_mod_style, syn::Token![,])?;
+    Ok(models.into_iter().collect())
+}
+
+/// `Option<&'static [&'static str]>`: the tables of the models `touches`
+/// names.
+pub fn touched(models: Option<&[syn::Path]>) -> proc_macro2::TokenStream {
+    match models {
+        None => quote::quote!(::core::option::Option::None),
+        Some(models) => quote::quote!(::core::option::Option::Some(
+            const { &[#(<#models as ::zeste::query::Model>::TABLE),*] as &[&str] }
+        )),
+    }
+}
+
 /// `#[action(..)]` as it is read, before what it must have is checked.
 #[derive(Default)]
 pub struct PartialArgs {
@@ -102,6 +122,8 @@ pub struct PartialArgs {
     /// GET.
     pub cached: Option<Span>,
     pub reads: Vec<syn::Path>,
+    /// Where `touches` is written, and its models: refused on a GET.
+    pub touches: Option<(Span, Vec<syn::Path>)>,
     /// A 2xx but 204, 200 unless said.
     pub status: Option<u16>,
     pub throttle: Option<crate::throttle::Throttle>,
@@ -133,6 +155,14 @@ impl PartialArgs {
                 ),
             ));
         }
+        if let Some((span, _)) = &self.touches
+            && method == "GET"
+        {
+            return Err(Error::new(
+                *span,
+                "`touches` says what an action writes: a GET changes nothing",
+            ));
+        }
         if let Some(span) = self.sse {
             if method != "GET" {
                 return Err(Error::new(
@@ -156,6 +186,7 @@ impl PartialArgs {
             path: self.path,
             cached: self.cached.is_some(),
             reads: self.reads,
+            touches: self.touches.map(|(_, models)| models),
             status: self.status.unwrap_or(200),
             throttle: self.throttle,
             file: self.file,
@@ -196,7 +227,7 @@ pub(super) fn parse_args(attr: &syn::Attribute) -> Result<ActionArgs> {
         }
         Err(meta.error(
             "expected `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `name = \"…\"`, \
-             `path = \"…\"`, `cached`, `status = …`, `throttle(..)`, `sse`, \
+             `path = \"…\"`, `cached`, `touches(..)`, `status = …`, `throttle(..)`, `sse`, \
              `file = \"…\"`, `body_limit = \"…\"`, `parts(..)` or `answers(..)`",
         ))
     })?;

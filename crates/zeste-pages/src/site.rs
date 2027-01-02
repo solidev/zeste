@@ -51,6 +51,8 @@ pub struct Pages<L: SiteLanguage = OneLanguage> {
     /// What `zeste check` warns of: a page without its path in a language,
     /// served at the master's ([`Pages::page`]).
     pub(super) warned: Vec<String>,
+    /// The links written outside its pages ([`Pages::link`]).
+    pub(super) links: Vec<super::links::Declared>,
     /// The page an anonymous reader a page refuses is sent to
     /// ([`Pages::sign_in`]).
     pub(super) sign_in: Option<&'static str>,
@@ -84,6 +86,7 @@ impl<L: SiteLanguage> Pages<L> {
             slash: TrailingSlash::Never,
             included: Vec::new(),
             warned: Vec::new(),
+            links: Vec::new(),
             sign_in: None,
         }
     }
@@ -204,13 +207,14 @@ impl<L: SiteLanguage> Pages<L> {
 
     /// What `zeste check` says of the site: a language without a path, a
     /// page's paths with other segments, two pages of one name or one
-    /// path, a page without its handler, a page an application's route
-    /// hides, pages included with error pages of their own.
+    /// path, a page without its handler, a link declared to a page that is
+    /// not there, a page an application's route hides, pages included with error pages of their own.
     pub(super) fn problems(&self, app: &zeste::Application) -> Vec<String> {
         let mut problems = super::serve::problems(self);
         problems.extend(self.hidden(app));
         problems.extend(self.included.iter().cloned());
         problems.extend(self.guard_problems());
+        problems.extend(self.link_problems());
         problems.sort();
         problems
     }
@@ -242,6 +246,7 @@ where
 impl<L: SiteLanguage> Plugin for Pages<L> {
     fn install(self, setup: &mut Setup<'_>) {
         let site = Arc::new(self);
+        setup.service(super::links::SiteUrls::new(site.clone()));
         let checked = site.clone();
         setup.problems(move |app| checked.problems(app));
         let warned = site.clone();

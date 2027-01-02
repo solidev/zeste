@@ -102,6 +102,39 @@ that does not, and `zeste check` reports it:
 POST /hook: its operation in the OpenAPI document does not say who may call it: write `"x-allowed": ["anyone"]` (or `staff`, `authenticated`, `superuser`, `group(slug)`); the document served to each user leaves it out
 ```
 
+## Whose key it is: `x-resource` {#whose-key}
+
+An integer says nothing of what it names. A typed key does, and the
+document says it:
+
+```json
+"region": {"type": "integer", "x-resource": "/regions"}
+```
+
+`x-resource` is the path, in this document, of the resource that serves
+the key's table. A screen that reads it can show the region's name and
+offer to choose another, with nothing declared beside the API. It is
+wherever a typed key (`RegionId`) is: an output, an input, a filter (the
+keys of a comma-separated list too), a parameter, the body of an action
+and its answer. The schema of a serializer says it as well, of the object
+itself: `region_details` is one of `/regions`.
+
+Nothing is said where nothing is known:
+
+- a field declared `i64`, even under `#[fk(Region)]`: the database knows
+  whose key it is, the type does not. Write `RegionId`
+  ([Primary keys](models/primary-keys.md#typed-keys));
+- a table that no resource serves;
+- a resource that the user this document is served to cannot call.
+
+**Several resources on one table** (the lines, and the lines a user was
+granted): one of them says `main`, `#[resource(model = Line, path =
+"lines", main)]`. Without it the keys name none, and `zeste check` warns:
+
+```text
+warning: `/lines`, `/granted_lines` serve the table `network_line`: the OpenAPI document does not say which one its keys name (`x-resource`): write `main` in the `#[resource(..)]` of one
+```
+
 ## Titles: what a reader sees {#titles}
 
 A resource is named in the document by its path, `stations`, or
@@ -298,6 +331,9 @@ The derive reads the type as serde does:
   `skip_serializing_if = "Option::is_none"` is not required, and never
   `null` when it is there;
 - an `Option` that is always sent may be `null`;
+- `#[schema(max_length = 254, format = "email")]` on a field says what its
+  texts and numbers may be, and a body is held to it
+  ([Actions](actions.md#limits));
 - a map (`BTreeMap`, `HashMap`) is an object of any keys, each value of
   its type: its keys are the data's, not the struct's;
 - serde's names are the names sent: `rename`, `rename_all`
@@ -432,6 +468,9 @@ document too.
 | `security: [{"bearer": []}]` | On an operation no `anyone` rule allows: it needs credentials. |
 | `operationId` | `<path>_<operation>`: `stations_list`, `stations_count`; `stations_count_object` for an object action that shares its name with a list action; a view's `dashboard_figures`; an endpoint's its path, its slashes `_` (`signals_departed`, its function's name not repeated); a [nested form](nested-routes.md#openapi)'s `<path>_<form>_<operation>`, `notes_station_list`. |
 | `tags` | One per resource, view or endpoint, its path, described by its doc comment; every tag an operation names is declared. |
+| `x-resource` | On a typed key and on a serializer's object: the path of its [resource](#whose-key). |
+| `x-touches` | On an operation that says it: the paths of the other resources it [writes](actions.md#touches), which a screen showing them reads again. |
+| `format: money-cents` | On a whole number: an amount in [cents](models/column-options.md#format), shown in units. |
 | `x-displayName` | On each tag: its [title](#titles). |
 | `x-tagGroups` | At the top: one group per domain (its title), per plugin that declares one, and one for the application's own routes. |
 | `summary` | "List stations", "Retrieve a station"…; an action's doc comment's first sentence. |

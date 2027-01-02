@@ -239,6 +239,7 @@ impl<R: Resource, H: HiddenFlags> Behaviour<R> for Flags<H> {
             reads: &[],
             status: 200,
             throttle: None,
+            touches: None,
             transfer: Default::default(),
             answers: &[],
             answer,

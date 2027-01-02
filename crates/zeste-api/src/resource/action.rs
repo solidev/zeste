@@ -118,6 +118,11 @@ pub struct Action<H: Host> {
     /// (`cached(Line, Station)`): a write to one makes it stale. A view's
     /// `cached` action names every table it reads.
     pub reads: &'static [&'static str],
+    /// The tables of other resources it writes
+    /// (`#[action(POST, touches(Invoice))]`): `x-touches` in the OpenAPI
+    /// document, which the tests' client holds it to. `None` says nothing;
+    /// an empty list, none.
+    pub touches: Option<&'static [&'static str]>,
     /// The status of its answer: 200, or 201 for one that creates
     /// (`#[action(POST, status = 201)]`, zeste's `add_image`).
     pub status: u16,

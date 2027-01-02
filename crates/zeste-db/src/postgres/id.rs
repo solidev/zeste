@@ -157,7 +157,9 @@ impl<T: KeyTag + 'static> Key for Id<T> {
         self.0.value()
     }
     fn schema() -> serde_json::Value {
-        T::Raw::schema()
+        let mut schema = T::Raw::schema();
+        schema[zeste_query::KEY_TABLE] = serde_json::json!(T::TABLE);
+        schema
     }
     fn array(keys: Vec<Self>) -> Value {
         T::Raw::array(keys.into_iter().map(Id::into_raw).collect())

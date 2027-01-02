@@ -29,7 +29,8 @@ pub(super) fn parse(def: &InputDef) -> TokenStream {
     let name = &def.ident;
     let reads = def.fields.iter().map(|field| {
         let (read, check) = (read(field), check(field));
-        quote!(#read #check)
+        let limits = json_limits(field);
+        quote!(#read #check #limits)
     });
     let fields = def.fields.iter().map(|f| {
         let (ident, value) = (&f.ident, local(f));
@@ -186,6 +187,21 @@ fn check(field: &InputField) -> Option<TokenStream> {
     })
 }
 
+/// What a JSON field's own type refuses (`#[schema(max_length = 254)]`),
+/// each at its key. A plain value has nothing of its own.
+fn json_limits(field: &InputField) -> Option<TokenStream> {
+    const PLAIN: [&str; 7] = ["String", "bool", "i16", "i32", "i64", "f32", "f64"];
+    let (ty, json) = (&field.value, &field.json);
+    let plain = PLAIN.iter().any(|name| is(ty, name));
+    // A list of texts: each is held to the field's format.
+    let format = field.format.as_ref().filter(|format| format.checked());
+    let listed = format.map(|format| {
+        let format = format.tokens();
+        quote!(reader.format(#json, #format);)
+    });
+    (!plain).then(|| quote!(reader.limits::<#ty>(#json); #listed))
+}
+
 /// A text's checks: not blank (unless `allow_blank`), not longer than
 /// `max_length`; a text key's length (`field.rs` refuses them elsewhere).
 fn text_checks(field: &InputField) -> Vec<TokenStream> {
@@ -203,6 +219,16 @@ fn text_checks(field: &InputField) -> Vec<TokenStream> {
             checks.push(quote! {
                 if value.chars().count() > #n {
                     reader.error(#json, ::zeste::api::Msg::MaxLength { max: #n as usize });
+                }
+            });
+        }
+        if let Some(format) = field.format.as_ref().filter(|format| format.checked()) {
+            let format = format.tokens();
+            checks.push(quote! {
+                if !value.is_empty()
+                    && let ::core::option::Option::Some(message) = #format.refused(value)
+                {
+                    reader.error(#json, message);
                 }
             });
         }

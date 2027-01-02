@@ -3,7 +3,7 @@
 //!
 //! ```text
 //! [model(Brand) table("catalog_brand") manual_key?]
-//! [{ code (String) nullable? pk? key? fk(producer)? max_length(100)? text?
+//! [{ code (String) nullable? pk? key? fk(producer)? max_length(100)? format("email")? text?
 //!    blank_default? file? time? binary? db_default? default? generated? read? unique? portable?
 //!    doc("…")? } …]
 //! [unique("a", "b") …]
@@ -40,6 +40,8 @@ pub(super) struct ColumnData {
     /// The relation a foreign key gives (`producer` for `producer_id`).
     pub(super) fk: Option<Ident>,
     pub(super) max_length: Option<LitInt>,
+    /// What its text or number is (`email`).
+    pub(super) format: Option<LitStr>,
     /// A `String`.
     pub(super) text: bool,
     /// Its default is an empty text (`db_default = "''"`,
@@ -153,6 +155,11 @@ impl ColumnData {
                 let content;
                 parenthesized!(content in input);
                 self.max_length = Some(content.parse()?);
+            }
+            "format" => {
+                let content;
+                parenthesized!(content in input);
+                self.format = Some(content.parse()?);
             }
             "text" => self.text = true,
             "blank_default" => self.blank_default = true,

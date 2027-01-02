@@ -154,11 +154,12 @@ fn a_filter_and_its_lookups_read_one_format() {
 /// asks for the strict reading (the book's example).
 #[test]
 fn a_date_of_a_tagged_enum_asks_for_it() {
-    #[derive(Debug, PartialEq, serde::Deserialize)]
+    #[derive(Debug, PartialEq, serde::Deserialize, zeste::JsonSchema)]
     #[serde(tag = "kind")]
     enum Change {
         Moved {
             #[serde(with = "zeste::api::dates::strict")]
+            #[schema(as = Date)]
             day: Date,
         },
     }

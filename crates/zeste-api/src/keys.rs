@@ -86,6 +86,17 @@ pub fn read_back<'de, T: serde::Deserialize<'de>>(
     T::deserialize(value).map_err(|error| error.to_string())
 }
 
+/// The same, in place of `key`, the schema of the key without it: its
+/// table kept.
+pub fn schema_of(prefix: &str, key: &Value) -> Value {
+    let mut out = schema(prefix);
+    let marks = [key, &key["items"]];
+    if let Some(table) = marks.iter().find_map(|k| k.get(zeste_query::KEY_TABLE)) {
+        out[zeste_query::KEY_TABLE] = table.clone();
+    }
+    out
+}
+
 /// The JSON schema of a key sent with `prefix`.
 pub fn schema(prefix: &str) -> Value {
     serde_json::json!({

@@ -20,12 +20,14 @@ pub(crate) struct Checker {
 }
 
 impl Checker {
+    fn openapi(&self, state: &AppState) -> Option<&OpenApi> {
+        let own = || state.services.get::<OpenApi>().cloned();
+        self.openapi.get_or_init(own).as_ref()
+    }
+
     fn document(&self, state: &AppState) -> &Value {
         static NONE: Value = Value::Null;
-        match self
-            .openapi
-            .get_or_init(|| state.services.get::<OpenApi>().cloned())
-        {
+        match self.openapi(state) {
             Some(openapi) => openapi.documents().full(),
             None => &NONE,
         }
@@ -38,11 +40,18 @@ impl Checker {
         state: &AppState,
         template: Option<&str>,
         response: &Response,
+        wrote: &[&str],
     ) -> Result<(), Vec<String>> {
         // A path no route serves (a 404 of zeste's own): nothing described.
         let Some(template) = template else {
             return Ok(());
         };
+        if let Some(openapi) = self.openapi(state) {
+            let untold = (openapi.documents()).untold(template, &response_method(response), wrote);
+            if !untold.is_empty() {
+                return Err(untold);
+            }
+        }
         let document = self.document(state);
         let method = response_method(response);
         let Some(operation) = document["paths"][template].get(&method) else {

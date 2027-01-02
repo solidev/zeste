@@ -23,6 +23,12 @@ pub enum Msg {
     Blank,
     #[msg("Ensure this field has no more than {max} characters.")]
     MaxLength { max: usize },
+    #[msg("Ensure this field has at least {min} characters.")]
+    MinLength { min: usize },
+    #[msg("Enter a valid email address.")]
+    Email,
+    #[msg("Enter a valid URL.")]
+    Url,
     #[msg("Ensure this value is greater than or equal to {min}.")]
     MinValue { min: String },
     #[msg("Ensure this value is less than or equal to {max}.")]

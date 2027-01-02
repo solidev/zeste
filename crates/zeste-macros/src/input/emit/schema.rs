@@ -52,6 +52,19 @@ fn property(def: &InputDef, field: &InputField) -> TokenStream {
         .max
         .as_ref()
         .map(|n| quote!(schema["maximum"] = #json_macro!(#n);));
+    let format = field.format.as_ref().map(|format| {
+        let (kind, format) = (format.kind(ty), format.tokens());
+        quote! {
+            #kind
+            schema = ::zeste::api::openapi::limits::limited(
+                schema,
+                &::zeste::api::openapi::Limits {
+                    format: ::core::option::Option::Some(#format),
+                    ..::zeste::api::openapi::Limits::NONE
+                },
+            );
+        }
+    });
     let choices = &field.choices;
     let among =
         (!choices.is_empty()).then(|| quote!(schema["enum"] = #json_macro!([#(#choices),*]);));
@@ -67,7 +80,7 @@ fn property(def: &InputDef, field: &InputField) -> TokenStream {
     };
     quote! {
         let mut schema = #base;
-        #length #low #high #among
+        #length #low #high #among #format
         if let ::core::option::Option::Some(text) = #text
             && !text.is_empty()
         {

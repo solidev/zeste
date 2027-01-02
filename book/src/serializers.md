@@ -760,6 +760,7 @@ own](models/custom-types.md)).
 | --- | --- |
 | `name = "…"` | the key in the JSON; by default the Rust field's name (without `r#`) |
 | `description = "…"` | the OpenAPI description, instead of the doc comment; `""` gives none |
+| `format = "…"` | what the text or the number is, for the screens (`"money-cents"`): [the formats](models/column-options.md#format); a column's own by default, unless `with` changes it |
 | `mandatory` | always sent, unless `omit` names it |
 | `on_request` | sent only when `fields` or `include` names it |
 | `default_with = "param"` | with `on_request`: sent by default when the request has `param`, not empty |

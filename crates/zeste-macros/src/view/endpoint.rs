@@ -55,6 +55,7 @@ pub fn endpoint(args: TokenStream, item: syn::ItemFn) -> Result<TokenStream> {
     let api = quote!(::zeste::api);
     let action_name = &written.name;
     let (wrapper, entry, checks) = (&written.wrapper, &written.entry, &written.checks);
+    let shadow = shadow(&item.sig);
     let docs = attrs.iter().filter(|a| a.path().is_ident("doc"));
     Ok(quote! {
         #(#docs)*
@@ -62,23 +63,45 @@ pub fn endpoint(args: TokenStream, item: syn::ItemFn) -> Result<TokenStream> {
         #[derive(Debug, Clone, Copy)]
         #vis struct #name;
 
-        #[allow(non_snake_case)]
-        impl #name {
-            #function
-        }
+        const _: () = {
+            #shadow
 
-        #(#checks)*
-
-        impl #api::HasActions for #name {
-            const NAMES: &'static [&'static str] = &[#action_name];
-
-            fn actions() -> ::std::vec::Vec<#api::Action<Self>> {
-                #wrapper
-                ::std::vec![#entry]
+            #[allow(non_snake_case)]
+            impl #name {
+                #function
             }
-        }
+
+            #(#checks)*
+
+            impl #api::HasActions for #name {
+                const NAMES: &'static [&'static str] = &[#action_name];
+
+                fn actions() -> ::std::vec::Vec<#api::Action<Self>> {
+                    #wrapper
+                    ::std::vec![#entry]
+                }
+            }
+        };
 
         #implemented
+    })
+}
+
+/// For an argument named as the function (`async fn bill(#[path] bill:
+/// InvoiceId)`): in a pattern, the name of a unit struct is that struct,
+/// not a new variable. A function of that name hides it where the action is
+/// written, and a variable may take a function's name.
+fn shadow(sig: &syn::Signature) -> Option<TokenStream> {
+    let name = &sig.ident;
+    let same = |arg: &syn::FnArg| match arg {
+        syn::FnArg::Typed(arg) => matches!(&*arg.pat, syn::Pat::Ident(p) if p.ident == *name),
+        syn::FnArg::Receiver(_) => false,
+    };
+    sig.inputs.iter().any(same).then(|| {
+        quote! {
+            #[allow(dead_code, non_snake_case)]
+            fn #name() {}
+        }
     })
 }
 
@@ -107,7 +130,7 @@ fn parse_args(args: TokenStream) -> Result<(Common, actions::PartialArgs, Vec<Ru
         }
         Err(meta.error(
             "unknown key: expected `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `path = \"…\"`, \
-             `rule(..)`, `parameters(..)`, `options(..)`, `title = \"…\"`, `cached`, `status = …`, \
+             `rule(..)`, `parameters(..)`, `options(..)`, `title = \"…\"`, `cached`, `touches(..)`, `status = …`, \
              `throttle(..)` or `answers(..)`",
         ))
     });

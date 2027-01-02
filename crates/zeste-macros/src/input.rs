@@ -87,6 +87,8 @@ struct InputField {
     /// `default=` on a column that also takes NULL).
     default: Option<Expr>,
     max_length: Option<LitInt>,
+    /// `format = "email"`: what its text or number is.
+    format: Option<crate::limits::Format>,
     min: Option<Lit>,
     max: Option<Lit>,
     /// `validate = function`: the value's own check.

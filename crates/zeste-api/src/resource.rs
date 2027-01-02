@@ -106,6 +106,13 @@ pub trait Resource: Sized + 'static {
     /// (`#[resource(one = "a station")]`: "Retrieve a station"). Empty:
     /// made from its model's name.
     const ONE: &'static str = "";
+    /// The resource its table's keys name in the OpenAPI document
+    /// (`x-resource`), when several serve the table (`#[resource(main)]`).
+    const MAIN: bool = false;
+    /// The tables of other resources its writes change, in its hooks
+    /// (`#[resource(touches(Invoice))]`): `x-touches` in the OpenAPI
+    /// document. `None` says nothing; an empty list, none.
+    const TOUCHES: Option<&'static [&'static str]> = None;
     /// Its pagination: sizes, mode and count
     /// (`#[resource(page_size = 50, pagination = cursor, count = none)]`);
     /// the application's mode and count when it does not say them.

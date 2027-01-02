@@ -125,6 +125,10 @@ fn column(model: &ModelDef, c: &Column) -> TokenStream {
     if let Some(n) = &c.max_length {
         flags.push(quote!(max_length(#n)));
     }
+    if let Some(format) = &c.format {
+        let word = format.word();
+        flags.push(quote!(format(#word)));
+    }
     if let Some(doc) = &c.doc {
         flags.push(quote!(doc(#doc)));
     }
@@ -256,4 +260,13 @@ pub(super) fn creation(model: &ModelDef) -> TokenStream {
 fn required(model: &ModelDef, c: &Column) -> bool {
     let own_key = c.name == model.pk.value() && !model.args.manual_key;
     !c.schema.nullable && c.schema.default.is_none() && c.schema.generated.is_none() && !own_key
+}
+
+/// Each `#[column(format = ..)]` held to its column's type: a format that is
+/// not for it does not compile.
+pub(super) fn formats(model: &ModelDef) -> TokenStream {
+    let formats = (model.columns.iter())
+        .filter_map(|c| Some(c.format.as_ref()?.kind(&c.value_type)))
+        .map(|kind| quote!(const _: fn() = || #kind;));
+    quote!(#(#formats)*)
 }

@@ -186,6 +186,12 @@ impl Application {
             .collect()
     }
 
+    /// What `check` warns of in the OpenAPI document: a table several
+    /// resources serve, none of them its `main`.
+    pub fn document_warnings(&self) -> Vec<String> {
+        self.documents().served_problems().1
+    }
+
     /// What the plugins find wrong in the application as it is put
     /// together ([`Setup::problems`](crate::plugin::Setup::problems)):
     /// what `check` reports with the rest.
@@ -345,8 +351,9 @@ impl Application {
     /// leaves them out. What `check` reports: only an operation added by
     /// hand ([`Document::path`](crate::openapi::Document::path)) can be one.
     pub fn document_problems(&self) -> Vec<String> {
-        let document = self.openapi();
-        let mut out = Vec::new();
+        let documents = self.documents();
+        let document = documents.full();
+        let (mut out, _) = documents.served_problems();
         for (path, item) in document["paths"].as_object().into_iter().flatten() {
             for (method, operation) in item.as_object().into_iter().flatten() {
                 let method = method.to_ascii_uppercase();

@@ -115,6 +115,7 @@ impl Observers {
             return;
         }
         tracing::debug!(target: "zeste::sql", database, tables = ?tables, "committed");
+        super::wrote::in_scope(tables);
         for observer in self.0.reading().iter() {
             observer.committed(database, tables);
         }

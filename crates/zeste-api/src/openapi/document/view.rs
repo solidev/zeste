@@ -103,6 +103,7 @@ impl Document {
             "tags": [view_path],
             "x-allowed": names,
         });
+        crate::openapi::touched::mark(&mut operation, None, action.touches);
         if !open {
             operation["security"] = json!([{ "bearer": [] }]);
         }

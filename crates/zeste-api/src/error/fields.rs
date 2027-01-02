@@ -69,6 +69,11 @@ impl FieldErrors {
         }
     }
 
+    /// Whether `field` has an error.
+    pub(crate) fn has(&self, field: &str) -> bool {
+        matches!(self, FieldErrors::Nested(map) if map.contains_key(field))
+    }
+
     /// Every message with its field's path, keys joined by `.`
     /// (`("lines.0.count", "Enter a number.")`), in the fields' order: what
     /// a page shows beside each field, or in one sentence. In English: see

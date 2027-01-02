@@ -14,14 +14,15 @@
 //!   the list of the related keys, under the relation's name.
 //!
 //! `dump.rs` writes them, `load.rs` reads them into the tables: one
-//! transaction, the tables in the order their keys need, a row already
-//! there updated, the identities set past the keys loaded; `batches.rs`
-//! gathers the rows a statement writes.
+//! transaction, a row already there updated, the identities set past the
+//! keys loaded; `order.rs` puts each row after those its keys name;
+//! `batches.rs` gathers the rows a statement writes.
 
 mod batches;
 mod dump;
 mod identity;
 mod load;
+mod order;
 
 pub use dump::dump;
 pub(crate) use identity::identity_past;

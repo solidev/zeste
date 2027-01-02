@@ -45,6 +45,7 @@ impl HiddenFlags for LineFlags {
 #[resource(
     model = Line,
     path = "lines",
+    main,
     out = LineOut,
     input = LineIn,
     delete,

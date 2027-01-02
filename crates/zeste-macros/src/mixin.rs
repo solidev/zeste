@@ -11,14 +11,16 @@ use quote::{format_ident, quote};
 use syn::parse::{Parse, ParseStream};
 use syn::punctuated::Punctuated;
 use syn::{
-    Error, FieldsNamed, Ident, ItemStruct, LitStr, Path, Result, Token, braced, parenthesized,
+    Attribute, Error, FieldsNamed, Ident, ItemStruct, LitStr, Path, Result, Token, braced,
+    parenthesized,
 };
 
 /// `name { fields }`, or `pub name { fields }` for a group other crates
-/// include too. zeste's own begin with `#[off("behaviours")]` when the
+/// include too, its doc comment before it. zeste's own begin with `#[off("behaviours")]` when the
 /// feature they are of (and the module) is not on: a struct that includes
 /// one is given its fields, so that nothing else fails, and an error.
 struct GroupDef {
+    docs: Vec<Attribute>,
     off: Option<LitStr>,
     public: bool,
     name: Ident,
@@ -27,13 +29,16 @@ struct GroupDef {
 
 impl Parse for GroupDef {
     fn parse(input: ParseStream) -> Result<Self> {
-        let off = match input.call(syn::Attribute::parse_outer)?.as_slice() {
+        let attrs = input.call(Attribute::parse_outer)?;
+        let (docs, attrs): (Vec<_>, Vec<_>) =
+            attrs.into_iter().partition(|a| a.path().is_ident("doc"));
+        let off = match attrs.as_slice() {
             [] => None,
             [one] if one.path().is_ident("off") => Some(one.parse_args()?),
             [other, ..] => {
                 return Err(Error::new_spanned(
                     other,
-                    "a group is a name and its fields, without attributes",
+                    "a group is a name and its fields, with no attribute but a doc comment",
                 ));
             }
         };
@@ -45,6 +50,7 @@ impl Parse for GroupDef {
         // Checked here, so that a mistake is reported where it is written.
         syn::parse2::<FieldsNamed>(quote!({ #fields }))?;
         Ok(GroupDef {
+            docs,
             off,
             public,
             name,
@@ -57,6 +63,7 @@ impl Parse for GroupDef {
 /// its name, which `#[with_fields]` calls with the struct.
 pub fn field_group(input: TokenStream) -> Result<TokenStream> {
     let GroupDef {
+        docs,
         off,
         public,
         name,
@@ -77,6 +84,11 @@ pub fn field_group(input: TokenStream) -> Result<TokenStream> {
         true => (quote!(#[macro_export]), quote!(pub)),
         false => (quote!(), quote!(pub(crate))),
     };
+    // Without a comment, the group is not in the crate's documentation.
+    let docs = match docs.is_empty() {
+        true => quote!(#[doc(hidden)]),
+        false => quote!(#(#docs)*),
+    };
     Ok(quote! {
         #[doc(hidden)]
         #export
@@ -86,7 +98,7 @@ pub fn field_group(input: TokenStream) -> Result<TokenStream> {
             };
         }
         #[allow(unused_imports)]
-        #[doc(hidden)]
+        #docs
         #visibility use #hidden as #name;
     })
 }

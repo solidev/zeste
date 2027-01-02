@@ -70,6 +70,9 @@ fn given(spec: &Spec, column: &ColumnData, blank: bool, own_doc: bool) -> Vec<Me
     {
         keys.push(syn::parse_quote!(max_length = #n));
     }
+    if let Some(format) = &column.format {
+        keys.push(syn::parse_quote!(format = #format));
+    }
     if blank && column.text && !column.key && (column.nullable || column.blank_default) {
         keys.push(syn::parse_quote!(allow_blank));
     }

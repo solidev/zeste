@@ -172,6 +172,7 @@ pub fn action<R: Resource>(run: ActionFn<R>) -> Action<R> {
         reads: &[],
         status: 200,
         throttle: None,
+        touches: None,
         transfer: Default::default(),
         answers: &[],
         answer: answer::<R>,

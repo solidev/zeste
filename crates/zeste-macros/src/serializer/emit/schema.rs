@@ -16,7 +16,7 @@ use crate::util::inner;
 
 /// `Serializer::schema`.
 pub(super) fn schema(serializer: &SerializerDef) -> TokenStream {
-    let (api, name) = (api(), &serializer.ident);
+    let (api, name, model) = (api(), &serializer.ident, &serializer.model);
     let properties = (serializer.fields.iter()).map(|field| property(serializer, field));
     let struct_doc = serializer
         .doc
@@ -35,6 +35,10 @@ pub(super) fn schema(serializer: &SerializerDef) -> TokenStream {
                 let mut schema = ::zeste::__private::serde_json::json!({ "type": "object" });
                 schema["properties"] = ::zeste::__private::serde_json::Value::Object(properties);
                 #struct_doc
+                #api::openapi::mark(
+                    &mut schema,
+                    <#model as ::zeste::query::Model>::TABLE,
+                );
                 schema
             })
         }
@@ -68,11 +72,22 @@ fn property(serializer: &SerializerDef, field: &Field) -> TokenStream {
         ""
     };
     let filter_note = filter_note(field);
+    let format = field.selection.format.as_ref().map(|format| {
+        let (kind, format) = (format.kind(schema_ty), format.tokens());
+        quote! {
+            #kind
+            schema = #api::openapi::limits::limited(schema, &#api::openapi::Limits {
+                format: ::core::option::Option::Some(#format),
+                ..#api::openapi::Limits::NONE
+            });
+        }
+    });
     quote! {
         let mut schema = <#schema_ty as #api::openapi::JsonSchema>::schema(components);
         if let ::core::option::Option::Some(prefix) = #key_prefix {
-            schema = #api::keys::schema(prefix);
+            schema = #api::keys::schema_of(prefix, &schema);
         }
+        #format
         let text: ::core::option::Option<&str> = #own;
         let parts: ::std::vec::Vec<::std::string::String> = [
             text.map(::std::string::String::from),

@@ -357,6 +357,22 @@ is held to the document once the action declares it,
 without `.unchecked()`, as the sample's second `cancel` of a
 reservation; one it answers without declaring still fails.
 
+### What a request wrote {#touches}
+
+An action that says [what it writes](actions.md#touches)
+(`touches(..)`, be it empty) is held to it too. When the request wrote a
+table another resource serves, and `touches` does not name its model, the
+test fails:
+
+```text
+- it wrote the table `bill`, which `/bills` serves, and its `touches(..)` does not name its model
+```
+
+An action without `touches` is not asked anything, and a table no
+resource serves is nobody's to show. SQL written by hand is seen once the
+code calls [`db.wrote`](api:zeste::db::Db::wrote), and a write a spawned task
+makes is not seen.
+
 ## Settings and other applications
 
 The application is a function: a test builds the one it needs.

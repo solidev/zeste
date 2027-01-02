@@ -222,6 +222,8 @@ struct Column {
     value_type: Type,
     /// `#[column(max_length = N)]`.
     max_length: Option<syn::LitInt>,
+    /// `#[column(format = "email")]`: given to the inputs and outputs.
+    format: Option<crate::limits::Format>,
     /// For a key column: the prefix it is sent with, an `Option<&str>`.
     key_prefix: Option<TokenStream>,
     /// For the model's own key when it is typed (`id: StationId`): the raw

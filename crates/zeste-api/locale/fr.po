@@ -20,6 +20,15 @@ msgstr "Ce champ ne peut être vide."
 msgid "Ensure this field has no more than {max} characters."
 msgstr "Assurez-vous que ce champ comporte au plus {max} caractères."
 
+msgid "Ensure this field has at least {min} characters."
+msgstr "Assurez-vous que ce champ comporte au moins {min} caractères."
+
+msgid "Enter a valid email address."
+msgstr "Saisissez une adresse e-mail valide."
+
+msgid "Enter a valid URL."
+msgstr "Saisissez une URL valide."
+
 msgid "Ensure this value is greater than or equal to {min}."
 msgstr "Assurez-vous que cette valeur est supérieure ou égale à {min}."
 

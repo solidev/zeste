@@ -79,8 +79,8 @@ pub use json::{
     JsonMap, JsonPaths, JsonRoot,
 };
 pub use key::{
-    Ch, ColumnType, ColumnValue, Key, KeyColumn, KeyFor, KeyKind, KeyOf, KeyTag, KeyType, Keyed,
-    RawKeyOf, TableKey, TypedKey, UuidKeys, table_hash,
+    Ch, ColumnType, ColumnValue, KEY_TABLE, Key, KeyColumn, KeyFor, KeyKind, KeyOf, KeyTag,
+    KeyType, Keyed, RawKeyOf, TableKey, TypedKey, UuidKeys, table_hash,
 };
 pub use meta::{
     CheckDef, Choices, ColumnDef, DEFAULT_DATABASE, Declared, ElsewhereTable, Hop, HopKind,

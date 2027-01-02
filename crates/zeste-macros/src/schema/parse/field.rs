@@ -1,5 +1,6 @@
 //! A field's attributes: serde's that change its name or whether it is
-//! sent or read, and `#[schema(as = T, description = "…")]`; a field
+//! sent or read, and `#[schema(as = T, description = "…")]` with its
+//! limits (`max_length`, `format`…); a field
 //! written or read by a function of its own needs `as`.
 
 use proc_macro2::Span;
@@ -26,6 +27,8 @@ struct FieldAttrs {
     skip_if: Option<String>,
     flatten: bool,
     as_ty: Option<Type>,
+    aliases: Vec<String>,
+    limits: crate::limits::Limits,
     /// `#[schema(description = "…")]`.
     given: Option<String>,
     /// `serialize_with`, `with` or `getter`, and where it is written.
@@ -61,6 +64,7 @@ impl FieldAttrs {
                 self.skip_if = Some(lit.value().replace(' ', ""));
             }
             "flatten" => self.flatten = true,
+            "alias" => self.aliases.push(meta.value()?.parse::<LitStr>()?.value()),
             name @ ("serialize_with" | "with" | "getter") => {
                 self.written_by = Some((name.to_owned(), meta.path.span()));
                 pass(meta)?;
@@ -78,9 +82,12 @@ impl FieldAttrs {
         } else if meta.path.is_ident("description") {
             self.given = Some(meta.value()?.parse::<LitStr>()?.value());
             Ok(())
+        } else if self.limits.key(meta)? {
+            Ok(())
         } else {
             Err(meta.error(format!(
-                "unknown `#[schema(..)]` option `{}` on a field: expected `as` or `description`",
+                "unknown `#[schema(..)]` option `{}` on a field: expected `as`, `description`, \
+                 `max_length`, `min_length`, `min`, `max` or `format`",
                 name_of(meta)
             )))
         }
@@ -89,6 +96,15 @@ impl FieldAttrs {
     /// A field read or written by a function of its own, which the derive
     /// cannot see, needs `#[schema(as = T)]` on the side it is used.
     fn check(&self) -> Result<()> {
+        self.limits.coherent()?;
+        if let Some(span) = self.limits.span()
+            && self.flatten
+        {
+            return Err(Error::new(
+                span,
+                "a flattened field has no value of its own: say the limits on its type's fields",
+            ));
+        }
         if let Some(span) = self.read_by
             && self.as_ty.is_none()
             && !self.skip_read
@@ -146,6 +162,8 @@ fn field(
     Ok(Field {
         name: named(attrs.rename, rule),
         read_name: named(attrs.read_rename, read_rule),
+        aliases: attrs.aliases,
+        limits: attrs.limits,
         skip_read: attrs.skip_read,
         default: attrs.default,
         default_fn: attrs.default_fn,

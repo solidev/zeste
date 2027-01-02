@@ -101,6 +101,41 @@ Line {
 }
 ```
 
+### From a mail, an action, a job {#links}
+
+Outside a page there is no `page`. An action that mails a link to the
+site asks the service `SiteUrls` for it. The crate that writes the mail is
+often below the one that has the pages: it declares the page it links to,
+by its name and its segments:
+
+```rust
+// crates/zeste/tests/page_links.rs
+{{#include ../../../crates/zeste/tests/page_links.rs:link}}
+
+{{#include ../../../crates/zeste/tests/page_links.rs:action}}
+```
+
+[`url_in`](api:zeste::pages::SiteUrls::url_in) gives the whole address,
+`https://example.org/en/password/7/…`, in the language asked for (`url`,
+on a site in one language). It takes as many values as the link has
+segments, or does not compile. The site says its origin, and the links
+written outside it:
+
+```rust
+{{#include ../../../crates/zeste/tests/page_links.rs:site}}
+```
+
+A mail cannot be taken back, so a wrong link is never `#` there: `zeste
+check` compares each link declared with the pages, and one that goes
+nowhere is an error when it is written (a 500, logged):
+
+```text
+a link to the page `password` gives the segments `id`: the page has `id`, `token`
+```
+
+Without `Pages::origin`, a site that declares a link does not pass `zeste
+check`: the host a request names is no address to put in a mail.
+
 ## What a page answers: `Html` {#html}
 
 | | |
@@ -122,6 +157,13 @@ for its status ([Error pages](errors.md)):
 | `PageError::Internal(why)` | 500, `why` logged, not shown |
 | `?` on an `ApiError` | a 404 stays a 404, a refusal (403, 400…) its status, anything else 500 |
 | `?` on a database's error | 500, logged |
+
+**A file** is not a page's answer: a page answers `Html`. A document the
+site hands out is an [endpoint](../views.md), which answers a
+[`Download`](../actions.md#a-file): `Download::stored(key)` for a file of
+the storage, with its `Range` and `ETag`. The page links to it, or
+redirects to it (`Html::redirect`) once it has decided who may have it.
+The endpoint has its own rule: it is asked directly too.
 
 ## Forms {#forms}
 

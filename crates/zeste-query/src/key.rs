@@ -240,6 +240,11 @@ impl<const TABLE: u64, Raw: Key> KeyTag for TableKey<TABLE, Raw> {
     const TABLE: u64 = TABLE;
 }
 
+/// The mark a typed key's JSON schema carries: its table, hashed. The
+/// OpenAPI document makes it the resource the key names (`x-resource`).
+#[doc(hidden)]
+pub const KEY_TABLE: &str = "x-zeste-table";
+
 /// What a [`TableKey`] is typed by: the table's name hashed (FNV-1a, 64
 /// bits). The derives compute it; `zeste check` compares a typed key's with
 /// the table its `#[fk]` points to.

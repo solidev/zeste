@@ -259,6 +259,33 @@ keeps the journeys `{{#include ../../queries-project/out/relations-further.txt}}
 
 keeps the stations `{{#include ../../queries-project/out/relations-nested.txt}}`.
 
+### One condition, on the model and through a relation {#one-condition}
+
+A condition that serves the stations and what leads to one is a function
+on their path, `StationPath`. Every relation that ends at a station gives
+one, and `StationPath::root()` is the station itself:
+
+```rust
+{{#include ../../queries-project/src/relations.rs:either}}
+
+{{#include ../../queries-project/src/relations.rs:either-used}}
+```
+
+On the station, then on a journey's origin:
+
+```sql
+{{#include ../../queries-project/out/relations-either.sql}}
+```
+
+```sql
+{{#include ../../queries-project/out/relations-either-origin.sql}}
+```
+
+`Journey::origin()` is a `StationPath` because a journey always has an
+origin. A nullable key gives a `StationPath<Null>`: to take both, the
+function is generic,
+`fn is_hub<N: zeste::query::Nullity>(station: &StationPath<N>) -> Cond`.
+
 ### Many-to-many relations
 
 A many-to-many relation is a many relation like the others. The link

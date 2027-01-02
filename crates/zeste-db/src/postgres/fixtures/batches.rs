@@ -8,6 +8,7 @@ use serde_json::Value;
 use zeste_query::{Table, Value as SqlValue};
 
 use super::load::Row;
+use super::order::Placed;
 use super::q;
 use crate::{Db, Error};
 
@@ -66,7 +67,12 @@ impl<'r> Batch<'r> {
 /// A row's key as compared with another's: `7` and `"7"` are one key, a
 /// UUID is one in any case.
 fn key(row: &Row<'_>) -> String {
-    match &row.pk {
+    key_text(&row.pk)
+}
+
+/// A key's value, as text.
+pub(super) fn key_text(key: &Value) -> String {
+    match key {
         Value::String(text) => text.to_lowercase(),
         other => other.to_string(),
     }
@@ -75,14 +81,15 @@ fn key(row: &Row<'_>) -> String {
 /// `rows`, in order, gathered: `columns` says those a row has written,
 /// `None` when it has none to write.
 pub(super) fn batches<'r>(
-    rows: &[&'r Row<'_>],
-    columns: impl Fn(&'r Row<'_>) -> Option<Vec<&'r str>>,
+    rows: &[Placed<'r>],
+    columns: impl Fn(&Placed<'r>) -> Option<Vec<&'r str>>,
 ) -> Vec<Batch<'r>> {
     let mut out: Vec<Batch<'r>> = Vec::new();
-    for row in rows {
-        let Some(columns) = columns(row) else {
+    for placed in rows {
+        let Some(columns) = columns(placed) else {
             continue;
         };
+        let row = placed.row;
         if !out.last().is_some_and(|batch| batch.takes(&columns, row)) {
             out.push(Batch::new(columns, row));
         }
@@ -93,18 +100,17 @@ pub(super) fn batches<'r>(
     out
 }
 
-/// The columns a row is inserted with: those it gives but the `late` ones.
-pub(super) fn written<'r>(row: &'r Row<'_>, late: &[&str]) -> Option<Vec<&'r str>> {
-    let given = row.columns.keys().map(String::as_str);
-    Some(given.filter(|c| !late.contains(c)).collect())
+/// The columns a row is inserted with: those it gives but the late ones.
+pub(super) fn written<'r>(placed: &Placed<'r>) -> Option<Vec<&'r str>> {
+    let given = placed.row.columns.keys().map(String::as_str);
+    Some(given.filter(|c| !placed.late.contains(c)).collect())
 }
 
-/// The `late` columns a row gives, set once every row is in; none for a
-/// row without a key to find it again.
-pub(super) fn set_after<'r>(row: &'r Row<'_>, late: &[&str]) -> Option<Vec<&'r str>> {
-    let given = row.columns.keys().map(String::as_str);
-    let given: Vec<&str> = given.filter(|c| late.contains(c)).collect();
-    (!given.is_empty() && !row.pk.is_null()).then_some(given)
+/// The late columns of a row, set once every row is in.
+pub(super) fn set_after<'r>(placed: &Placed<'r>) -> Option<Vec<&'r str>> {
+    let given = placed.row.columns.keys().map(String::as_str);
+    let given: Vec<&str> = given.filter(|c| placed.late.contains(c)).collect();
+    (!given.is_empty()).then_some(given)
 }
 
 /// The rows inserted, or updated when their key is there.

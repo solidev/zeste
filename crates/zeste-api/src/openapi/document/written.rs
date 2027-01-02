@@ -76,6 +76,6 @@ impl Document {
             json!({ "bearer": { "type": "http", "scheme": "bearer" } }),
         );
         document["components"] = Value::Object(components);
-        Documents::new(document, groups, self.components.readable)
+        Documents::new(document, groups, self.components.readable, self.served)
     }
 }

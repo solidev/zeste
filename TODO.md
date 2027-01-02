@@ -57,6 +57,7 @@ that is not here: <https://github.com/solidev/zeste/issues>.
 
 ## The OpenAPI document
 
+- `format` (`#[column(format = "money-cents")]`) is not taken by a `#[derive(Row)]` field.
 - A choice filter's `enum`; examples; urlencoded forms of an input.
 - An action's 404 for an object outside the user's mode.
 - The page that shows it loads Scalar from a CDN: serve its files from the binary, behind a feature.

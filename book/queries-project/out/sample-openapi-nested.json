@@ -9,7 +9,8 @@
       "in": "path",
       "required": true,
       "schema": {
-        "type": "integer"
+        "type": "integer",
+        "x-resource": "/regions"
       },
       "description": "The key of the parent (regions): one the user may see, else a 404."
     },
@@ -18,7 +19,8 @@
       "in": "path",
       "required": true,
       "schema": {
-        "type": "integer"
+        "type": "integer",
+        "x-resource": "/stations"
       },
       "description": "The key of the parent (stations): one the user may see, else a 404."
     }
