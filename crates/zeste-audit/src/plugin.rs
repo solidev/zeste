@@ -34,7 +34,7 @@ impl Audit {
     /// The client's addresses: `X-Forwarded-For`'s when the peer is a
     /// trusted proxy, then the peer's.
     fn ips(&self, call: &Call<'_>) -> Vec<String> {
-        let peer = call.request.peer.map(|peer| peer.ip());
+        let peer = call.request.peer.map(|peer| peer.ip().to_canonical());
         // Its own proxies, or the application's when it was told none
         // (`Application::trusted_proxies`).
         let application = call

@@ -50,8 +50,18 @@ impl<U: AuthUser> Creator<U> {
         if let Some(email) = &user.email {
             let column = U::EMAIL.filter(|c| has(c));
             let column = column.ok_or_else(|| missing("an email for a", "email"))?;
-            columns.push(column);
-            values.push(Value_::Text(email.clone()));
+            // A user named by their address: one column, one value.
+            if column != login {
+                columns.push(column);
+                values.push(Value_::Text(email.clone()));
+            } else if *email != user.username {
+                return Err(ApiError::Internal(format!(
+                    "the users of `{}` are named by their address (`{column}`): two were given, \
+                     `{}` and `{email}`",
+                    U::TABLE,
+                    user.username
+                )));
+            }
         }
         if let Some(password) = &user.password {
             columns.push(U::PASSWORD);

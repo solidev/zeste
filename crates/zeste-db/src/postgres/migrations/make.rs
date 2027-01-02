@@ -111,6 +111,7 @@ pub fn make(
     for (domain, after) in domains.iter().zip(State::of_domains(domains)) {
         plans.push(Plan::of(domain, after, ask)?);
     }
+    all_used(ask)?;
     let run = Run::of(&plans, name);
     let files: Vec<Vec<File>> = plans.iter().map(|plan| plan.files(&run)).collect();
     applicable(&plans, &files)?;
@@ -122,6 +123,20 @@ pub fn make(
     }
     write_indexes(domains)?;
     Ok(done)
+}
+
+/// Refuses the renames given beforehand that match no change.
+fn all_used(ask: &dyn Ask) -> Result<(), Error> {
+    let unused = ask.unused();
+    if unused.is_empty() {
+        return Ok(());
+    }
+    Err(failed(format!(
+        "nothing is renamed so: {}. Nothing was written. A table is `old_table=new_table`; a \
+         column `table.old_column=new_column`, the table under its new name, and keeps its \
+         type; an enumerated type's label `type.old_label=new_label`",
+        unused.join(", ")
+    )))
 }
 
 /// A migration to write: its name, what it holds, the state it leaves.

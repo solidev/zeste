@@ -26,7 +26,10 @@ pub(super) fn read(
     out: &mut Inspected,
 ) -> Result<TableState, Error> {
     let Inspected {
-        problems, comments, ..
+        problems,
+        comments,
+        notes,
+        ..
     } = out;
     let mut reading = Reading {
         table,
@@ -38,11 +41,14 @@ pub(super) fn read(
             checks: Vec::new(),
         },
         problems,
+        notes,
+        serials: Vec::new(),
     };
     reading.columns(columns, comments)?;
     let mine: Vec<&Constraint> = constraints.iter().filter(|c| c.table == table).collect();
     let mut my_indexes: Vec<&mut Index> = indexes.iter_mut().filter(|i| i.table == table).collect();
     reading.primary_key(&mine);
+    reading.serial_key();
     reading.identities();
     for constraint in &mine {
         reading.constraint(constraint, &mut my_indexes);
@@ -56,6 +62,9 @@ struct Reading<'a> {
     table: &'a str,
     state: TableState,
     problems: &'a mut Vec<Problem>,
+    notes: &'a mut Vec<String>,
+    /// The columns numbered by a sequence of their own (`bigserial`).
+    serials: Vec<String>,
 }
 
 impl Reading<'_> {
@@ -93,6 +102,9 @@ impl Reading<'_> {
             }
             if !generated.is_empty() && generated != "s" {
                 self.problem(format!("`{name}` is a virtual generated column"));
+            }
+            if get(row, 8)? {
+                self.serials.push(name.clone());
             }
             let (default, generated) = match generated.is_empty() {
                 true => (expression, None),
@@ -139,6 +151,30 @@ impl Reading<'_> {
                 key.columns.join(", ")
             )),
             None => self.problem("no primary key".to_owned()),
+        }
+    }
+
+    /// A `bigserial` key is numbered by the database as an identity is: a
+    /// plain key for a model. Another column that takes its values from a
+    /// sequence keeps its default, and is said: no migration makes the
+    /// sequence.
+    fn serial_key(&mut self) {
+        for column in &mut self.state.columns {
+            if column.primary_key && self.serials.contains(&column.name) {
+                column.manual_key = false;
+                column.default = None;
+            }
+            if column
+                .default
+                .as_ref()
+                .is_some_and(|d| d.starts_with("nextval("))
+            {
+                self.notes.push(format!(
+                    "{}.{} takes its values from a sequence, which no migration makes: write its \
+                     CREATE SEQUENCE in the first one",
+                    self.table, column.name
+                ));
+            }
         }
     }
 

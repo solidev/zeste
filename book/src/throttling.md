@@ -261,6 +261,10 @@ were written by your proxies, and the first one by whoever sent the
 request, which anyone can forge. A request from any other peer is counted
 by the peer's address, whatever its headers say.
 
+A server that listens on `[::]` has its IPv4 peers written in IPv6
+(`::ffff:10.0.0.5`). zeste takes them for what they are: a proxy given as
+`10.0.0.5` is recognized, and the client's address is given in IPv4.
+
 The same setting gives zeste-auth's [limits on attempts](signing-in.md#limits)
 their address, and the [audit log](audit.md) its client's, unless it was
 given proxies of its own. DRF's `NUM_PROXIES` counts proxies; zeste names

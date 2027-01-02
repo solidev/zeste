@@ -173,3 +173,69 @@ mod without_staff {
         assert!(!usage.contains("createsuperuser"), "{usage}");
     }
 }
+
+/// A user model whose name is its address: one column for both.
+mod named_by_address {
+    use super::*;
+
+    #[derive(Debug, Clone, Model)]
+    #[model(table = "cmd_member")]
+    pub struct Member {
+        pub id: MemberId,
+        #[column(unique)]
+        pub email: String,
+        #[column(db_default = "''")]
+        pub password: String,
+        pub is_staff: bool,
+        pub is_superuser: bool,
+        #[column(db_default = "true")]
+        pub is_active: bool,
+    }
+
+    impl zeste_auth::AuthUser for Member {
+        const LOGIN: &'static [&'static str] = &["email"];
+        const LAST_LOGIN: Option<&'static str> = None;
+
+        fn username(&self) -> &str {
+            &self.email
+        }
+        fn password_hash(&self) -> &str {
+            &self.password
+        }
+        fn email(&self) -> Option<&str> {
+            Some(&self.email)
+        }
+        fn is_active(&self) -> bool {
+            self.is_active
+        }
+    }
+
+    fn members() -> zeste::Application {
+        sample::bare_app().with(zeste_auth::Auth::<Member>::new("test-secret").iterations(10))
+    }
+
+    #[zeste::test(app = members(), seed = "../../seed.sql")]
+    async fn createsuperuser_writes_the_address_once(t: Test) {
+        let table = zeste::schema::Table::of::<Member>();
+        t.db.batch_execute(&zeste::schema::ddl(&[table]))
+            .await
+            .unwrap();
+        let create = async |name: &str, email: &str| {
+            let args = ["--noinput", "--username", name, "--email", email];
+            t.command("createsuperuser", args).await
+        };
+        assert_eq!(create("a@b.example", "a@b.example").await, Ok(()));
+        let two = create("c@b.example", "d@b.example").await.unwrap_err();
+        assert!(two.contains("two were given"), "{two}");
+
+        // On a terminal, the address is asked once.
+        let asked = t
+            .command("createsuperuser", Vec::<String>::new())
+            .answers(["e@b.example", "a-good-password", "a-good-password"])
+            .await;
+        assert_eq!(asked, Ok(()));
+        let members = t.db.all(&Query::<Member>::all()).await.unwrap();
+        assert_eq!(members.len(), 2);
+        assert!(members.iter().all(|member| member.is_superuser));
+    }
+}

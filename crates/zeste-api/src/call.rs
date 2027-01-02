@@ -78,10 +78,13 @@ impl Request {
     /// the right were written by trusted proxies, those on the left by
     /// whoever sent the request, so the first entry can be forged by the
     /// client.
+    ///
+    /// An IPv4 address is given as one, also when the server listens on
+    /// `[::]` and has it in IPv6 (`::ffff:192.0.2.7`).
     pub fn client_address(&self, trusted: &[crate::Proxy]) -> Option<std::net::IpAddr> {
         let peer = self.peer.map(|p| p.ip())?;
         if !crate::proxy::trusts(trusted, &peer) {
-            return Some(peer);
+            return Some(peer.to_canonical());
         }
         // Several headers are one list, in their order.
         let forwarded: Vec<&str> = self
@@ -100,7 +103,7 @@ impl Request {
                 break;
             }
         }
-        Some(address)
+        Some(address.to_canonical())
     }
 }
 

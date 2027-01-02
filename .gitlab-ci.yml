@@ -1,11 +1,14 @@
 # The CI runs on a GitLab; the issues are on https://github.com/solidev/zeste.
 #
-# Two things.
+# Three things.
 #
 # `test`: what `make ci` runs (formatting, clippy on the three feature sets,
 # the documentation, the sample's checks, every test), with the servers of
 # docker-compose.yml as services. On a merge request, on `develop` and on the
 # default branch.
+#
+# `oldest-rust`: the workspace type-checks with the oldest Rust it declares
+# (`rust-version` in Cargo.toml). On the same branches.
 #
 # GitLab Pages: the book at the site's root, the framework's API
 # documentation (rustdoc) under /api/, the one the book's links were
@@ -112,6 +115,32 @@ test:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "develop"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# The oldest Rust zeste declares: `rust-version` in Cargo.toml, README.md and
+# the tutorial's first page name the same version as this image; change them
+# together. Types only, the tests' code included: `test` runs them.
+oldest-rust:
+  resource_group: build
+  interruptible: true
+  stage: test
+  image: rust:1.95-bookworm
+  cache:
+    key:
+      files:
+        - Cargo.lock
+      prefix: oldest-rust
+    paths:
+      - .cargo/registry/index
+      - .cargo/registry/cache
+      - target/
+  before_script:
+    # aws-lc (behind TLS) may build with cmake.
+    - apt-get update -qq && apt-get install -y -qq cmake > /dev/null
+  script:
+    - rustc --version
+    - make check
+  rules:
+    - !reference [test, rules]
 
 # The book, built as `make book` builds it on a computer: the API
 # documentation first (target/book-api, the crates of the Makefile's

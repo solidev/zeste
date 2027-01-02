@@ -6,7 +6,7 @@
 
 use zeste_query::Table;
 
-use super::diff::{Ask, NoRename, Renames};
+use super::diff::{Ask, NoRename};
 use super::{
     Domain, INDEX, clashes, failed, make, migrate_fake_initial, migrate_only, misplaced,
     pending_changes, stale_indexes, status, unmigrated,
@@ -14,10 +14,22 @@ use super::{
 use crate::Db;
 use crate::Error;
 
-/// Asks on the terminal, after the renames given beforehand.
-struct Terminal(Renames);
+/// Asks on the terminal, after the renames given beforehand (`--rename`).
+struct Terminal {
+    given: Vec<String>,
+    /// Those of `given` that answered a question.
+    used: Vec<String>,
+}
 
 impl Terminal {
+    /// Is the rename, written one of these ways, among those given?
+    fn told(&mut self, ways: &[String]) -> bool {
+        let told = self.given.iter().filter(|given| ways.contains(given));
+        let before = self.used.len();
+        self.used.extend(told.cloned());
+        self.used.len() > before
+    }
+
     fn confirm(question: &str) -> bool {
         use std::io::{IsTerminal, Write};
         if !std::io::stdin().is_terminal() {
@@ -33,16 +45,22 @@ impl Terminal {
 
 impl Ask for Terminal {
     fn renamed_table(&mut self, from: &str, to: &str) -> bool {
-        self.0.renamed_table(from, to)
+        self.told(&[format!("{from}={to}")])
             || Self::confirm(&format!("Was the table {from} renamed to {to}?"))
     }
     fn renamed_column(&mut self, table: &str, from: &str, to: &str) -> bool {
-        self.0.renamed_column(table, from, to)
-            || Self::confirm(&format!("Was {table}.{from} renamed to {table}.{to}?"))
+        self.told(&[
+            format!("{table}.{from}={to}"),
+            format!("{table}.{from}={table}.{to}"),
+        ]) || Self::confirm(&format!("Was {table}.{from} renamed to {table}.{to}?"))
     }
     fn renamed_value(&mut self, name: &str, from: &str, to: &str) -> bool {
-        self.0.renamed_value(name, from, to)
+        self.told(&[format!("{name}.{from}={to}")])
             || Self::confirm(&format!("Was the label {from} of {name} renamed to {to}?"))
+    }
+    fn unused(&self) -> Vec<String> {
+        let unused = self.given.iter().filter(|given| !self.used.contains(given));
+        unused.cloned().collect()
     }
 }
 
@@ -111,7 +129,11 @@ fn run_make(domains: &[Domain], options: &[&str]) -> Result<(), Error> {
             _ => return Err(failed(USAGE)),
         }
     }
-    let written = make(domains, &mut Terminal(Renames(renames)), name)?;
+    let mut terminal = Terminal {
+        given: renames,
+        used: Vec::new(),
+    };
+    let written = make(domains, &mut terminal, name)?;
     if written.is_empty() {
         println!("No change: every model has its migration.");
     }

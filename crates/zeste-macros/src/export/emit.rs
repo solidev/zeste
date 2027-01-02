@@ -5,6 +5,7 @@
 
 use proc_macro2::{Span, TokenStream};
 use quote::quote;
+use syn::ext::IdentExt;
 use syn::{Ident, LitStr};
 
 use super::{ColumnArgs, ExportArgs, Part};
@@ -76,8 +77,14 @@ fn width_of(c: &ColumnArgs) -> TokenStream {
 /// the typed output.
 fn column(args: &ExportArgs, ident: &Ident, c: &ColumnArgs) -> (TokenStream, Vec<String>) {
     let (api, of) = (quote!(::zeste::api), &args.of);
-    let key = c.key.clone().unwrap_or_else(|| lit(&ident.to_string()));
-    let label = c.label.clone().unwrap_or_else(|| lit(&ident.to_string()));
+    let key = c
+        .key
+        .clone()
+        .unwrap_or_else(|| lit(&ident.unraw().to_string()));
+    let label = c
+        .label
+        .clone()
+        .unwrap_or_else(|| lit(&ident.unraw().to_string()));
     let (style, header) = style_of(args, c);
     let width = width_of(c);
     let mut needs = c.needs.clone();
@@ -92,7 +99,7 @@ fn column(args: &ExportArgs, ident: &Ident, c: &ColumnArgs) -> (TokenStream, Vec
         },
         None => {
             let path = match c.from.is_empty() {
-                true => vec![ident.to_string()],
+                true => vec![ident.unraw().to_string()],
                 false => c.from.clone(),
             };
             needs.insert(0, path[0].clone());

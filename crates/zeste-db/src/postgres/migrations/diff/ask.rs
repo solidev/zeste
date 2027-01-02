@@ -17,6 +17,12 @@ pub trait Ask {
     fn renamed_value(&mut self, _name: &str, _from: &str, _to: &str) -> bool {
         false
     }
+    /// The renames given beforehand that nothing asked about: `make`
+    /// refuses them before it writes, a rename missed being a column
+    /// dropped with its data.
+    fn unused(&self) -> Vec<String> {
+        Vec::new()
+    }
 }
 
 /// Nothing was renamed: what disappeared is dropped, what appeared is new.

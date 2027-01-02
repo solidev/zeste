@@ -68,12 +68,21 @@ pub(super) async fn tables(
 }
 
 /// Every column of the schema's tables, in order: table, name, type, not
-/// null, identity, generated, default, comment.
+/// null, identity, generated, default, comment, and whether the default is
+/// the next value of a sequence the column owns (`serial`, `bigserial`).
 pub(super) async fn columns(db: &Db, at: &[Value]) -> Result<Vec<Row>, Error> {
     db.query_sql(
         "SELECT c.relname::text, a.attname::text, format_type(a.atttypid, a.atttypmod), \
                a.attnotnull, a.attidentity::text, a.attgenerated::text, \
-               pg_get_expr(d.adbin, d.adrelid), col_description(a.attrelid, a.attnum) \
+               pg_get_expr(d.adbin, d.adrelid), col_description(a.attrelid, a.attnum), \
+               EXISTS (SELECT 1 FROM pg_depend owned \
+                 JOIN pg_class s ON s.oid = owned.objid AND s.relkind = 'S' \
+                 JOIN pg_depend used ON used.refobjid = s.oid \
+                   AND used.refclassid = 'pg_class'::regclass \
+                 WHERE owned.classid = 'pg_class'::regclass AND owned.deptype = 'a' \
+                   AND owned.refclassid = 'pg_class'::regclass \
+                   AND owned.refobjid = a.attrelid AND owned.refobjsubid = a.attnum \
+                   AND used.classid = 'pg_attrdef'::regclass AND used.objid = d.oid) \
              FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid \
              JOIN pg_namespace n ON n.oid = c.relnamespace \
              LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum \

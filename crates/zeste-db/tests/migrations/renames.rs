@@ -149,3 +149,42 @@ fn a_renamed_table_takes_its_constraints_along() {
         ]
     );
 }
+
+/// `make --rename`, on a command line: one that nothing matches is told,
+/// and nothing is written: the column it meant would be dropped.
+#[tokio::test]
+async fn a_rename_that_matches_nothing_is_refused() {
+    let dir = folder("unused_rename", "library");
+    let domain = |column_name: &'static str| {
+        let columns = vec![column("id", "bigint"), column(column_name, "text")];
+        Domain::new("library", dir.clone(), vec![table("room", columns)])
+    };
+    make(&[domain("name")], &mut NoRename, None).unwrap();
+    let make = async |rename: &str| {
+        let args = ["make", "--rename", rename].map(str::to_owned);
+        zeste_db::migrations::run(&[domain("title")], &[], &args).await
+    };
+
+    for wrong in ["room.nom=title", "name=title", "hall.name=title"] {
+        let refused = make(wrong).await.unwrap_err().to_string();
+        assert!(
+            refused.contains(&format!(
+                "nothing is renamed so: {wrong}. Nothing was written."
+            )),
+            "{refused}"
+        );
+    }
+    let second = || {
+        let files = std::fs::read_dir(&dir).unwrap();
+        let mut files = files.map(|file| file.unwrap().path());
+        let path = files.find(|path| {
+            path.to_string_lossy().ends_with(".sql") && path.to_string_lossy().contains("0002")
+        })?;
+        Some(std::fs::read_to_string(path).unwrap())
+    };
+    assert_eq!(second(), None);
+
+    // The new name may have its table too.
+    make("room.name=room.title").await.unwrap();
+    assert!(second().unwrap().contains("RENAME COLUMN"));
+}

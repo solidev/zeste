@@ -764,7 +764,7 @@ database and from the old application's rules ([Inspect](inspect.md)).
 | `fk = false` | not checked by the input, as without `fk`: the database's foreign key refuses a missing row; on a field of `#[zeste::input]`, turns off the `fk` the model gives |
 | `m2m = LINK` | an `Option<Vec<ImageId>>`, the target's keys: the ids of a many-to-many relation's targets; each must exist; the links become that set after the row is written, in its transaction; not sent, they are left as they are; no `fk`, no `default` |
 | `folder = "…"` | an [`Upload`](api:zeste::api::files::Upload) stored in that folder, `folder/<sha1>/<name>`, as Django's `upload_to` ([Files](files.md)) |
-| `skip` | read and checked, but not a column: for a hook to use |
+| `skip` | read and checked, but not a column: for a hook to use; required in a creation, as any `Option<T>`, unless `optional` |
 
 ### Keys of the struct
 

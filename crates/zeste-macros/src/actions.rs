@@ -24,6 +24,7 @@ mod write;
 
 use proc_macro2::{Span, TokenStream};
 use quote::quote;
+use syn::ext::IdentExt;
 use syn::spanned::Spanned;
 use syn::{Error, ImplItem, ItemImpl, Result};
 
@@ -58,7 +59,7 @@ pub fn placeholder(item: &ItemImpl, set: Option<&SetName>) -> TokenStream {
                 .find(|a| a.path().is_ident("action"))?;
             Some(match parse_args(attr).ok().and_then(|args| args.name) {
                 Some(name) => name.value(),
-                None => function.sig.ident.to_string(),
+                None => function.sig.ident.unraw().to_string(),
             })
         })
         .collect();

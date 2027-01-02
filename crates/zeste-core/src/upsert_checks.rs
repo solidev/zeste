@@ -132,8 +132,8 @@
 //!     let _ = db.get_or_create(commune, CountryUnique::Code).await?;
 //!     Ok(())
 //! }
-//! // error: `CountryUnique` is not a unique of `Commune`
 //! // error: `CountryUnique` is not a unique nor columns of `Commune`
+//! // error, by some versions of Rust: `CountryUnique` is not a unique of `Commune`
 //! ```
 //!
 //! Another model's columns, as what the row is found by:
@@ -185,5 +185,5 @@
 //!     let _ = db.get_or_create(item, ItemUnique::Label).await?;
 //!     Ok(())
 //! }
-//! // error: no variant, associated function, or constant named `Label` found for enum `ItemUnique` in the current scope
+//! // error: named `Label` found for enum `ItemUnique`
 //! ```

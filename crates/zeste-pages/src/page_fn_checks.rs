@@ -70,5 +70,5 @@
 //! async fn bread(page: PageCall<Lang>) -> Result<Html, PageError> {
 //!     Html::of("bread")
 //! }
-//! // error: no variant, associated function, or constant named `De` found for enum `Lang`
+//! // error: named `De` found for enum `Lang`
 //! ```

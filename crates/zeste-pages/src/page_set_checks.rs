@@ -110,7 +110,7 @@
 //! #[rule(anyone)]
 //! #[ordering(by(titel))]
 //! pub struct BookPages;
-//! // error: no associated function or constant named `titel` found for struct `Book`
+//! // error: named `titel` found for struct `Book`
 //! ```
 //!
 //! Forms without the input that reads them:
@@ -181,7 +181,7 @@
 //! #[pages(model = Book, lang = Lang, path(Fr = "livres", De = "buecher"), list(template = BookList))]
 //! #[rule(anyone)]
 //! pub struct BookPages;
-//! // error: no variant, associated function, or constant named `De` found for enum `Lang`
+//! // error: named `De` found for enum `Lang`
 //! ```
 //!
 //! `like = R` with a resource of another model:

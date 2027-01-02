@@ -284,6 +284,8 @@ async fn another_database(url: &str, project: &Path) {
         "CREATE TABLE old_article (id bigserial PRIMARY KEY, title text NOT NULL);
          CREATE TABLE fleet_train (id bigserial PRIMARY KEY, name text NOT NULL,
              article_id bigint REFERENCES old_article (id));
+         CREATE INDEX fleet_train_both ON fleet_train (article_id, name);
+         CREATE INDEX fleet_train_name ON fleet_train (name);
          INSERT INTO old_article (title) VALUES ('one'), ('two');
          INSERT INTO fleet_train (name, article_id) VALUES ('three', 1);",
     )
@@ -302,6 +304,15 @@ async fn another_database(url: &str, project: &Path) {
     let train = std::fs::read_to_string(krate.join("src/train.rs")).unwrap();
     assert!(
         train.contains("#[model(table = \"fleet_train\", database = \"old-site\""),
+        "{train}"
+    );
+    // A `bigserial` key is a plain one: the database numbers it.
+    assert!(
+        !train.contains("manual_key") && !train.contains("nextval"),
+        "{train}"
+    );
+    assert!(
+        train.contains("#[allow(clippy::duplicated_attributes)]"),
         "{train}"
     );
     assert!(!project.join("crates/old/old-api").exists());

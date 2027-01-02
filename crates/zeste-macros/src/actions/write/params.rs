@@ -7,6 +7,7 @@
 
 use proc_macro2::{Span, TokenStream};
 use quote::{quote, quote_spanned};
+use syn::ext::IdentExt;
 use syn::spanned::Spanned;
 use syn::{Error, FnArg, Ident, LitStr, Pat, PatType, Result};
 
@@ -276,7 +277,7 @@ fn is_named(ty: &syn::Type, name: &str) -> bool {
 /// `#[query]`'s name (the argument's, without a leading `_`, unless
 /// `name = "…"`) and `default = …`.
 fn query_attr(attr: &syn::Attribute, ident: &Ident) -> Result<(String, Option<syn::Expr>)> {
-    let mut query = ident.to_string().trim_start_matches('_').to_owned();
+    let mut query = ident.unraw().to_string().trim_start_matches('_').to_owned();
     let mut default: Option<syn::Expr> = None;
     if !matches!(attr.meta, syn::Meta::Path(_)) {
         attr.parse_nested_meta(|meta| {

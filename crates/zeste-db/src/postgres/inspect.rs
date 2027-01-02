@@ -49,7 +49,8 @@ pub struct Inspected {
     /// The tables left out by themselves, with why: those of an extension.
     pub left_out: Vec<(String, String)>,
     /// What the schema has besides tables and is not modelled: views,
-    /// functions, triggers. Said, not refused.
+    /// functions, triggers, the sequences columns take their values from.
+    /// Said, not refused.
     pub notes: Vec<String>,
     /// The columns' comments (`COMMENT ON COLUMN`, Django's `db_comment`),
     /// by table and column: what a model's field documents.
@@ -134,7 +135,7 @@ impl Db {
         objects::enums(self, &at, &mut out.state).await?;
         objects::configurations(self, &at, &mut out.state).await?;
         objects::functions(self, schema, &at, &mut out.state).await?;
-        out.notes = objects::others(self, &at).await?;
+        out.notes.extend(objects::others(self, &at).await?);
         Ok(out)
     }
 }

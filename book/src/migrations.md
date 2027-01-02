@@ -307,7 +307,9 @@ zeste make --rename network_station.code=reference
 zeste make --rename network_stop=network_station
 ```
 
-Without a terminal and without `--rename`, the answer is no.
+Without a terminal and without `--rename`, the answer is no. A `--rename`
+that matches no change is refused, and no migration is written: a column
+misspelt there would be dropped with its data.
 
 ### A spatial column's type {#spatial-types}
 

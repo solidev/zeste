@@ -8,6 +8,7 @@
 mod emit;
 
 use proc_macro2::TokenStream;
+use syn::ext::IdentExt;
 use syn::spanned::Spanned;
 use syn::{Data, DeriveInput, Error, Fields, Ident, LitFloat, LitInt, LitStr, Result, Token};
 
@@ -186,7 +187,7 @@ fn parse_column(attr: &syn::Attribute) -> Result<ColumnArgs> {
         } else if key("needs") {
             meta.parse_nested_meta(|field| {
                 let ident = field.path.get_ident().ok_or_else(|| field.error("a field's name"))?;
-                args.needs.push(ident.to_string());
+                args.needs.push(ident.unraw().to_string());
                 Ok(())
             })?;
         } else {

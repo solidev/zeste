@@ -295,7 +295,8 @@ async fn asked<U: AuthUser>(
             }
         },
     };
-    let has_email = U::COLUMNS.contains(&"email");
+    // Not asked twice of a user named by their address.
+    let has_email = U::COLUMNS.contains(&"email") && U::LOGIN.first() != Some(&"email");
     let email = match args.value("email") {
         Some(email) => Some(email),
         None if has_email => Some(cmd.ask("Email address: ")?.trim().to_owned()),

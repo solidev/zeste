@@ -16,6 +16,7 @@ mod params;
 
 use proc_macro2::{Span, TokenStream};
 use quote::quote;
+use syn::ext::IdentExt;
 use syn::{Error, Ident, LitStr, Result};
 
 use super::{ActionArgs, PathPart, Written, path_parts, segments};
@@ -127,7 +128,7 @@ impl<'a> Action<'a> {
         let name = args
             .name
             .as_ref()
-            .map_or_else(|| ident.to_string(), LitStr::value);
+            .map_or_else(|| ident.unraw().to_string(), LitStr::value);
         let (path, path_span, parts) = match &args.path {
             Some(lit) => (lit.value(), lit.span(), path_parts(lit)?),
             None => (name.clone(), span, vec![PathPart::Text(name.clone())]),

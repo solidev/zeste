@@ -14,6 +14,7 @@ mod body;
 pub mod creation;
 mod form_text;
 mod located;
+mod unique;
 
 pub use body::body_as;
 #[cfg(test)]
@@ -203,65 +204,6 @@ pub async fn write_links(
     Ok(())
 }
 
-/// Would the object `current` (none for a creation), written with this
-/// body, have the same values as another one for the fields of `set`?
-///
-/// As SQL's own unique constraints, and DRF's validators: a null value is
-/// equal to nothing, so a set with one is not checked. A field the body
-/// does not send keeps the object's value; for a creation its value is
-/// not known here, and the set is left to the database's constraint.
-async fn taken(
-    ctx: &Ctx,
-    set: &UniqueSet,
-    body: &Value,
-    current: Option<zeste_query::Value>,
-) -> Result<bool, ApiError> {
-    let quoted = |name: &str| format!("\"{}\"", name.replace('"', ""));
-    let table = quoted(set.table);
-    let mut conditions = Vec::new();
-    let mut params = Vec::new();
-    let mut sent = false;
-    for (field, column) in &set.fields {
-        let value = match body.get(field) {
-            Some(Value::String(text)) => zeste_query::Value::Text(text.trim().to_owned()),
-            Some(Value::Bool(flag)) => zeste_query::Value::Bool(*flag),
-            Some(Value::Number(number)) => match number.as_i64() {
-                Some(whole) => zeste_query::Value::Int(whole),
-                None => return Ok(false),
-            },
-            Some(_) => return Ok(false),
-            None if current.is_some() => {
-                conditions.push(format!("o.{c} = cur.{c}", c = quoted(column)));
-                continue;
-            }
-            None => return Ok(false),
-        };
-        sent = true;
-        params.push(value);
-        conditions.push(format!("o.{} = ${}", quoted(column), params.len()));
-    }
-    // Nothing of the set changes: it is as unique as it was.
-    if !sent {
-        return Ok(false);
-    }
-    let mut from = format!("{table} AS o");
-    if let Some(id) = current {
-        params.push(id);
-        from.push_str(&format!(", {table} AS cur"));
-        let pk = quoted(set.pk);
-        conditions.push(format!(
-            "cur.{pk} = ${} AND o.{pk} <> cur.{pk}",
-            params.len()
-        ));
-    }
-    let sql = format!(
-        "SELECT 1::bigint FROM {from} WHERE {} LIMIT 1",
-        conditions.join(" AND ")
-    );
-    let found: Vec<(i64,)> = ctx.db.query_sql(&sql, &params).await?;
-    Ok(!found.is_empty())
-}
-
 /// Reads a body, and checks what only the database can tell: that the
 /// objects it points to exist, and, once everything else is right, that
 /// the values that must be unique are. `current` is the object changed,
@@ -300,8 +242,8 @@ pub async fn read<I: Input>(
             errors.add(key.field, crate::Msg::NoSuchKey { value });
         }
     }
-    if errors.is_empty() {
-        unique_errors::<I>(ctx, body, current, &mut errors).await?;
+    if let Some(input) = input.as_ref().filter(|_| errors.is_empty()) {
+        unique::errors(ctx, input, current, &mut errors).await?;
     }
     match input {
         Some(input) if errors.is_empty() => {
@@ -388,30 +330,6 @@ async fn missing_key(
         .iter()
         .find(|id| !found.iter().any(|f| f.0 == **id))
         .map(i64::to_string))
-}
-
-/// The errors of the unique sets of `I` the body would break: a value
-/// another row has (its field's error), or a set of values (the whole's).
-async fn unique_errors<I: Input>(
-    ctx: &Ctx,
-    body: &Value,
-    current: Option<zeste_query::Value>,
-    errors: &mut FieldErrors,
-) -> Result<(), ApiError> {
-    for set in I::unique_sets() {
-        if !taken(ctx, &set, body, current.clone()).await? {
-            continue;
-        }
-        match set.fields.as_slice() {
-            [(field, _)] => errors.add(field, crate::Msg::Unique),
-            fields => {
-                let names: Vec<&str> = fields.iter().map(|(field, _)| *field).collect();
-                let fields = names.join(", ");
-                errors.add("non_field_errors", crate::Msg::UniqueSet { fields })
-            }
-        };
-    }
-    Ok(())
 }
 
 /// The input of a read-only resource: every write is refused.

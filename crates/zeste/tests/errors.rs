@@ -21,7 +21,13 @@
 //! besides the one meant: noise is what a developer reads first.
 //!
 //! What is compared is zeste's own sentence, not the compiler's frame
-//! around it, which changes from one version of Rust to the next.
+//! around it, which changes from one version of Rust to the next; nor
+//! whether a type of the block is named by its path (`main::Region`, as
+//! Rust 1.101 says some) or not.
+//!
+//! An error that only some versions of Rust tell, besides another that
+//! says the same, is `// error, by some versions of Rust: …`: it may be
+//! told or not.
 //!
 //! The blocks are built as the binaries of one small crate, in a target
 //! directory of its own (`target/tmp/errors`): slow the first time, a few
@@ -37,6 +43,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+/// Before an error that not every version of Rust tells.
+const POSSIBLE: &str = "// error, by some versions of Rust: ";
+
 /// One `compile_fail` block of the documentation.
 struct Case {
     /// `model_checks_03`: the binary it is built as.
@@ -46,6 +55,8 @@ struct Case {
     code: String,
     /// What its `// error:` comments say.
     expected: Vec<String>,
+    /// What its `// error, by some versions of Rust:` comments say.
+    possible: Vec<String>,
     /// The features of zeste it is built with (`// features: …`).
     features: Vec<String>,
     /// The fixture it is built in: a folder of zeste-translate's
@@ -79,11 +90,11 @@ fn cases(krate: &str, file: &Path) -> Vec<Case> {
             None if text.trim() == "```compile_fail" => open = Some((number + 1, Vec::new())),
             None => {}
             Some((start, lines)) if text.trim() == "```" => {
-                let expected = lines
-                    .iter()
-                    .filter_map(|l| l.split_once("// error: "))
-                    .map(|(_, said)| said.trim().to_owned())
-                    .collect();
+                let told = |mark: &str| -> Vec<String> {
+                    let said = lines.iter().filter_map(|l| l.split_once(mark));
+                    said.map(|(_, said)| pathless(said.trim())).collect()
+                };
+                let (expected, possible) = (told("// error: "), told(POSSIBLE));
                 let features = lines
                     .iter()
                     .filter_map(|l| l.split_once("// features: "))
@@ -96,6 +107,7 @@ fn cases(krate: &str, file: &Path) -> Vec<Case> {
                     at: format!("{krate}/src/{stem}.rs:{start}"),
                     code: lines.join("\n"),
                     expected,
+                    possible,
                     features,
                     fixture: None,
                 });
@@ -109,6 +121,12 @@ fn cases(krate: &str, file: &Path) -> Vec<Case> {
         }
     }
     cases
+}
+
+/// A sentence with the block's own types named alone: `Region` for
+/// `main::Region`, which depends on the version of Rust.
+fn pathless(said: &str) -> String {
+    said.replace("main::", "")
 }
 
 /// What a crate's binaries are named after: none for zeste's own.
@@ -288,7 +306,7 @@ fn build(project: &Path) -> BTreeMap<String, Vec<String>> {
         errors
             .entry(target.to_owned())
             .or_default()
-            .push(format!("{said}\n{rendered}"));
+            .push(pathless(&format!("{said}\n{rendered}")));
     }
     if errors.is_empty() {
         panic!(
@@ -349,7 +367,8 @@ fn each_compile_error_says_what_its_documentation_says() {
         // Nothing besides: an error no comment speaks of.
         if !case.expected.is_empty() {
             for text in said {
-                if !case.expected.iter().any(|e| text.contains(e.as_str())) {
+                let mut known = case.expected.iter().chain(&case.possible);
+                if !known.any(|e| text.contains(e.as_str())) {
                     problems.push(format!(
                         "{}: is also told, and no `// error:` comment says so:\n    {}",
                         case.at,

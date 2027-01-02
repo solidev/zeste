@@ -285,6 +285,12 @@ impl Writing<'_> {
             "Debug, Clone, Model"
         };
         let _ = write!(text, "\n#[derive({derives})]\n");
+        // Two indexes that share a column repeat a word: clippy takes it
+        // for a mistake.
+        let lists = |a: &&String| a.contains("on(") && !a.starts_with("#[check");
+        if attrs.iter().filter(lists).count() > 1 {
+            text.push_str("#[allow(clippy::duplicated_attributes)]\n");
+        }
         for attr in attrs {
             let _ = writeln!(text, "{attr}");
         }

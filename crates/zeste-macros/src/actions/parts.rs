@@ -5,6 +5,7 @@
 
 use proc_macro2::TokenStream;
 use quote::quote;
+use syn::ext::IdentExt;
 use syn::{Error, LitStr, Result};
 
 /// The parts an action names.
@@ -52,7 +53,7 @@ pub fn parse(meta: &syn::meta::ParseNestedMeta) -> Result<Parts> {
                 ));
             }
         };
-        let name = ident.to_string();
+        let name = ident.unraw().to_string();
         if named.iter().any(|(n, _)| *n == name) {
             return Err(Error::new(
                 ident.span(),

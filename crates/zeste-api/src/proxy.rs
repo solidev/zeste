@@ -18,10 +18,16 @@ pub enum Proxy {
 }
 
 impl Proxy {
-    /// Is `ip` this proxy, or of its network?
+    /// Is `ip` this proxy, or of its network? An IPv4 address is the same
+    /// written in IPv6 (`::ffff:10.0.0.5`): what a server that listens on
+    /// `[::]` has for an IPv4 peer.
     pub fn contains(&self, ip: &IpAddr) -> bool {
+        self.holds(ip) || self.holds(&ip.to_canonical())
+    }
+
+    fn holds(&self, ip: &IpAddr) -> bool {
         match (*self, ip) {
-            (Proxy::Address(a), ip) => a == *ip,
+            (Proxy::Address(a), ip) => a.to_canonical() == *ip,
             (Proxy::Network(IpAddr::V4(net), bits), IpAddr::V4(ip)) => {
                 let mask = u32::MAX.checked_shl(32 - u32::from(bits)).unwrap_or(0);
                 u32::from(net) & mask == u32::from(*ip) & mask
@@ -93,6 +99,21 @@ pub(crate) fn trusts(proxies: &[Proxy], ip: &IpAddr) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_ipv4_address_written_in_ipv6() {
+        let mapped: IpAddr = "::ffff:10.0.0.5".parse().unwrap();
+        for proxy in [
+            "10.0.0.5",
+            "10.0.0.0/8",
+            "::ffff:10.0.0.5",
+            "::ffff:10.0.0.0/104",
+        ] {
+            assert!(proxy.parse::<Proxy>().unwrap().contains(&mapped), "{proxy}");
+        }
+        assert!(!"10.0.0.6".parse::<Proxy>().unwrap().contains(&mapped));
+        assert!(!"11.0.0.0/8".parse::<Proxy>().unwrap().contains(&mapped));
+    }
 
     #[test]
     fn addresses_and_networks() {

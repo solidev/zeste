@@ -14,6 +14,19 @@ fn request(peer: &str, forwarded: &[&str]) -> Request {
     }
 }
 
+/// A server that listens on `[::]` has an IPv4 peer in IPv6.
+#[test]
+fn an_ipv4_peer_written_in_ipv6_is_the_same() {
+    let proxies = ["10.0.0.0/8".parse().unwrap()];
+    let r = request("[::ffff:10.0.0.1]", &["198.51.100.1"]);
+    assert_eq!(r.client_address(&proxies), Some(ip("198.51.100.1")));
+    assert_eq!(r.client_address(&[]), Some(ip("10.0.0.1")));
+    let r = request("10.0.0.1", &["::ffff:198.51.100.1"]);
+    assert_eq!(r.client_address(&proxies), Some(ip("198.51.100.1")));
+    let r = request("[2001:db8::1]", &[]);
+    assert_eq!(r.client_address(&proxies), Some(ip("2001:db8::1")));
+}
+
 fn ip(s: &str) -> IpAddr {
     s.parse().unwrap()
 }

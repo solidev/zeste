@@ -480,6 +480,12 @@ Views, triggers, partitioned tables, sequences that are not a key's, and
 schemas other than the one inspected (`--schema`, `public` by default).
 The plan's header lists what the schema has of them.
 
+A `bigserial` key is modelled: the database numbers it, as it does an
+identity, so the model has a plain `id`. Another column that takes its
+values from a sequence keeps its default, `nextval(..)`, and inspect says
+it: no migration makes the sequence, so write its `CREATE SEQUENCE` in the
+first one.
+
 zeste's own tables are left out: `zeste_migrations`, and every table named
 `zeste_…`, such as `zeste_audit` of the [audit log](audit.md) or `zeste_mail`
 of the [mail](mail.md). Their plugins model them. A prefix `zeste` is not a

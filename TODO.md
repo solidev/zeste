@@ -42,7 +42,6 @@ that is not here: <https://github.com/solidev/zeste/issues>.
 
 - Prefixed keys for many-to-many fields and computed fields.
 - `#[filterset(refuse(..))]` takes identifiers only (no dashed name); a filter set cannot be read under a prefix.
-- `#[derive(Export)]` cannot name a field whose name is a Rust keyword (`r#type`).
 - An export's file name is the resource's path with its slashes.
 - `#[nested(many, by = ..)]` reads the parent's key from `id` by default, whatever the model's key.
 - `#[input(validate = f)]` gives `&String` to `f`, which clippy's `ptr_arg` refuses.
@@ -113,7 +112,6 @@ that is not here: <https://github.com/solidev/zeste/issues>.
 - `cargo test --workspace --all-features` turns `trigram` and `vector` on for the examples, whose `check` then asks for the extensions: use `make test`.
 - `cargo doc -p zeste-pages -p zeste-macros --all-features` fails with the two together; each alone, and the whole workspace, pass.
 - `tools/doc-examples` reads `crates/*/src` only, not the sample.
-- `crates/zeste/tests/errors.rs` fails for 8 sentences with Rust 1.101, which names some types by their path (`main::Region`); it passes with the CI's Rust.
 
 ## Dependencies
 
