@@ -4,6 +4,8 @@
 //! resolves against the application's [`Paging`], and the size, limit and
 //! offset a request asks for, capped and checked.
 
+use std::time::Duration;
+
 use super::{Count, LIMIT_PARAM, OFFSET_PARAM, PAGE_SIZE_PARAM, Pagination, Paging};
 use crate::error::ApiError;
 use crate::params::QueryParams;
@@ -25,6 +27,9 @@ pub struct PageConfig {
     /// more is a 400. Required by the derive with `pagination = none`,
     /// and by `zeste check` when the application's default is none.
     pub max_rows: Option<u64>,
+    /// How long a page may be looked for along the index of its order
+    /// (`walk`): past it, its rows are found first, then sorted.
+    pub walk: Option<Duration>,
 }
 
 impl Default for PageConfig {
@@ -41,6 +46,7 @@ impl PageConfig {
         pagination: None,
         count: None,
         max_rows: None,
+        walk: None,
     };
 
     /// The same sizes, in this mode.
@@ -52,6 +58,15 @@ impl PageConfig {
     /// The same, counted so.
     pub const fn counted(mut self, count: Count) -> PageConfig {
         self.count = Some(count);
+        self
+    }
+
+    /// The same, a page looked for along the index of its order for this
+    /// long at most: past it, its rows are found first
+    /// ([`Query::found_first`](zeste_query::Query::found_first)). For a
+    /// list of a large table, whose filters may keep few rows.
+    pub const fn walking(mut self, limit: Duration) -> PageConfig {
+        self.walk = Some(limit);
         self
     }
 

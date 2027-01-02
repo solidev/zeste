@@ -151,6 +151,28 @@ fn the_document_says_an_array() {
     assert_eq!(schema["items"]["$ref"], "#/components/schemas/EventOut");
 }
 
+/// Read within a time, where the application's lists have no pages.
+#[derive(Resource)]
+#[resource(model = Place, path = "walked", out = PlaceOut, max_rows = 5, walk = "300ms")]
+#[rule(anyone)]
+pub struct PlaceWalked;
+
+#[test]
+fn check_says_a_walk_without_pages() {
+    let (problems, _) = Application::new("Unpaged", "1")
+        .pagination(Pagination::None)
+        .api(zeste::api::Api::new("paging").resource::<PlaceWalked>())
+        .pagination_problems();
+    assert_eq!(
+        problems,
+        [
+            "/walked: `walk` is how long a page is looked for, and the application's lists have \
+          no pages (`Pagination::None`): remove `walk`, or give this one a pagination, \
+          `#[resource(pagination = pages)]`"
+        ]
+    );
+}
+
 #[test]
 fn check_says_a_missing_or_unread_max_rows() {
     let app = |pagination| {

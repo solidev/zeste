@@ -59,8 +59,9 @@ async fn a_busy_pool_and_an_endless_statement() {
         .unwrap_err();
     assert!(started.elapsed() < std::time::Duration::from_millis(1500));
     assert!(ended.to_string().contains("statement timeout"), "{ended}");
-    // An error of the server, as any other of the database.
-    assert_eq!(ApiError::from(ended).status(), 500);
+    // Busy, as a pool without a free connection.
+    assert!(ended.is_timeout());
+    assert_eq!(ApiError::from(ended).status(), 503);
 
     // A size or a wait that is not a number is said before anything runs.
     unsafe {

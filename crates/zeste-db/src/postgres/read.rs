@@ -12,7 +12,7 @@ use zeste_query::{Model, Query, Sql, Value};
 
 use super::observe::Kind;
 use super::partial::Partial;
-use super::row::{FromPartialRow, FromRow, Row};
+use super::row::{FromPartialRow, FromRow, Reads, Row, reader};
 use super::{Db, Info};
 use crate::Error;
 
@@ -33,6 +33,7 @@ impl Db {
         let sql = Sql {
             text: sql.to_owned(),
             params: params.to_vec(),
+            settings: Vec::new(),
         };
         let rows = self.run(&sql, Info::RAW).await?;
         rows.iter().map(|row| R::from_row(row, 0)).collect()
@@ -45,12 +46,15 @@ impl Db {
     /// rows are, and `R` must read them: as many elements, each a `T` or
     /// an `Option<T>` for a column of type `T`. A wrong tuple does not
     /// compile. A `Select` built otherwise is read as whatever is asked.
-    pub async fn rows<R: FromRow>(
+    ///
+    /// A model and values computed beside it: [`Query::also`], whose rows
+    /// are `(M, value)`.
+    pub async fn rows<R>(
         &self,
-        select: &impl zeste_query::Readable<R>,
+        select: &impl zeste_query::Readable<R, Shape: Reads<R>>,
     ) -> Result<Vec<R>, Error> {
         let rows = self.query(select.as_select()).await?;
-        rows.iter().map(|row| R::from_row(row, 0)).collect()
+        rows.iter().map(reader(select)).collect()
     }
 
     /// Reads the models of a query that keeps its default columns.
@@ -182,6 +186,7 @@ impl Db {
         let sql = Sql {
             text: format!("EXPLAIN (FORMAT JSON) {}", sql.text),
             params: sql.params,
+            settings: sql.settings,
         };
         let rows = self.run(&sql, Info::of::<M>(Kind::Select)).await?;
         let plan: Option<serde_json::Value> = match rows.first() {

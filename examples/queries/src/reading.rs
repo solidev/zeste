@@ -1,6 +1,8 @@
-//! Models read in part, in chunks, as they come.
+//! Models read in part, in chunks, as they come; a read given a limit of
+//! time.
 
 use std::io::Write;
+use std::time::Duration;
 
 use zeste::db::Error;
 use zeste::prelude::*;
@@ -63,4 +65,28 @@ pub async fn passengers(db: &Db, out: &mut impl Write) -> Result<(), Box<dyn std
     }
     // ANCHOR_END: stream
     Ok(())
+}
+
+/// How many passengers bear a name like this one, when it is quick to say.
+pub async fn homonyms(db: &Db, name: &str) -> Result<Option<i64>, Error> {
+    let query = Query::<Reservation>::new().filter(Reservation::passenger().icontains(name));
+    // ANCHOR: within
+    let quick = db.within(Duration::from_millis(300));
+    let counted = match quick.count(&query).await {
+        Err(e) if e.is_timeout() => None,
+        count => Some(count?),
+    };
+    // ANCHOR_END: within
+    Ok(counted)
+}
+
+/// The reservations, each with the length of its passenger's name.
+pub async fn name_lengths(db: &Db) -> Result<Vec<(Reservation, i32)>, Error> {
+    // ANCHOR: also
+    let query = Query::<Reservation>::new()
+        .order_by([Reservation::id().asc()])
+        .also(Reservation::passenger().length());
+    let rows: Vec<(Reservation, i32)> = db.rows(&query).await?;
+    // ANCHOR_END: also
+    Ok(rows)
 }

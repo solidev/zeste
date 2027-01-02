@@ -120,6 +120,9 @@ fn consts(def: &SetDef) -> TokenStream {
         .as_ref()
         .and_then(|l| l.page_size.as_ref())
         .map_or(quote!(20), |n| quote!(#n));
+    let walk = args.like.as_ref().map(|like| {
+        quote!(const WALK: Option<::std::time::Duration> = <#like as ::zeste::api::Resource>::PAGE.walk;)
+    });
     let cached = match &args.cached {
         Some(seconds) => quote!(Some(::std::time::Duration::from_secs(#seconds))),
         None => quote!(None),
@@ -138,6 +141,7 @@ fn consts(def: &SetDef) -> TokenStream {
         const UPDATE: bool = #update;
         const DELETE: bool = #delete;
         const PAGE_SIZE: u64 = #page_size;
+        #walk
         const CACHED: Option<::std::time::Duration> = #cached;
     }
 }

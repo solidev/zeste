@@ -44,6 +44,7 @@ mod read;
 #[cfg(test)]
 mod tests;
 mod unpaged;
+mod walk;
 
 use crate::auth::Ctx;
 

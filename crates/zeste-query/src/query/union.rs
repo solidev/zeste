@@ -249,6 +249,7 @@ impl<Out> From<Union<Out>> for Select {
 }
 
 impl<Out> Readable<Out> for Union<Out> {
+    type Shape = super::also::Whole;
     fn as_select(&self) -> &Select {
         &self.select
     }

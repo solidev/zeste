@@ -2,6 +2,8 @@
 
 use tokio_postgres::types::FromSql;
 
+use zeste_query::{Model, Readable};
+
 use crate::Error;
 
 pub use tokio_postgres::Row;
@@ -25,6 +27,45 @@ pub trait FromPartialRow: Sized {
     /// Reads the model from `row`: the columns of `present`, in
     /// `Model::COLUMNS` order from `start`; the others are defaults.
     fn from_partial_row(row: &Row, start: usize, present: &[&'static str]) -> Result<Self, Error>;
+}
+
+/// How the rows of a query are cut ([`zeste_query::Readable`]'s shape):
+/// one value, or a model and what is read beside it
+/// ([`Query::also`](zeste_query::Query::also)).
+#[doc(hidden)]
+#[diagnostic::on_unimplemented(
+    message = "`{R}` cannot be read from a row",
+    label = "not a row: a tuple of values, a model, or a struct that derives `Row`"
+)]
+pub trait Reads<R> {
+    /// Reads the row.
+    fn read(row: &Row) -> Result<R, Error>;
+}
+
+impl<R: FromRow> Reads<R> for zeste_query::Whole {
+    fn read(row: &Row) -> Result<R, Error> {
+        R::from_row(row, 0)
+    }
+}
+
+impl<M: Model + FromRow, A: FromColumn> Reads<(M, A)> for zeste_query::ModelAndValue {
+    fn read(row: &Row) -> Result<(M, A), Error> {
+        Ok((M::from_row(row, 0)?, get(row, M::COLUMNS.len())?))
+    }
+}
+
+impl<M: Model + FromRow, T: FromRow> Reads<(M, T)> for zeste_query::ModelAndTuple {
+    fn read(row: &Row) -> Result<(M, T), Error> {
+        Ok((M::from_row(row, 0)?, T::from_row(row, M::COLUMNS.len())?))
+    }
+}
+
+/// What reads each row of `select`.
+pub(super) fn reader<R, S>(_select: &S) -> fn(&Row) -> Result<R, Error>
+where
+    S: Readable<R, Shape: Reads<R>>,
+{
+    <S::Shape as Reads<R>>::read
 }
 
 /// The row itself, for values read later by position.

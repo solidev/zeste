@@ -42,7 +42,7 @@ impl<M: Model, Out> Query<M, Out> {
 
     /// One column of the model as it is read: through its own reading
     /// when it has one, under its own name.
-    fn read(col: &'static str) -> SelectItem {
+    pub(super) fn read(col: &'static str) -> SelectItem {
         let stored = Expr::Col(PathRef {
             root: M::TABLE,
             hops: Vec::new(),

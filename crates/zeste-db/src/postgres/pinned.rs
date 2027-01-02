@@ -27,6 +27,7 @@ use std::sync::{Arc, Mutex};
 
 use tokio::sync::{Mutex as AsyncMutex, OwnedMutexGuard};
 
+use super::limit::Start;
 use crate::Error;
 use crate::locks::Held as _;
 
@@ -43,6 +44,8 @@ pub(super) struct PinConn {
 /// Where a savepoint is: open, or finished and waiting to be sent.
 pub(super) struct Flag {
     id: u64,
+    /// Sent before its release ([`Start::savepoint`]).
+    before: String,
     state: AtomicU8,
 }
 
@@ -52,8 +55,12 @@ const ROLLBACK: u8 = 2;
 
 impl Flag {
     fn name(&self) -> String {
-        format!("zeste_sp_{}", self.id)
+        name_of(self.id)
     }
+}
+
+fn name_of(id: u64) -> String {
+    format!("zeste_sp_{id}")
 }
 
 /// A savepoint opened by `begin`: the `Tx`'s, and its `Db`'s.
@@ -133,7 +140,7 @@ impl PinConn {
             let released = match flag.state.load(Ordering::SeqCst) {
                 RELEASE => self
                     .client
-                    .batch_execute(&format!("RELEASE SAVEPOINT {name}"))
+                    .batch_execute(&format!("{}RELEASE SAVEPOINT {name}", flag.before))
                     .await
                     .is_ok(),
                 _ => false,
@@ -150,24 +157,18 @@ impl PinConn {
         }
     }
 
-    /// Opens a savepoint: a `Tx` inside the pinned transaction.
-    /// `then`: a statement sent with the `SAVEPOINT` (a transaction's
-    /// locals).
-    pub(super) async fn savepoint(
-        self: &Arc<Self>,
-        then: Option<&str>,
-    ) -> Result<Savepoint, Error> {
+    /// Opens a savepoint, with what it starts with: a `Tx` inside the
+    /// pinned transaction.
+    pub(super) async fn savepoint(self: &Arc<Self>, start: &Start) -> Result<Savepoint, Error> {
         let _turn = self.serial.clone().lock_owned().await;
         self.flush().await?;
+        let id = self.next.fetch_add(1, Ordering::SeqCst);
+        let before = start.savepoint(&self.client, &name_of(id)).await?;
         let flag = Arc::new(Flag {
-            id: self.next.fetch_add(1, Ordering::SeqCst),
+            id,
+            before,
             state: AtomicU8::new(OPEN),
         });
-        let statement = match then {
-            Some(then) => format!("SAVEPOINT {}; {then};", flag.name()),
-            None => format!("SAVEPOINT {}", flag.name()),
-        };
-        self.client.batch_execute(&statement).await?;
         self.stack.held().push(flag.clone());
         Ok(Savepoint {
             pin: self.clone(),

@@ -293,11 +293,14 @@ for a long job that changes them.
 To tell one refusal of the database from another, `error.constraint()`
 answers the kind of constraint and its name, `Some((Constraint::Unique,
 "network_station_code_key"))`, among `Unique`, `ForeignKey`, `NotNull`
-and `Check`; `error.sql_state()` gives PostgreSQL's code and message.
+and `Check`; `error.sql_state()` gives PostgreSQL's code and message;
+`error.is_timeout()` tells a statement ended past its limit of time
+([`db.within(..)`](../limits.md#a-limit-for-some-statements)).
 
 In a resource, `?` turns them into an `ApiError`: `NotFound` is a 404,
 `Referenced` a 409 that names what points to the row, `Pool` a 503 (no
-connection was free in time, [Limits](../limits.md)), an invalid regular
+connection was free in time, [Limits](../limits.md)) as a statement
+ended past its limit of time, an invalid regular
 expression sent by a client a 400, and anything else a 500, whose details
 go to the log, not to the client. The writes a resource does itself
 (create, update, delete) turn a refused constraint into a 400.

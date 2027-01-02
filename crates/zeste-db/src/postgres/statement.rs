@@ -227,6 +227,11 @@ impl Db {
         statement: &Statement<P, R>,
         params: P,
     ) -> Result<Vec<R>, Error> {
+        // Under a limit, in a transaction of its own that carries it.
+        if self.limit.is_some() {
+            let body = async |db: &Db| db.fetch(statement, params).await;
+            return Box::pin(self.wrapped(body)).await;
+        }
         let started = Instant::now();
         let client = self.client().await?;
         let result = client.pg().query(statement.sql, &params.refs()).await;

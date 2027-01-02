@@ -31,6 +31,7 @@ pub(super) fn output(row: &RowDef, model: &Path) -> TokenStream {
         }
 
         impl #q::Readable<#name> for #q::Query<#model, #name> {
+            type Shape = #q::Whole;
             fn as_select(&self) -> &#q::Select {
                 #q::Query::as_select(self)
             }

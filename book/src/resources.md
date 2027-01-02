@@ -507,6 +507,7 @@ to the client.
 | `max_page_size = N` | the largest page a client may ask for, 50 000 if not given | `max_page_size` |
 | `pagination = …`, `count = …` | the list's [pagination](pagination.md): `pages` (the default), `limit_offset`, `cursor`, or `none`, and how it counts | `pagination_class` |
 | `max_rows = N` | with `pagination = none`, the most rows the list answers: more is a 400 ([No pagination](pagination.md#none)) | `pagination_class = None` |
+| `walk = "300ms"` | how long a page may be looked for along the index of its order: past it, its rows are found first ([a filter that keeps few rows](pagination.md#walk)) | `None`: as long as it takes |
 | `ignore_unknown_fields` | an unknown name in `fields`, `omit` or `include` is ignored instead of being a 400 | |
 | `title = "…"`, `one = "…"` | its name for readers, and one of its objects with its article (`"Stations"`, `"a station"`): the OpenAPI tag's display name and the summaries ([Titles](openapi.md#titles)); made from the path and the model when not given | |
 
@@ -536,7 +537,7 @@ The doc comment of the struct becomes the resource's description in the
 | 401 | [`Unauthorized`](api:zeste::api::ApiError::Unauthorized) | `{"detail": "Authentication credentials were not provided or are invalid."}` |
 | 403 | [`Forbidden`](api:zeste::api::ApiError::Forbidden) | `{"detail": "You do not have permission to perform this action."}` |
 | 404 | [`NotFound`](api:zeste::api::ApiError::NotFound) | `{"detail": "Not found."}` |
-| 503 | [`Database(Pool(..))`](api:zeste::api::ApiError::Database) | `{"detail": "Service unavailable."}`: no connection was free in time ([Limits](limits.md)) |
+| 503 | [`Database(Pool(..))`](api:zeste::api::ApiError::Database) | `{"detail": "Service unavailable."}`: no connection was free in time, or a statement passed its limit of time ([Limits](limits.md)) |
 | 405 | [`MethodNotAllowed`](api:zeste::api::ApiError::MethodNotAllowed) | `{"detail": "Method not allowed."}` |
 | 413 | | `{"detail": "Request body too large."}`: a body larger than `ZESTE_BODY_LIMIT` bytes (32 MiB by default) |
 | any | [`Response(status, body)`](api:zeste::api::ApiError::Response) | a status and a body of your own |

@@ -67,6 +67,9 @@ pub trait PageSet: Sized + 'static {
     const RULE_PAGES: &'static [&'static str] = &[];
     /// How many rows a page of its list holds.
     const PAGE_SIZE: u64 = 20;
+    /// How long a page of its list may be looked for along the index of
+    /// its order: its `like` resource's `walk`.
+    const WALK: Option<Duration> = None;
     /// Its pages kept this long, the same for everyone (`cached(600)`).
     const CACHED: Option<Duration> = None;
 

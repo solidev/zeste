@@ -386,6 +386,7 @@ impl<R> From<CteRows<R>> for Select {
 }
 
 impl<R> Readable<R> for CteRows<R> {
+    type Shape = super::also::Whole;
     fn as_select(&self) -> &Select {
         &self.select
     }

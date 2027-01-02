@@ -52,6 +52,10 @@ pub async fn all(db: &Db) -> Result<(), Box<dyn std::error::Error>> {
     // ANCHOR_END: similarity
     show::sql("lookups-similarity", closest.to_sql());
     show::rows("lookups-similarity", db.rows(&closest).await?);
+    // ANCHOR: similar-to
+    let near = Station::name().similar_to("Ren", 0.2);
+    // ANCHOR_END: similar-to
+    stations!(db, "lookups-similar-to", near);
     // ANCHOR: like
     let paris = Station::name().like("Paris %");
     let centrale = Station::name().ilike("%CENTRALE");

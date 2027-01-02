@@ -73,6 +73,7 @@
     - [Sub-queries](queries/subqueries.md)
     - [Loading related rows](queries/loading.md)
     - [Writing rows](queries/writing.md)
+    - [Replacing a table while it is read](queries/replacing.md)
     - [Trees](queries/trees.md)
     - [CTEs and unions](queries/ctes-and-unions.md)
     - [Transactions and locks](queries/transactions.md)

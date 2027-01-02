@@ -145,6 +145,10 @@ async fn a_journey_changes_trains(t: Test) -> Result<(), Error> {
     journey.update(&t.db, &[JourneyColumn::TrainId]).await?;
     let moved = statements::booked(&t.db, 2).await?;
     assert_eq!(moved, [("Brest".to_owned(), 2)]);
+    assert_eq!(reading::homonyms(&t.db, "no such name").await?, Some(0));
+    for (reservation, length) in reading::name_lengths(&t.db).await? {
+        assert_eq!(reservation.passenger.chars().count() as i32, length);
+    }
     assert_eq!(reading::reseat(&t.db).await?, 2);
     let left = Query::<Reservation>::new().filter(Reservation::to_reseat().eq(true));
     assert_eq!(t.db.count(&left).await?, 0);

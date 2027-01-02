@@ -12,6 +12,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use super::TxConn;
+use super::limit::Start;
 use crate::Error;
 use crate::locks::Held as _;
 
@@ -19,6 +20,8 @@ use crate::locks::Held as _;
 pub(super) struct Nested {
     conn: Arc<TxConn>,
     name: String,
+    /// Sent before its release ([`Start::savepoint`]).
+    before: String,
     finished: AtomicBool,
 }
 
@@ -33,21 +36,17 @@ impl TxConn {
         Ok(())
     }
 
-    /// Opens a savepoint in the transaction; `then`: a statement sent
-    /// with it (the transaction's locals).
-    pub(super) async fn savepoint(self: &Arc<Self>, then: Option<&str>) -> Result<Nested, Error> {
+    /// Opens a savepoint in the transaction, with what it starts with.
+    pub(super) async fn savepoint(self: &Arc<Self>, start: &Start) -> Result<Nested, Error> {
         self.flush().await?;
         let id = self.next.fetch_add(1, Ordering::SeqCst);
         let name = format!("zeste_nested_{id}");
         let client = self.client.as_ref().ok_or_else(closed)?;
-        let sql = match then {
-            Some(then) => format!("SAVEPOINT {name}; {then};"),
-            None => format!("SAVEPOINT {name}"),
-        };
-        client.batch_execute(&sql).await?;
+        let before = start.savepoint(client, &name).await?;
         Ok(Nested {
             conn: self.clone(),
             name,
+            before,
             finished: AtomicBool::new(false),
         })
     }
@@ -71,7 +70,7 @@ impl Nested {
             return Ok(client.batch_execute(&back).await?);
         }
         match client
-            .batch_execute(&format!("RELEASE SAVEPOINT {name}"))
+            .batch_execute(&format!("{}RELEASE SAVEPOINT {name}", self.before))
             .await
         {
             Ok(()) => Ok(()),

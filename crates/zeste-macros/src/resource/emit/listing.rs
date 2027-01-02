@@ -10,7 +10,7 @@ use quote::quote;
 use crate::resource::ResourceDef;
 
 /// `const PAGE`, when one of `page_size`, `max_page_size`, `pagination`,
-/// `count`, `max_rows` is said: the others take their defaults (100 a page, at most
+/// `count`, `max_rows`, `walk` is said: the others take their defaults (100 a page, at most
 /// 50,000; the pagination and count of the application).
 pub(super) fn page(def: &ResourceDef) -> Option<TokenStream> {
     let api = quote!(::zeste::api);
@@ -20,6 +20,7 @@ pub(super) fn page(def: &ResourceDef) -> Option<TokenStream> {
         && args.pagination.is_none()
         && args.count.is_none()
         && args.max_rows.is_none()
+        && args.walk.is_none()
     {
         return None;
     }
@@ -50,12 +51,14 @@ pub(super) fn page(def: &ResourceDef) -> Option<TokenStream> {
         || quote!(::core::option::Option::None),
         |n| quote!(::core::option::Option::Some(#n)),
     );
+    let walk = crate::walk::tokens(args.walk.map(|(ms, _)| ms));
     Some(quote!(const PAGE: #api::PageConfig = #api::PageConfig {
         size: #size,
         max_size: #max,
         pagination: #pagination,
         count: #count,
         max_rows: #max_rows,
+        walk: #walk,
     };))
 }
 

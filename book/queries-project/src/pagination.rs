@@ -16,6 +16,17 @@ async fn keys(db: &Db, name: &str, page: Query<Station>) -> Result<(), Box<dyn s
 }
 
 pub async fn all(db: &Db) -> Result<(), Box<dyn std::error::Error>> {
+    // ANCHOR: found-first
+    // The stations of a region, by key: found first, then sorted.
+    let page = Query::<Station>::new()
+        .filter(Station::region_id().eq(1))
+        .order_by([Station::id().asc()])
+        .limit(2)
+        .found_first();
+    // ANCHOR_END: found-first
+    show::sql("pagination-found-first", page.to_sql());
+    keys(db, "pagination-found-first", page).await?;
+
     // ANCHOR: one-way
     // After Brest (key 3), by name then key: one direction, a row
     // comparison.

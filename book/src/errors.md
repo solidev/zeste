@@ -171,7 +171,7 @@ what a resource that creates checks ([Required columns](inputs.md#required-colum
 
 ## Pagination {#pagination}
 
-A resource's `pagination`, `count` and `max_rows`, and the orderings of
+A resource's `pagination`, `count`, `max_rows` and `walk`, and the orderings of
 a resource read by a cursor ([Pagination](pagination.md)).
 
 | The error says | What to do |
@@ -184,6 +184,8 @@ a resource read by a cursor ([Pagination](pagination.md)).
 | `pagination = none` answers every row: say how many at most, `max_rows = 500` | a list without pagination says the most rows it answers ([No pagination](pagination.md#none)) |
 | `max_rows` caps a list without pagination, and this one is paginated by `pages`: remove `max_rows`, or say `pagination = none` | `max_rows` is for `pagination = none` (or the application's default none) |
 | a list without pagination answers every row and counts none: `count` is for `pagination = pages` or `limit_offset` | remove `count` from a resource without pagination |
+| `walk = "300"` is not a time: write a number of milliseconds or of seconds (`"300ms"`, `"2s"`), more than 0 | `walk = "300ms"` ([a filter that keeps few rows](pagination.md#walk)) |
+| `walk` is how long a page is looked for, and this list has no pages: remove `walk`, or give it a pagination | `walk` is for a list cut in pages |
 
 ## Throttling {#throttling}
 
@@ -224,6 +226,8 @@ a form ([Nested routes](nested-routes.md)).
 | The error says | What to do |
 | --- | --- |
 | the action `top` reads the `#[query]` parameter `page` twice, or under a name zeste reads itself (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, no_cache, nocache, and lang with the feature `i18n`): give it another with `#[query(name = "…")]` | rename the parameter in the query string ([Actions](actions.md)) |
+| the action `list` reads the `#[query]` parameter `nocache` twice, or under a name zeste reads itself (on a view: no_cache, nocache, and lang with the feature `i18n`): give it another with `#[query(name = "…")]` | the same, on a [view](views.md#names), which reads fewer names |
+| `Figures` reads two query parameters named `nocache`: among its `parameters(..)` and zeste's own on a view (no_cache, nocache, and lang with the feature `i18n`) | one name, one parameter |
 | the query string is the parameter named `params`: name it so (or `_params`) | an action reads the whole query string through a parameter named `params` |
 | `TagResource` reads the parameters `TagParams` without listing them | add `parameters(TagParams)` to `#[resource]` ([Parameters](parameters.md)) |
 | `TagResource` reads the parameters [`SafeDelete`](api:zeste::api::delete::SafeDelete) without listing them | the same, for the parameters a hook or a behaviour reads |

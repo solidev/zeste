@@ -3,13 +3,22 @@
 use std::fmt::Debug;
 
 /// The SQL of an example, in out/NAME.sql: the statement, then its
-/// parameters, or the error that refused it.
+/// parameters and the settings it carries, or the error that refused it.
 pub fn sql<E: Debug>(name: &str, sql: Result<zeste::query::Sql, E>) {
     let text = match sql {
-        Ok(sql) => format!("{}\n-- params: {:?}\n", sql.text, sql.params),
+        Ok(sql) => {
+            let set = settings(&sql);
+            format!("{}\n-- params: {:?}\n{set}", sql.text, sql.params)
+        }
         Err(e) => format!("-- refused: {e:?}\n"),
     };
     write(name, "sql", &text);
+}
+
+/// The settings a statement carries, a line each.
+fn settings(sql: &zeste::query::Sql) -> String {
+    let line = |(name, value): &(&str, String)| format!("-- SET LOCAL {name} = '{value}'\n");
+    sql.settings.iter().map(line).collect()
 }
 
 /// What an example read, in out/NAME.txt, one value a line.
@@ -65,7 +74,8 @@ fn from_clause<E: std::fmt::Display>(name: &str, sql: Result<zeste::query::Sql, 
             if lines.is_empty() {
                 lines.push("-- no WHERE".to_owned());
             }
-            format!("{}\n-- params: {:?}\n", lines.join("\n"), sql.params)
+            let (text, set) = (lines.join("\n"), settings(&sql));
+            format!("{text}\n-- params: {:?}\n{set}", sql.params)
         }
         Err(e) => format!("-- refused: {e}\n"),
     };

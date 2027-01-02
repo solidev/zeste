@@ -8,6 +8,7 @@
 //! - `connect.rs`: making a `Db` (a pool, a test's schema, a pinned
 //!   connection) and its views under another name or read-only;
 //! - `tx.rs`: [`Tx`], a transaction, and [`Db::begin`];
+//! - `limit.rs`: a limit of time on each statement, [`Db::within`];
 //! - `read.rs`: the rows of a query as models, partial models, tuples, a
 //!   count;
 //! - `write.rs`: updates, inserts, deletes and hand-written statements.
@@ -25,6 +26,7 @@ pub mod fixtures;
 pub mod geo;
 mod id;
 pub mod inspect;
+mod limit;
 mod listen;
 mod loaders;
 mod locals;
@@ -67,6 +69,8 @@ pub use nested::{NestedRow, Nests};
 pub use partial::{Partial, PartialModel};
 pub use read::{Batches, Chunks, Rows};
 pub use recording::{Recording, record};
+#[doc(hidden)]
+pub use row::Reads;
 pub use row::{FromColumn, FromPartialRow, FromRow, Row, get};
 
 use crate::Error;
@@ -89,6 +93,8 @@ pub struct Db {
     recording: Option<Recording>,
     /// What its transactions start with ([`Db::with_locals`]).
     locals: Option<Arc<Locals>>,
+    /// How long each of its statements may take ([`Db::within`]).
+    limit: Option<std::time::Duration>,
 }
 
 /// What a statement is, for its observers.
@@ -304,9 +310,36 @@ impl Db {
         }
     }
 
+    /// Runs a rendered statement under the settings it carries.
     async fn run(&self, sql: &Sql, info: Info) -> Result<Vec<Row>, Error> {
+        self.under(&sql.settings, async |db: &Db| db.run_text(sql, info).await)
+            .await
+    }
+
+    /// `body` under a statement's settings: set for the transaction open,
+    /// or for one of its own.
+    async fn under<T>(
+        &self,
+        settings: &[(&'static str, String)],
+        body: impl AsyncFnOnce(&Db) -> Result<T, Error>,
+    ) -> Result<T, Error> {
+        if settings.is_empty() {
+            return body(self).await;
+        }
+        let set = async |db: &Db| {
+            set_local(db, settings).await?;
+            body(db).await
+        };
+        match self.in_transaction() && self.limit.is_none() {
+            true => set(self).await,
+            false => self.wrapped(set).await,
+        }
+    }
+
+    /// Runs its text and its parameters, its settings left to the caller.
+    async fn run_text(&self, sql: &Sql, info: Info) -> Result<Vec<Row>, Error> {
         if self.wraps(info.kind.writes()) {
-            return Box::pin(self.wrapped(async |db: &Db| db.run(sql, info).await)).await;
+            return Box::pin(self.wrapped(async |db: &Db| db.run_text(sql, info).await)).await;
         }
         let started = Instant::now();
         let result = self.run_unreported(sql).await;
@@ -333,14 +366,15 @@ impl Db {
         values.iter().map(Param).collect()
     }
 
-    /// Does a write (`writes`) run in a transaction of its own, so that it
-    /// starts with this `Db`'s locals?
+    /// Does a statement run in a transaction of its own (a savepoint in
+    /// one open)? Under a limit, so that the limit ends with it; a write
+    /// (`writes`), so that it starts with this `Db`'s locals.
     fn wraps(&self, writes: bool) -> bool {
-        writes && self.locals.is_some() && !self.in_transaction()
+        self.limit.is_some() || (writes && self.locals.is_some() && !self.in_transaction())
     }
 
-    /// `body` in a transaction of its own (which starts with the locals),
-    /// committed when it succeeds.
+    /// `body` in a transaction of its own (which starts with the locals
+    /// and the limit), committed when it succeeds.
     async fn wrapped<T>(
         &self,
         body: impl AsyncFnOnce(&Db) -> Result<T, Error>,
@@ -363,32 +397,22 @@ impl Db {
     }
 
     async fn select(&self, select: &Select, info: Info) -> Result<Vec<Row>, Error> {
-        let sql = select.render(&Postgres)?;
-        match select.settings() {
-            [] => self.run(&sql, info).await,
-            settings if self.in_transaction() => {
-                set_local(self, settings).await?;
-                self.run(&sql, info).await
-            }
-            settings => {
-                let body = async |db: &Db| {
-                    set_local(db, settings).await?;
-                    db.run(&sql, info).await
-                };
-                self.wrapped(body).await
-            }
-        }
+        self.run(&select.render(&Postgres)?, info).await
     }
 }
 
-/// A read's own settings (`.vector_scan(..)`), for its transaction alone:
+/// A statement's own settings (`.vector_scan(..)`, `.similar_to(..)`), for
+/// its transaction alone:
 /// `set_config(name, value, true)` is `SET LOCAL`, its value a parameter.
 async fn set_local(db: &Db, settings: &[(&'static str, String)]) -> Result<(), Error> {
     for (name, value) in settings {
         let params = [Value::Text((*name).to_owned()), Value::Text(value.clone())];
-        let _: Vec<(String,)> = db
-            .query_sql("SELECT set_config($1, $2, true)", &params)
-            .await?;
+        let set = Sql {
+            text: "SELECT set_config($1, $2, true)".to_owned(),
+            params: params.into(),
+            settings: Vec::new(),
+        };
+        db.run_text(&set, Info::RAW).await?;
     }
     Ok(())
 }

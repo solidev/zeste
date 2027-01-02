@@ -5,7 +5,7 @@
 //! Every typed query ([`Query`], [`Union`], [`Cte`]'s rows) is a `Select`
 //! inside; the typing is what the outer types add.
 
-use super::{Cte, CteRef};
+use super::{Cte, CteRef, Found};
 use crate::dialect::Dialect;
 use crate::error::Error;
 use crate::expr::{Cond, Expr};
@@ -39,6 +39,9 @@ pub(crate) enum Source {
         select: Box<Select>,
         alias: String,
     },
+    /// The rows another query found, read as the model's table: its CTE
+    /// `found` ([`Query::found_first`](crate::Query::found_first)).
+    Found(Found),
 }
 
 /// Explicitly written join (to a CTE or a link table). Joins along
@@ -77,6 +80,9 @@ pub struct Select {
     /// Settings of the server for this read alone (`SET LOCAL`, in the
     /// read's transaction): a vector index's scan (`.vector_scan(..)`).
     pub(crate) settings: Vec<(&'static str, String)>,
+    /// Its rows found, then ordered and cut
+    /// ([`Query::found_first`](crate::Query::found_first)).
+    pub(crate) found_first: bool,
 }
 
 impl Select {
@@ -107,6 +113,7 @@ impl Select {
             lock: None,
             distinct_on: Vec::new(),
             settings: Vec::new(),
+            found_first: false,
         }
     }
 

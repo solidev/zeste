@@ -34,6 +34,7 @@ in zeste. Each line links to the page that explains it.
 | `Cast("x", FloatField())` | [`.cast::<f64>()`](api:zeste::query::Path::cast) | [Expressions](expressions.md) |
 | `__year=2030`, `ExtractMonth`, `TruncMonth`, `__date` | [`.year().eq(2030)`](api:zeste::query::Path::year), [`.month()`](api:zeste::query::Path::month), [`.trunc(Unit::Month)`](api:zeste::query::Path::trunc), [`.date()`](api:zeste::query::Path::date) | [Dates and times](dates.md) |
 | `.annotate(n=Count("wagons"))` | [`Train::wagons().count()`](api:zeste::query::Prefix::count) in a `select`, a filter or an order | [Aggregates](aggregates.md) |
+| `for t in trains.annotate(n=…)`: the objects and the value | [`db.rows(&trains.also(Train::wagons().count()))`](api:zeste::query::Query::also): a `Vec<(Train, i64)>` | [Selecting](selecting.md#also) |
 | `Count("wagons", filter=Q(…))` | [`Train::wagons().filter(\|w\| …).count()`](api:zeste::query::Related::count) | [Aggregates](aggregates.md) |
 | `Count("id", filter=Q(…))` of the query's rows | [`func::count().filter(cond)`](api:zeste::query::Aggregate::filter) | [Aggregates](aggregates.md#a-filter-on-the-query-s-aggregates) |
 | `.aggregate(Sum("capacity"))` | [`.select(func::sum(Wagon::capacity()))`](api:zeste::query::func::sum) | [Aggregates](aggregates.md#over-the-whole-query) |
@@ -182,7 +183,9 @@ one, for a helper that takes nullable columns.
 | [`exclude(cond)`](api:zeste::query::Query::exclude) | keeps the rows where `cond` is false or unknown ([Relations](relations.md#exclude-and-not)) |
 | [`order_by(items)`](api:zeste::query::Query::order_by), [`reorder(items)`](api:zeste::query::Query::reorder) | adds to the order; replaces it ([Ordering](ordering.md)) |
 | [`limit(n)`](api:zeste::query::Query::limit), [`offset(n)`](api:zeste::query::Query::offset) | the page |
+| [`found_first()`](api:zeste::query::Query::found_first) | the page's rows found by the filters first, then sorted ([a filter that keeps few rows](../pagination.md#walk)) |
 | [`select(columns)`](api:zeste::query::Query::select) | what is read: a path, an expression, a tuple of up to twelve, or a `Row`'s `columns()`; the query becomes a [`Query<M, (…)>`](api:zeste::query::Query) (or `Query<M, StationSheet>`) whose rows are held to the columns ([Selecting](selecting.md)) |
+| [`also(columns)`](api:zeste::query::Query::also) | the model and these values beside it: rows of `(M, value)`, or `(M, (a, b))` ([Selecting](selecting.md#also)) |
 | [`extra(EXTRA, value)`](api:zeste::query::Query::extra) | a value beside the model's columns; [`const EXTRA: Extra<T> = Extra::new("name")`](api:zeste::query::Extra::new), read with [`EXTRA.value()`](api:zeste::query::Extra::value), a union of branches with [`EXTRA.union([...])`](api:zeste::query::Extra::union) ([CTEs and unions](ctes-and-unions.md#telling-the-branches-apart-extra)) |
 | [`group_by(keys)`](api:zeste::query::Query::group_by), [`having(cond)`](api:zeste::query::Query::having) | a grouped query |
 | [`union(q)`](api:zeste::query::Query::union), [`union_all(q)`](api:zeste::query::Query::union_all) | the rows of both queries: two queries of the model's rows give a query of the model; two that select the same columns (of any models) give a [`Union<Out>`](api:zeste::query::Union), read as `Out`, with `union`, `union_all`, `filter`, `order_by`, `limit`, `offset`, and `c()` for a row's columns ([Unions](ctes-and-unions.md#unions)) |
@@ -260,7 +263,7 @@ row, `{Row}Columns`, its columns read from a CTE (`cte.c()`).
 | [`Update::<M>::new()`](api:zeste::query::Update::new) | [`set(path, v)`](api:zeste::query::Update::set), [`filter(cond)`](api:zeste::query::Update::filter) (through relations too), [`to_sql()`](api:zeste::query::Update::to_sql); [`sets("col")`](api:zeste::query::Update::sets), [`literal("col")`](api:zeste::query::Update::literal), [`without("col")`](api:zeste::query::Update::without), [`is_empty()`](api:zeste::query::Update::is_empty); refused without a filter |
 | [`Delete::<M>::new()`](api:zeste::query::Delete::new) | [`filter(cond)`](api:zeste::query::Delete::filter) (through relations too), [`to_sql()`](api:zeste::query::Delete::to_sql); refused without a filter |
 
-A refusal of the database is an [`Error::Database`](api:zeste::db::Error::Database); [`error.constraint()`](api:zeste::db::Error::constraint) answers [`Some((Constraint::Unique, name))`](api:zeste::db::Constraint::Unique) (or `ForeignKey`, `NotNull`, `Check`), [`error.sql_state()`](api:zeste::db::Error::sql_state) its code and message.
+A refusal of the database is an [`Error::Database`](api:zeste::db::Error::Database); [`error.constraint()`](api:zeste::db::Error::constraint) answers [`Some((Constraint::Unique, name))`](api:zeste::db::Constraint::Unique) (or `ForeignKey`, `NotNull`, `Check`), [`error.sql_state()`](api:zeste::db::Error::sql_state) its code and message, [`error.is_timeout()`](api:zeste::db::Error::is_timeout) whether it passed its limit of time ([`db.within(limit)`](api:zeste::db::Db::within)).
 
 ## CTEs
 

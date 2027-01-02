@@ -230,7 +230,9 @@ not a parameter silently ignored, nor one the document forgets.
   among the resource's filters, its `parameters(..)`, its behaviours'
   parameters, and zeste's own names: `page`, `page_size`, `ordering`,
   `search`, `fields`, `omit`, `include`, `format`, `export`, `no_cache`,
-  `nocache`, and `lang` with the feature `i18n`. The error names it.
+  `nocache`, and `lang` with the feature `i18n`. The error names it. A
+  [view](views.md#names) has no list: only `no_cache`, `nocache` and
+  `lang` are zeste's there.
 - **A parameter read by its name.** `ctx.params.get("x")` does not
   compile. The methods that read the query string by name belong to a
   trait that only zeste's own crates import (`zeste::__private::RawParams`).

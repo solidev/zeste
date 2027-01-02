@@ -25,6 +25,7 @@ sample's data, and the SQL shown is the SQL zeste sent.
 | [Sub-queries](subqueries.md) | `EXISTS`, correlated values, `IN (SELECT …)` | `Exists`, `Subquery`, `OuterRef` |
 | [Loading related rows](loading.md) | the relations of a page, one query each | `prefetch_related()` |
 | [Writing rows](writing.md) | [`Insert`](api:zeste::query::Insert), [`Update`](api:zeste::query::Update), [`Delete`](api:zeste::query::Delete), links | `create()`, `update()`, `delete()`, `add()` |
+| [Replacing a table while it is read](replacing.md) | a new table built beside, `Db::connect_with_schema`, the swap | SQL in a management command |
 | [Trees](trees.md) | recursive walks: subtrees, ancestors, paths | `django-mptt`, `django-treebeard` |
 | [CTEs and unions](ctes-and-unions.md) | `WITH`, `WITH RECURSIVE`, `UNION` | `union()` |
 | [Transactions and locks](transactions.md) | `begin`, `commit`, `for_update` | `atomic()`, `select_for_update()` |

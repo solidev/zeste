@@ -4,6 +4,7 @@
 
 use std::marker::PhantomData;
 
+use super::also::Whole;
 use super::{Query, Select};
 use crate::path::{ReadsRow, Untyped};
 
@@ -160,17 +161,22 @@ impl<A, B, C, D, E, F, G, H, I, J, K, L> Output for (A, B, C, D, E, F, G, H, I, 
     note = "leave the rows' type out (`let rows = db.rows(&query).await?`): the query says it"
 )]
 pub trait Readable<R> {
+    /// How a row is read: whole, or a model and values beside it.
+    #[doc(hidden)]
+    type Shape;
     /// The query read.
     fn as_select(&self) -> &Select;
 }
 
 impl<R> Readable<R> for Select {
+    type Shape = Whole;
     fn as_select(&self) -> &Select {
         self
     }
 }
 
 impl<Out, R: ReadsRow<Out>> Readable<R> for Selected<Out> {
+    type Shape = Whole;
     fn as_select(&self) -> &Select {
         &self.select
     }
@@ -180,6 +186,7 @@ impl<Out, R: ReadsRow<Out>> Readable<R> for Selected<Out> {
 /// written: `db.rows(&query)` is a `Vec<Out>`, each element a `T` or, for
 /// a value that may be null, an `Option<T>`.
 impl<M, A> Readable<(A,)> for Query<M, (A,)> {
+    type Shape = Whole;
     fn as_select(&self) -> &Select {
         &self.select
     }
@@ -188,6 +195,7 @@ impl<M, A> Readable<(A,)> for Query<M, (A,)> {
 macro_rules! readable_query {
     ($($name:ident),+) => {
         impl<M, $($name),+> Readable<($($name,)+)> for Query<M, ($($name,)+)> {
+            type Shape = Whole;
             fn as_select(&self) -> &Select {
                 &self.select
             }

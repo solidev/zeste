@@ -285,7 +285,7 @@ resource's base query; a union of the model's rows is.
 ### Telling the branches apart: `Extra` {#telling-the-branches-apart-extra}
 
 To know which branch a row came from, give each branch a value of an
-[extra](selecting.md#values-beside-the-models-columns-extra). The extra
+[extra](selecting.md#extra). The extra
 makes the union itself: `SCORE.union([...])` takes the branches, each
 with its value, so that every branch has the extra by construction.
 

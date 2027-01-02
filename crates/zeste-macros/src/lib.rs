@@ -47,6 +47,7 @@ mod throttle;
 mod translate;
 mod util;
 mod view;
+mod walk;
 
 use proc_macro::TokenStream;
 
@@ -645,7 +646,8 @@ pub fn derive_sse_events(input: TokenStream) -> TokenStream {
 ///   `#[actions]`; `page_size`, `max_page_size` and `ignore_unknown_fields`
 ///   change the defaults; `pagination` is `pages`, `limit_offset`,
 ///   `cursor` or `none` (a bare array, with `max_rows = N`, the most rows
-///   it answers), `count` `exact`, `estimate` or `none`.
+///   it answers), `count` `exact`, `estimate` or `none`; `walk = "300ms"`
+///   is how long a page may be looked for along the index of its order.
 /// - `#[rule(who, actions(..), mode = ..)]`, in order, the first accepting
 ///   rule wins. `who` is `anyone`, `authenticated`, `staff`, `superuser` or
 ///   `group("pattern", ..)`. Without `actions(..)` the rule covers every

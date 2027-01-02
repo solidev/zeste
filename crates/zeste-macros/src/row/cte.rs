@@ -145,6 +145,7 @@ pub(super) fn without_model(row: &RowDef) -> TokenStream {
         }
 
         impl<__M: #q::Model> #q::Readable<#name> for #q::Query<__M, #name> {
+            type Shape = #q::Whole;
             fn as_select(&self) -> &#q::Select {
                 #q::Query::as_select(self)
             }

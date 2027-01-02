@@ -209,6 +209,18 @@ pub enum Cond {
     Const(bool),
     /// An expression that is itself true or false (`a @@ b`).
     Expr(Expr),
+    /// `text` is similar to `to`, by trigrams, from `threshold` on (0 to
+    /// 1): `text % to AND similarity(text, to) >= threshold`. The first
+    /// term is an index's; it reads its threshold from a setting, which
+    /// the statement carries ([`Sql::settings`](crate::Sql::settings)).
+    Similar {
+        /// The text searched.
+        text: Expr,
+        /// The text it is compared with.
+        to: Expr,
+        /// How close they are at least.
+        threshold: f32,
+    },
 }
 
 impl Cond {
@@ -370,6 +382,10 @@ fn cond_tables(cond: &Cond, out: &mut Vec<&'static str>) -> Option<()> {
         Cond::Cmp(a, _, b) => {
             expr_tables(a, out)?;
             expr_tables(b, out)?;
+        }
+        Cond::Similar { text, to, .. } => {
+            expr_tables(text, out)?;
+            expr_tables(to, out)?;
         }
         Cond::In(e, values) => {
             expr_tables(e, out)?;

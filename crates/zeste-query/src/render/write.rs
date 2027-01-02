@@ -36,11 +36,7 @@ pub(crate) fn render_update(
              with `.filter(Cond::Const(true))`"
         )));
     }
-    let mut r = Renderer {
-        d: dialect,
-        params: Vec::new(),
-        scopes: Vec::new(),
-    };
+    let mut r = Renderer::new(dialect);
     let alias = "t0".to_owned();
     let filter = desugar(Cond::And(filters.to_vec()), table)?;
     r.scopes.push(Scope {
@@ -78,10 +74,7 @@ pub(crate) fn render_update(
         r.q(&alias),
         assignments.join(", "),
     );
-    Ok(Written::Sql(Sql {
-        text,
-        params: r.params,
-    }))
+    Ok(Written::Sql(r.into_sql(text)))
 }
 
 /// An update or a delete, rendered; or why it could not be as it is.
@@ -131,11 +124,7 @@ pub(crate) fn render_insert(
     returned: Returned<'_>,
     dialect: &dyn Dialect,
 ) -> Result<Sql, Error> {
-    let mut r = Renderer {
-        d: dialect,
-        params: Vec::new(),
-        scopes: Vec::new(),
-    };
+    let mut r = Renderer::new(dialect);
     let mut columns = Vec::new();
     let mut rendered = Vec::new();
     for (column, value) in values {
@@ -164,10 +153,7 @@ pub(crate) fn render_insert(
         r.q(table),
         r.returning(returned)
     );
-    Ok(Sql {
-        text,
-        params: r.params,
-    })
+    Ok(r.into_sql(text))
 }
 
 impl Renderer<'_> {
@@ -196,11 +182,7 @@ pub(crate) fn render_delete(
              `.filter(Cond::Const(true))`"
         )));
     }
-    let mut r = Renderer {
-        d: dialect,
-        params: Vec::new(),
-        scopes: Vec::new(),
-    };
+    let mut r = Renderer::new(dialect);
     let alias = "t0".to_owned();
     let filter = desugar(Cond::And(filters.to_vec()), table)?;
     r.scopes.push(Scope {
@@ -226,8 +208,5 @@ pub(crate) fn render_delete(
         r.q(table),
         r.q(&alias)
     );
-    Ok(Written::Sql(Sql {
-        text,
-        params: r.params,
-    }))
+    Ok(Written::Sql(r.into_sql(text)))
 }

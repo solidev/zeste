@@ -148,7 +148,8 @@ A `#[query]` parameter cannot take a name zeste reads itself (`page`,
 `page_size`, `ordering`, `search`, `fields`, `omit`, `include`, `format`,
 `export`, `no_cache`, `nocache`, and `lang` with the feature `i18n`),
 nor be read twice: give it another
-with `#[query(name = "…")]`.
+with `#[query(name = "…")]`. On a [view](views.md#names), only `no_cache`,
+`nocache` and `lang` are zeste's.
 
 ### Query parameters
 

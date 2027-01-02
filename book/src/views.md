@@ -131,6 +131,28 @@ segments in the same way ([Actions](actions.md#segments)).
 In the OpenAPI document, a segment is a parameter `in: path`, with its
 type's schema.
 
+## The names of its parameters {#names}
+
+An action of a view reads its query string by `#[query]` arguments, or
+by the structs of its [`parameters(..)`](parameters.md). Any name is
+allowed, those a resource's list reads included: a view has no list, no
+serializer whose `fields` are chosen, no export.
+
+```rust,ignore
+{{#include ../../crates/zeste/tests/view_names.rs:view}}
+```
+
+So an API kept as it was, `?search=…&page_size=…`, is declared, checked
+and documented like any other. Three names stay zeste's on every route:
+`no_cache` and `nocache`, by which a request goes round the
+[cache](cache.md), and `lang` with the feature `i18n`. A parameter named
+so does not compile.
+
+An action that pages its rows with [`ctx.paginate`](pagination.md#paginate)
+reads `page` and `page_size` (or `limit` and `offset`, or `cursor`)
+itself. Declared among the action's parameters, they are in its document
+too.
+
 ## Who may call it
 
 A view's rules are a resource's: who may run which action, the first

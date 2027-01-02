@@ -78,6 +78,7 @@ impl Db {
             observers: Arc::default(),
             recording: None,
             locals: None,
+            limit: None,
         })
     }
 
@@ -142,6 +143,7 @@ impl Db {
             observers: Arc::default(),
             recording: None,
             locals: None,
+            limit: None,
         })
     }
 
@@ -149,15 +151,12 @@ impl Db {
     /// (`#[model(database = "…")]`). Without it a `Db` is `default`.
     pub fn named(&self, name: &str) -> Db {
         Db {
-            conn: self.conn.clone(),
             role: Arc::new(Role {
                 database: name.to_owned(),
                 read_only: self.role.read_only,
                 config: self.role.config.clone(),
             }),
-            observers: self.observers.clone(),
-            recording: self.recording.clone(),
-            locals: self.locals.clone(),
+            ..self.clone()
         }
     }
 
@@ -165,15 +164,12 @@ impl Db {
     /// or a database the application only reads.
     pub fn read_only(&self) -> Db {
         Db {
-            conn: self.conn.clone(),
             role: Arc::new(Role {
                 database: self.role.database.clone(),
                 read_only: true,
                 config: self.role.config.clone(),
             }),
-            observers: self.observers.clone(),
-            recording: self.recording.clone(),
-            locals: self.locals.clone(),
+            ..self.clone()
         }
     }
 

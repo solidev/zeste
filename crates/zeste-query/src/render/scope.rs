@@ -108,6 +108,10 @@ pub(super) fn mark_required(cond: &Cond, scope: &mut Scope) {
             direct(a);
             direct(b);
         }
+        Cond::Similar { text, to, .. } => {
+            direct(text);
+            direct(to);
+        }
         Cond::In(e, _) | Cond::InSub(e, _) | Cond::IsNull(e, false) => direct(e),
         Cond::And(parts) => {
             for p in parts {

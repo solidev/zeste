@@ -554,3 +554,48 @@
 //! pub struct Dashboard;
 //! // error: an empty title: leave it out, and zeste makes one from the path
 //! ```
+//!
+//! A name zeste reads on every route, a view's included:
+//!
+//! ```compile_fail
+//! # use zeste::prelude::*;
+//! # use zeste::{View, actions};
+//! # use zeste::api::{ApiError, Ctx};
+//! #[derive(View)]
+//! #[view(path = "figures")]
+//! #[rule(anyone)]
+//! pub struct Figures;
+//!
+//! #[actions]
+//! impl Figures {
+//!     #[action(GET)]
+//!     pub async fn list(_ctx: &Ctx, #[query] nocache: Option<bool>) -> Result<bool, ApiError> {
+//!         Ok(nocache.is_some())
+//!     }
+//! }
+//! // error: the action `list` reads the `#[query]` parameter `nocache` twice, or under a name zeste reads itself (on a view: no_cache, nocache, and lang with the feature `i18n`): give it another with `#[query(name = "…")]`
+//! ```
+//!
+//! The same in its `parameters(..)`:
+//!
+//! ```compile_fail
+//! # use zeste::prelude::*;
+//! # use zeste::{Parameters, View, actions};
+//! # use zeste::api::{ApiError, Ctx};
+//! #[derive(Debug, Parameters)]
+//! pub struct Fresh { pub nocache: Option<bool> }
+//!
+//! #[derive(View)]
+//! #[view(path = "figures", parameters(Fresh))]
+//! #[rule(anyone)]
+//! pub struct Figures;
+//!
+//! #[actions]
+//! impl Figures {
+//!     #[action(GET)]
+//!     pub async fn list(ctx: &Ctx) -> Result<bool, ApiError> {
+//!         Ok(ctx.parameters::<Fresh>().nocache.is_some())
+//!     }
+//! }
+//! // error: `Figures` reads two query parameters named `nocache`: among its `parameters(..)` and zeste's own on a view (no_cache, nocache, and lang with the feature `i18n`)
+//! ```

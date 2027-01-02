@@ -152,9 +152,7 @@ impl ApiError {
             ApiError::Forbidden => 403,
             ApiError::NotFound => 404,
             ApiError::MethodNotAllowed(_) => 405,
-            // No connection to the database in time: the server is busy,
-            // not wrong; a client may try again.
-            ApiError::Database(zeste_db::Error::Pool(_)) => 503,
+            ApiError::Database(e) if busy(e) => 503,
             ApiError::Database(_) | ApiError::Internal(_) => 500,
             ApiError::Response(status, _) => *status,
         }
@@ -182,7 +180,7 @@ impl ApiError {
                 tracing::error!(target: "zeste::error", error = %e, "request failed");
                 detail(Msg::Internal)
             }
-            ApiError::Database(e @ zeste_db::Error::Pool(_)) => {
+            ApiError::Database(e) if busy(e) => {
                 tracing::error!(target: "zeste::error", error = %e, "request failed");
                 detail(Msg::Unavailable)
             }
@@ -192,6 +190,13 @@ impl ApiError {
             }
         }
     }
+}
+
+/// No connection to the database in time, or a statement ended past its
+/// limit of time ([`zeste_db::Db::within`]): the server is busy, not wrong;
+/// a client may try again, or ask for less.
+fn busy(e: &zeste_db::Error) -> bool {
+    matches!(e, zeste_db::Error::Pool(_)) || e.is_timeout()
 }
 
 /// A body of zeste's own written in `lang`: a refused deletion's

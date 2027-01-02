@@ -4,6 +4,7 @@
 //! page set's list page runs, and what a function page calls.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use zeste::db::{FromPartialRow, FromRow};
 use zeste::query::{Expr, Keyed, Operand, OrderItem, Query, Typed};
@@ -132,6 +133,14 @@ impl<'a, M: Send + 'static, L: SiteLanguage> Listing<'a, M, L> {
     pub fn size(mut self, size: u64) -> Self {
         self.config.size = size;
         self.config.max_size = self.config.max_size.max(size);
+        self
+    }
+
+    /// How long the page may be looked for along the index of its order:
+    /// past it, its rows are found first, then sorted (a resource's
+    /// `walk`). `None`, the default: as long as it takes.
+    pub fn walk(mut self, limit: impl Into<Option<Duration>>) -> Self {
+        self.config.walk = limit.into();
         self
     }
 

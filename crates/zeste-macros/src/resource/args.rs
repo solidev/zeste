@@ -56,16 +56,8 @@ impl ResourceArgs {
             self.similar = Some(super::similar::parse(meta)?);
         } else if key("semantic") {
             self.semantic = Some(super::similar::parse(meta)?);
-        } else if key("page_size") {
-            self.page_size = Some(meta.value()?.parse()?);
-        } else if key("max_page_size") {
-            self.max_page_size = Some(meta.value()?.parse()?);
-        } else if key("max_rows") {
-            self.max_rows = Some(meta.value()?.parse()?);
-        } else if key("pagination") {
-            self.pagination = Some(one_of(meta, "pagination", &PAGINATIONS)?);
-        } else if key("count") {
-            self.count = Some(one_of(meta, "count", &COUNTS)?);
+        } else if self.paging(meta)? {
+            // Read: a key of the list's pages.
         } else if key("throttle") {
             self.throttle = Some(crate::throttle::parse(meta)?);
         } else if key("body_limit") {
@@ -93,12 +85,34 @@ impl ResourceArgs {
             return Err(meta.error(
                 "unknown key: expected `model`, `path`, `out`, `filters`, `input`, \
                  `delete`, `without(..)`, `hooks`, `hooks_write(..)`, `mode`, `query`, `actions`, `actions(..)`, `page_size`, `max_page_size`, \
-                 `pagination`, `max_rows`, `count`, `throttle(..)`, `body_limit`, `nested(..)`, `flat`, \
+                 `pagination`, `max_rows`, `walk`, `count`, `throttle(..)`, `body_limit`, `nested(..)`, `flat`, \
                  `ignore_unknown_fields`, `lookup`, `options`, `behaviours`, `exports`, `parameters`, \
                  `similar(..)`, `semantic(..)`, `title` or `one`",
             ));
         }
         Ok(())
+    }
+
+    /// A key of the list's pages: `true` when `meta` is one, read.
+    fn paging(&mut self, meta: &ParseNestedMeta) -> Result<bool> {
+        let key = |name: &str| meta.path.is_ident(name);
+        if key("page_size") {
+            self.page_size = Some(meta.value()?.parse()?);
+        } else if key("max_page_size") {
+            self.max_page_size = Some(meta.value()?.parse()?);
+        } else if key("max_rows") {
+            self.max_rows = Some(meta.value()?.parse()?);
+        } else if key("walk") {
+            let lit: syn::LitStr = meta.value()?.parse()?;
+            self.walk = Some((crate::walk::parse(&lit)?, lit.span()));
+        } else if key("pagination") {
+            self.pagination = Some(one_of(meta, "pagination", &PAGINATIONS)?);
+        } else if key("count") {
+            self.count = Some(one_of(meta, "count", &COUNTS)?);
+        } else {
+            return Ok(false);
+        }
+        Ok(true)
     }
 
     /// `actions`, its anonymous block, or `actions(Scans, ..)`, its

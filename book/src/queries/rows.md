@@ -13,6 +13,9 @@ answer](../actions.md#what-it-answers).
 > nothing says their types. A `Row` is the struct `values()` would be,
 > checked when the code compiles.
 
+To read a whole model and a few values beside it, neither is needed:
+[`also`](selecting.md#also).
+
 ## A first row {#rows-with-names}
 
 Here, a station's sheet of thirteen columns, one more than a tuple
@@ -46,7 +49,7 @@ grouped and counted after its `select` as before.
 | --- | --- |
 | nothing | the model's column of the field's name: `code` is `Station::code()` |
 | `#[row(from = region.name)]` | a path from the model: `Station::region().name()` |
-| `#[row(expr = Station::departures().count())]` | any expression: an [aggregate](aggregates.md), an [extra](selecting.md#values-beside-the-models-columns-extra), a [sub-query](subqueries.md), a [tree's](trees.md) depth |
+| `#[row(expr = Station::departures().count())]` | any expression: an [aggregate](aggregates.md), an [extra](selecting.md#extra), a [sub-query](subqueries.md), a [tree's](trees.md) depth |
 | `#[row(expr = \|s\| s.arrivals().count())]` | the same, as a closure on the model's path (`StationPath`) |
 | `#[row(skip)]` | none: the field is not read (below) |
 | `#[row(hidden)]` | its column, as without it: read, but not sent nor described ([below](#hidden)) |

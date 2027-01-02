@@ -1,0 +1,3 @@
+("Brest", ("Finistère", 1))
+("Milano Centrale", ("Italia", 0))
+("Paris Montparnasse", ("France", 2))

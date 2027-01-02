@@ -16,6 +16,7 @@ use serde_json::json;
 use zeste_db::{FromPartialRow, FromRow, Row};
 use zeste_query::{Cond, Expr, Keyed, Model, Op, OrderItem, Query, SelectItem, Value};
 
+use super::walk::Walk;
 use super::{CURSOR_PARAM, CursorNav};
 use crate::auth::Ctx;
 use crate::error::ApiError;
@@ -95,6 +96,7 @@ pub(super) async fn cursor_page<M>(
     ordering: &str,
     size: u64,
     columns: Option<&[&'static str]>,
+    walk: Walk,
 ) -> Result<(CursorNav, Vec<M>), ApiError>
 where
     M: Keyed + FromRow + FromPartialRow + Send + Sync,
@@ -117,11 +119,15 @@ where
             alias: None,
         })
         .collect();
-    let mut rows = ctx
-        .db
-        .all_then(&page, columns, then)
-        .await
-        .map_err(|e| read_error(e, cursor.as_ref()))?;
+    let first = walk.first(&ctx.db);
+    let rows = match first.all_then(&page, columns, then.clone()).await {
+        Err(failed) => match walk.again(&failed, page) {
+            Some(page) => ctx.db.all_then(&page, columns, then).await,
+            None => Err(failed),
+        },
+        rows => rows,
+    };
+    let mut rows = rows.map_err(|e| read_error(e, cursor.as_ref()))?;
     let more = rows.len() as u64 > size;
     rows.truncate(size as usize);
     if way == Way::Before {

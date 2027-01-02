@@ -129,9 +129,18 @@ fn count(resource: &ResourceDef) -> Result<()> {
 
 /// `pagination = none` says how many rows at most (`max_rows`); `max_rows`
 /// is for it, or for the application's default (which `zeste check` sees):
-/// not with another pagination said.
+/// not with another pagination said. `walk` is for pages.
 fn unpaged(resource: &ResourceDef) -> Result<()> {
     let args = &resource.args;
+    if let (Some(mode), Some((_, span))) = (&args.pagination, &args.walk)
+        && mode == "none"
+    {
+        return Err(Error::new(
+            *span,
+            "`walk` is how long a page is looked for, and this list has no pages: remove \
+             `walk`, or give it a pagination",
+        ));
+    }
     match (&args.pagination, &args.max_rows) {
         (Some(mode), None) if mode == "none" => Err(Error::new(
             mode.span(),

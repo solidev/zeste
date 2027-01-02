@@ -21,7 +21,8 @@ that is not here: <https://github.com/solidev/zeste/issues>.
 - `distinct()`, `COUNT(DISTINCT ..)`, `string_agg(DISTINCT ..)` and another order than the value's.
 - `array_append` and `array_remove` in an update; setting one key of a JSON column (`jsonb_set`).
 - Hooks on the links of a many-to-many relation (`linked`, `unlinked`): `db.link` and `db.unlink` run none.
-- Trigram's operator `%` and its threshold; a lookup whose term is an expression.
+- A lookup whose term is an expression.
+- `COPY` from a model's objects; `bulk_restore` spends half its time building its statements, and needs the key's index.
 - On geometries: `overlaps`, `touches`, `crosses`, `disjoint`.
 - Vectors: `sparsevec`, `bit`.
 - `to_tsvector` and `setweight` as typed expressions.

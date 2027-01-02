@@ -18,11 +18,7 @@ pub(crate) fn render_update_many(
             "bulk update of `{table}` sets no column"
         )));
     }
-    let mut r = Renderer {
-        d: dialect,
-        params: Vec::new(),
-        scopes: Vec::new(),
-    };
+    let mut r = Renderer::new(dialect);
     let all: Vec<ArrayColumn> = std::iter::once(key.clone())
         .chain(columns.iter().cloned())
         .collect();
@@ -39,8 +35,5 @@ pub(crate) fn render_update_many(
         names = names.join(", "),
         key = r.q(key.name),
     );
-    Ok(Sql {
-        text,
-        params: r.params,
-    })
+    Ok(r.into_sql(text))
 }

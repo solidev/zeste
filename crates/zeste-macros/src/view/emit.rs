@@ -170,14 +170,13 @@ impl ViewDef {
             .map(|p| quote!(impl #api::Declares<#p> for #name {}));
         let before = format!("`{name}` reads two query parameters named `");
         let after = "`: among its `parameters(..)` and \
-             zeste's own (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, \
-             no_cache, nocache, and lang with the feature `i18n`)";
+             zeste's own on a view (no_cache, nocache, and lang with the feature `i18n`)";
         quote! {
             #(#declares)*
             const _: () = #api::parameters::refuse_repeated(
                 &[
                     #(<#listed as #api::Parameters>::NAMES,)*
-                    #api::parameters::RESERVED,
+                    #api::parameters::RESERVED_ON_VIEWS,
                 ],
                 #before,
                 #after

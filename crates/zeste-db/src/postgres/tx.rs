@@ -8,6 +8,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+use super::limit::Start;
 use super::{Conn, Db, Handle, TxConn, pinned};
 use crate::Error;
 use crate::locks::Held as _;
@@ -96,21 +97,21 @@ impl Db {
     /// `atomic()`): a function that begins its own transaction can be
     /// called inside another's.
     pub async fn begin(&self) -> Result<Tx, Error> {
-        let set = self.locals.as_ref().map(|l| l.statement());
+        let start = Start::of(self);
         let (conn, tx) = match &self.conn {
             Conn::Tx(conn) => {
-                let nested = conn.savepoint(set.as_deref()).await?;
+                let nested = conn.savepoint(&start).await?;
                 (Conn::Tx(conn.clone()), TxOf::Nested(nested))
             }
             Conn::PinnedTx(outer) => {
-                let savepoint = Arc::new(outer.pin.savepoint(set.as_deref()).await?);
+                let savepoint = Arc::new(outer.pin.savepoint(&start).await?);
                 (
                     Conn::PinnedTx(savepoint.clone()),
                     TxOf::Savepoint(savepoint, Some(outer.clone())),
                 )
             }
             Conn::Pinned(pin) => {
-                let savepoint = Arc::new(pin.savepoint(set.as_deref()).await?);
+                let savepoint = Arc::new(pin.savepoint(&start).await?);
                 (
                     Conn::PinnedTx(savepoint.clone()),
                     TxOf::Savepoint(savepoint, None),
@@ -120,15 +121,7 @@ impl Db {
                 let Handle::Pooled(client) = self.client().await? else {
                     return Err(Error::Config("a pool gave no connection".to_owned()));
                 };
-                // The locals with the `BEGIN`: one round trip.
-                match &self.locals {
-                    Some(locals) => {
-                        client
-                            .batch_execute(&format!("BEGIN; {};", locals.statement()))
-                            .await?
-                    }
-                    None => client.batch_execute("BEGIN").await?,
-                }
+                client.batch_execute(&start.begin()).await?;
                 let conn = Arc::new(TxConn {
                     client: Some(*client),
                     finished: AtomicBool::new(false),
@@ -142,10 +135,9 @@ impl Db {
         Ok(Tx {
             db: Db {
                 conn,
-                role: self.role.clone(),
-                observers: self.observers.clone(),
-                recording: self.recording.clone(),
-                locals: self.locals.clone(),
+                // The transaction holds it: not each of its statements.
+                limit: None,
+                ..self.clone()
             },
             conn: tx,
         })

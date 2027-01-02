@@ -408,7 +408,8 @@ written:
   10,000 rows; past that, the parents come first.
 
 For rows that are JSON already, there is
-[`fixtures::load`](../migrations.md#fixtures).
+[`fixtures::load`](../migrations.md#fixtures). For a large table replaced
+whole, see [Replacing a table while it is read](replacing.md).
 
 An array column is sent as the text of each row's array, cast back by
 the database. A type zeste cannot write as text (a geometry, a
@@ -469,4 +470,4 @@ by its name, and `literal("status")` gives its value when it is a
 literal; on an update, `without("status")` takes a column out, and
 `is_empty()` says whether anything is left to write.
 
-Next: [Trees](trees.md).
+Next: [Replacing a table while it is read](replacing.md).

@@ -4,18 +4,21 @@
 //! [`Query`] and its builders (`filter`, `select`, `order_by`, `limit`…)
 //! are here; the rest by concern: `select.rs` ([`Select`], where its rows
 //! come from), `read.rs` (what a query becomes to be read: a count, keys,
-//! some columns, a relation's rows), `extra.rs` ([`Extra`]), `union.rs`
+//! some columns, a relation's rows), `found.rs` (a page's rows found before
+//! they are ordered), `extra.rs` ([`Extra`]), `union.rs`
 //! ([`Union`] and the traits that type a union), `selected.rs` ([`Output`],
 //! [`Selected`], [`Readable`]), `cte.rs` ([`Cte`], [`CteRef`]), `write.rs`
 //! ([`Update`], [`Insert`], [`Delete`]), `conflict.rs` (an insert's `ON
 //! CONFLICT`, for the upserts and bulk writes), `conflicts.rs` ([`Conflicts`],
 //! a bulk insert's), `many.rs` (statements of many rows).
 
+mod also;
 mod chunk;
 mod conflict;
 mod conflicts;
 mod cte;
 mod extra;
+mod found;
 mod lock;
 mod many;
 mod order;
@@ -25,12 +28,14 @@ mod selected;
 mod union;
 mod write;
 
+pub use also::{Also, Beside, ModelAndTuple, ModelAndValue, Whole};
 pub use chunk::ChunkRow;
 pub use conflict::{OnConflict, Set, Target};
 pub use conflicts::Conflicts;
 pub(crate) use cte::CteBody;
 pub use cte::{Cte, CteRef, CteRows, TextColumns};
 pub use extra::Extra;
+pub(crate) use found::Found;
 pub use many::{ArrayColumn, InsertMany, UpdateMany, size_of};
 pub use order::OrderKeys;
 pub use select::Select;

@@ -58,6 +58,8 @@ pub use tokio_postgres::types as postgres_types;
 pub use tokio_postgres::types::{FromSql, Type};
 
 pub use error::{Constraint, Error};
+#[doc(hidden)]
+pub use postgres::Reads;
 #[cfg(feature = "postgres")]
 pub use postgres::cluster::{Cluster, Position};
 #[cfg(feature = "postgres")]

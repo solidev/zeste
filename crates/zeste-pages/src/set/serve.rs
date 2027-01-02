@@ -136,6 +136,7 @@ async fn list<S: PageSet>(page: PageCall<S::Lang>) -> Result<Html, PageError> {
         .search_fields(S::search())
         .ordering(S::ordering())
         .size(S::PAGE_SIZE)
+        .walk(S::WALK)
         .rows()
         .await?;
     Html::of(S::List::new(listed, &page).await?)

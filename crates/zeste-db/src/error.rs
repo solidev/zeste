@@ -1,7 +1,7 @@
 //! [`Error`]: what a statement, a pool or a migration can fail with.
 //!
 //! The API turns some into answers of their own (zeste-api's `ApiError`: a
-//! `NotFound` is a 404, a `Pool` a 503, a `Referenced` names what still
+//! `NotFound` is a 404, a `Pool` or a time-out a 503, a `Referenced` names what still
 //! points to the row); the others are a 500.
 
 use std::fmt;
@@ -97,6 +97,15 @@ impl Error {
             return false;
         };
         e.as_db_error().is_none() && e.to_string().starts_with("error serializing parameter")
+    }
+
+    /// Whether PostgreSQL ended the statement past its limit of time
+    /// ([`Db::within`](crate::Db::within), `statement_timeout`): SQLSTATE
+    /// `57014`, which it also gives to a statement an administrator
+    /// cancels (`pg_cancel_backend`). An API answers it a 503.
+    #[cfg(feature = "postgres")]
+    pub fn is_timeout(&self) -> bool {
+        matches!(self.sql_state(), Some(("57014", _)))
     }
 
     /// The database's error code (SQLSTATE: `2201B` for a regular

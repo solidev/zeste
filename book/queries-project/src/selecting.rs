@@ -195,6 +195,18 @@ pub async fn all(db: &Db) -> Result<(), Box<dyn std::error::Error>> {
     // ANCHOR_END: unchecked
     show::value("selecting-unchecked", rows.len());
 
+    // ANCHOR: also
+    let stations = Query::<Station>::new()
+        .filter(Station::platforms().ge(2))
+        .order_by([Station::name().asc()])
+        .limit(3)
+        .also((Station::region().name(), Station::departures().count()));
+    let rows: Vec<(Station, (String, i64))> = db.rows(&stations).await?;
+    // ANCHOR_END: also
+    show::sql("selecting-also", stations.to_sql());
+    let rows = rows.into_iter().map(|(station, beside)| (station.name, beside));
+    show::rows("selecting-also", rows);
+
     // ANCHOR: extra
     const SCORE: Extra<i64> = Extra::new("score");
 

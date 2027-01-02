@@ -9,7 +9,7 @@ use std::time::Instant;
 
 use tokio_postgres::types::ToSql;
 use zeste_query::dialect::Postgres;
-use zeste_query::{Delete, Insert, Model, Update, Value};
+use zeste_query::{Delete, Insert, Model, Sql, Update, Value};
 
 use super::observe::Kind;
 use super::row::{FromColumn, FromRow, get};
@@ -21,7 +21,7 @@ impl Db {
     pub async fn execute<M: Model>(&self, update: &Update<M>) -> Result<u64, Error> {
         self.writes::<M>()?;
         let sql = update.render(&Postgres)?;
-        self.execute_info(&sql.text, &sql.params, Info::of::<M>(Kind::Update))
+        self.execute_rendered(&sql, Info::of::<M>(Kind::Update))
             .await
     }
 
@@ -68,7 +68,7 @@ impl Db {
     pub async fn delete<M: Model>(&self, delete: &Delete<M>) -> Result<u64, Error> {
         self.writes::<M>()?;
         let sql = delete.render(&Postgres)?;
-        self.execute_info(&sql.text, &sql.params, Info::of::<M>(Kind::Delete))
+        self.execute_rendered(&sql, Info::of::<M>(Kind::Delete))
             .await
     }
 
@@ -76,6 +76,12 @@ impl Db {
     /// returns the number of rows changed.
     pub async fn execute_sql(&self, sql: &str, params: &[Value]) -> Result<u64, Error> {
         self.execute_info(sql, params, Info::RAW).await
+    }
+
+    /// Runs a rendered write under the settings it carries.
+    async fn execute_rendered(&self, sql: &Sql, info: Info) -> Result<u64, Error> {
+        let body = async |db: &Db| db.execute_info(&sql.text, &sql.params, info).await;
+        self.under(&sql.settings, body).await
     }
 
     pub(super) async fn execute_info(

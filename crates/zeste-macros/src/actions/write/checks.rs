@@ -128,19 +128,31 @@ impl Action<'_> {
         })
     }
 
-    /// Its `#[query]` names: not one zeste reads itself, not twice.
+    /// Its `#[query]` names: not one zeste reads itself, not twice. On a
+    /// view zeste reads fewer, and the sentence says which.
     fn query_names(&self, params: &Params) -> TokenStream {
         let (api, name, query_names) = (quote!(::zeste::api), &self.name, &params.query_names);
+        let host = self.host;
         let before = format!("the action `{name}` reads the `#[query]` parameter `");
-        let after = "` twice, or under a name zeste reads \
-             itself (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, \
-             no_cache, nocache, and lang with the feature `i18n`): give it another with \
-             `#[query(name = \"…\")]`";
+        let after = |names: &str| {
+            format!(
+                "` twice, or under a name zeste reads itself ({names}no_cache, nocache, and lang \
+                 with the feature `i18n`): give it another with `#[query(name = \"…\")]`"
+            )
+        };
+        let on_view = after("on a view: ");
+        let on_resource = after(
+            "page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, \
+             format, export, ",
+        );
         quote! {
             const _: () = #api::parameters::refuse_repeated(
-                &[&[#(#query_names),*], #api::parameters::RESERVED],
+                &[
+                    &[#(#query_names),*],
+                    #api::parameters::reserved(<#host as #api::Host>::VIEW),
+                ],
                 #before,
-                #after
+                if <#host as #api::Host>::VIEW { #on_view } else { #on_resource },
             );
         }
     }

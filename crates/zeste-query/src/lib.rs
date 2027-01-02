@@ -95,9 +95,12 @@ pub use path::{
 };
 pub use path::{DatePart, Moment, Temporal, TimePart, Unit, Zoned};
 pub use query::{
-    ChunkRow, Conflicts, Cte, CteRef, CteRows, Delete, Extra, Insert, ModelRows, OrderKeys, Output,
-    Query, Readable, Select, Selected, TextColumns, Union, UnionRow, Unite, Update,
+    Also, Beside, ChunkRow, Conflicts, Cte, CteRef, CteRows, Delete, Extra, Insert, ModelRows,
+    OrderKeys, Output, Query, Readable, Select, Selected, TextColumns, Union, UnionRow, Unite,
+    Update,
 };
+#[doc(hidden)]
+pub use query::{ModelAndTuple, ModelAndValue, Whole};
 pub use relation::{KeyByTable, Relation, names_hold, same_name};
 pub use render::Sql;
 pub use row::{CteRow, Fits, ModelPath, Present, RowColumns, RowOf, ToOne};

@@ -225,7 +225,36 @@ query](running.md#models-with-some-columns-only-all_partial) shows it in
 full. [Serializers](../serializers.md) read partial models, the columns
 of the fields the client asked for.
 
-## Values beside the model's columns: `Extra`
+## A model, and values beside it: `also` {#also}
+
+`also` reads the whole model, and other values in the same query:
+
+```rust
+{{#include ../../queries-project/src/selecting.rs:also}}
+```
+
+```sql
+{{#include ../../queries-project/out/selecting-also.sql}}
+```
+
+```text
+{{#include ../../queries-project/out/selecting-also.txt}}
+```
+
+(The text shows the station's name in place of the whole station.)
+
+It takes what `select` takes. The rows are pairs: the model, and what is
+beside it, alone for one value (`Vec<(Station, i64)>`), a tuple for a
+tuple. They are held to the columns' types when the code compiles, a
+value that may be null being an `Option`. The query is filtered, ordered,
+cut and counted afterwards as before; its rows are read by `db.rows` or
+`db.stream_rows`.
+
+> **Coming from Django:** this is `annotate(n=Count("departures"))` on the
+> objects. Django sets `station.n`, which no type knows; here the value
+> is beside the station.
+
+## A value under a name: `Extra` {#extra}
 
 An *extra* is a named value that a query computes beside the model's own
 columns. It is declared once, as a constant, with its name and its type;

@@ -56,7 +56,7 @@ pub struct BookPages;
 pub struct BookOut {}
 
 #[derive(zeste::Resource)]
-#[resource(model = Book, path = "api/books", out = BookOut, filters = BookFilters)]
+#[resource(model = Book, path = "api/books", out = BookOut, filters = BookFilters, walk = "2s")]
 #[rule(staff)]
 #[search(Book::title(), unaccent)]
 #[ordering(by(title, year), default("title"))]
@@ -197,6 +197,11 @@ async fn a_page_set_serves_its_list_and_details() {
     );
     assert_eq!(member.get("/livres/rien").unchecked().await.status(), 404);
 
+    // `like = BookResource`: its `walk`, too.
+    assert_eq!(
+        <CataloguePages as zeste::pages::PageSet>::WALK,
+        Some(std::time::Duration::from_secs(2))
+    );
     // `like = BookResource`: the resource's search, filter and ordering.
     let html = client
         .get("/catalogue?search=etranger&lent=true&ordering=-year")

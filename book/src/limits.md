@@ -68,8 +68,40 @@ database's address:
 DATABASE_URL=postgres://app:secret@db/app?options=-c%20statement_timeout%3D30000
 ```
 
-A statement past it is ended by PostgreSQL, and its error is a `500`, as
-any other error of the database.
+A statement past it is ended by PostgreSQL. The error is answered a
+`503`, as a pool without a free connection is, and logged as an error: the
+server is not wrong, but it did not answer in time. In code,
+[`Error::is_timeout`](api:zeste::db::Error::is_timeout) tells it from the
+others. PostgreSQL gives the same error to a statement an administrator
+cancels.
+
+### A limit for some statements {#a-limit-for-some-statements}
+
+[`Db::within`](api:zeste::db::Db::within) gives a `Db` on the same
+connections, whose statements each have a limit of their own:
+
+```rust,ignore
+{{#include ../../examples/queries/src/reading.rs:within}}
+```
+
+- The limit is **each statement's**, not that of all of them together.
+- Outside a transaction, a statement runs in a short one of its own,
+  which carries the limit: `BEGIN` and the limit, the statement, `COMMIT`.
+  That is two round trips more, and nothing stays on the connection.
+  `VACUUM` and `CREATE INDEX CONCURRENTLY`, which refuse a transaction,
+  cannot run so.
+- In a transaction, a statement runs in a savepoint. One that fails, past
+  its limit or not, is undone alone: the transaction goes on, and its own
+  limit is as it was.
+- `db.within(limit).begin()` opens a transaction whose every statement has
+  the limit.
+
+The settings of the request ([`Db::with_locals`](api:zeste::db::Db::with_locals))
+stay. A list may use such a limit to leave a plan that reads a whole table:
+see [pagination](pagination.md#walk).
+
+> **Coming from Django:** where you wrote `SET LOCAL statement_timeout` in
+> an `atomic()` block, `within` does it, and puts back the limit it found.
 
 ## A number that does not fit its column
 

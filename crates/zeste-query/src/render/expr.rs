@@ -139,12 +139,36 @@ impl Renderer<'_> {
             Cond::Or(parts) => self.junction(parts, " OR ", false, top)?,
             Cond::Const(b) => self.d.bool_literal(*b).to_owned(),
             Cond::Expr(e) => self.expr(e)?,
+            Cond::Similar {
+                text,
+                to,
+                threshold,
+            } => self.similar(text, to, *threshold, top)?,
             Cond::Any { .. } => {
                 return Err(Error::Unsupported(
                     "`any(..)` is not accepted in a join condition".to_owned(),
                 ));
             }
         })
+    }
+
+    /// `text % $1 AND similarity(text, $1) >= $2`: the index finds, by the
+    /// setting; the second term holds this threshold, which another of the
+    /// statement may be under.
+    fn similar(
+        &mut self,
+        text: &Expr,
+        to: &Expr,
+        threshold: f32,
+        top: bool,
+    ) -> Result<String, Error> {
+        let (text, to) = (self.expr(text)?, self.expr(to)?);
+        self.params.push(Value::Float(threshold.into()));
+        let at = self.d.placeholder(self.params.len());
+        let lowest = self.similar.map_or(threshold, |t| t.min(threshold));
+        self.similar = Some(lowest);
+        let both = format!("{text} % {to} AND similarity({text}, {to}) >= {at}");
+        Ok(if top { both } else { format!("({both})") })
     }
 
     fn junction(

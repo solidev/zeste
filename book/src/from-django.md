@@ -69,6 +69,7 @@ section lists the main differences of spirit.
 | `Coalesce`, `Greatest`, `Least`, `NullIf`, `Concat`, `Cast`, `Lower`, `Length`, `Round`… | `func::coalesce((a, b))`, `func::greatest((..))`, `func::least((..))`, `func::null_if(a, b)`, `func::concat((..))`, `.cast::<U>()`, `.lower()`, `.length()`, `.round()`… | [Expressions](queries/expressions.md) |
 | `name__contains`, `__startswith`, `__endswith`, `__iendswith` (and the other `i…` lookups) | `.contains(t)`, `.startswith(t)`, `.endswith(t)`, `.iendswith(t)`, `.icontains(t)`… on a text path | [Lookups](queries/lookups.md) |
 | `TrigramSimilarity("name", t)`, `TrigramWordSimilarity` | `Book::name().similarity(t)`, `.word_similarity(t)`, zeste's feature `trigram` | [Lookups](queries/lookups.md#similar-texts-trigram-similarity) |
+| `filter(name__trigram_similar=t)` | `Book::name().similar_to(t, 0.3)`: the threshold is the query's | [Lookups](queries/lookups.md#similar-index) |
 | `SearchVectorField`, `SearchQuery(t, search_type="websearch", config="french")`, `SearchRank`, `SearchHeadline`, `GinIndex` | `TsVector`, `TsQuery::websearch(t).config("french")`, `.matches(q)`, `.rank_cd(q)`, `.headline(q)`, `#[index(gin(col))]`; `#[search(.., stored("french"))]` | [Lookups](queries/lookups.md#full-text) |
 | pgvector-python: `VectorField`, `HalfVectorField`, `CosineDistance("embedding", q)`, `L2Distance`, `MaxInnerProduct`, `HnswIndex`, `IvfflatIndex` | `Vector`, `HalfVec`, `Chunk::embedding().cosine_distance(&q)`, `.l2_distance`, `.max_inner_product`, `#[index(hnsw(embedding, cosine))]`, `ivfflat(..)`, zeste's feature `vector` | [Vector search](vectors.md) |
 | embeddings computed outside Django (a script, a Celery task) | `#[embed(..)]` on the model, `zeste::embed::Embeddings`, the command `embed`, the job `zeste.embed`, `semantic(..)` on a resource | [Vector search](vectors.md#embeddings) |
@@ -79,7 +80,7 @@ section lists the main differences of spirit.
 | `.values_list("title", "author__name")` | `.select((Book::title(), Book::author().name()))`, read with `db.rows`: typed tuples | [Choosing the columns](queries/selecting.md) |
 | `.values(…)` | a struct that derives [`Row`](api:zeste::Row), `.select(BookSheet::columns())` | [Rows of your own](queries/rows.md) |
 | `.union()`, `django-cte` | `union`, `Cte::of`, `Cte::recursive_of` | [CTEs and unions](queries/ctes-and-unions.md) |
-| `.annotate(n=Count("books"))` | `Author::books().count()` in a serializer's `#[annotated]`, or in a query | [Queries](queries/aggregates.md), [Serializers](serializers.md) |
+| `.annotate(n=Count("books"))` | `Author::books().count()` in a serializer's `#[annotated]`, or in a query; the objects and the value: `db.rows(&authors.also(Author::books().count()))` | [Queries](queries/aggregates.md), [Serializers](serializers.md) |
 | `select_related`, `prefetch_related` | not needed: nested fields are loaded per page, in one query each | [Serializers](serializers.md) |
 | `.distinct()` after a filter through a many relation | not needed: such a filter is an `EXISTS` | [Queries](queries/index.md) |
 | `select_for_update()` | a lock on the query | [Queries](queries/index.md) |
@@ -130,6 +131,8 @@ section lists the main differences of spirit.
 | `pagination_class = None` | `#[resource(pagination = none, max_rows = N)]`: a bare array, a 400 beyond `N` rows | [Pagination](pagination.md#none) |
 | `DEFAULT_PAGINATION_CLASS` | `Application::pagination(..)` | [Pagination](pagination.md#choosing) |
 | a paginator's `count` (a `COUNT(*)` each page) | `count = exact`, `estimate` or `none` | [Pagination](pagination.md#count) |
+| a large table's list, slow with a filter that keeps few rows | `#[resource(walk = "300ms")]`; on a query, `.found_first()` | [Pagination](pagination.md#walk) |
+| `SET LOCAL statement_timeout` in an `atomic()` block | `db.within(Duration::from_millis(300))`, and `Error::is_timeout()` | [Limits](limits.md#a-limit-for-some-statements) |
 | `@action(detail=True)` | `#[action(POST)]` taking the object | [Actions](actions.md) |
 | `@action(detail=False)` | `#[action(GET)]` without the object | [Actions](actions.md) |
 | a viewset made of mixins, each with its `@action`s | named action sets: `#[actions(set = Scans)] impl R` in a file each, `#[resource(.., actions(Scans, Options))]` | [Actions](actions.md#action-sets) |

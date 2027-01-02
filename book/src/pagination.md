@@ -405,6 +405,76 @@ the developer's answer. An ordering through a key (a column of another
 table) cannot be served by an index of the model: `zeste check` says
 that too.
 
+## A filter that keeps few rows {#walk}
+
+Every page, in every mode, is read by a query of this shape:
+
+```sql
+SELECT … WHERE kind = 7 ORDER BY id LIMIT 20
+```
+
+PostgreSQL has two ways to answer it. It can find the rows of kind 7 by
+their index and sort them. Or it can **walk** the index of `id`, the
+order asked, and stop at the twentieth row of kind 7. It believes the rows
+found are spread evenly over the table, so it often walks. When they are
+few, or all at the end (the newest kind, asked from the oldest row), the
+walk reads the whole table. On three million rows, zeste's trials measured
+1.1 s for a page that takes 0.2 ms the other way. Fresh statistics do not
+cure it: how many rows match is well estimated, where they are is not.
+
+A list says how long the walk may last:
+
+```rust,ignore
+#[derive(Resource)]
+#[resource(model = Company, path = "companies", out = CompanyOut,
+           filters = CompanyFilters, pagination = cursor, walk = "300ms")]
+#[rule(anyone)]
+pub struct CompanyResource;
+```
+
+1. The page is read as it would be without `walk`, for 300 ms at most (a
+   [limit of time](limits.md#a-limit-for-some-statements) held by
+   PostgreSQL).
+2. Past it, the page is read again, its rows found first, then sorted,
+   without a limit of its own.
+
+The answer is the same either way: the same rows, in the same order. In
+SQL, the second reading is
+[`Query::found_first`](api:zeste::query::Query::found_first), which a query
+of your own can call too:
+
+```rust,ignore
+{{#include ../queries-project/src/pagination.rs:found-first}}
+```
+
+```sql
+{{#include ../queries-project/out/pagination-found-first.sql}}
+```
+
+What it costs, and what it does not:
+
+- Two round trips to the database more for each page that has a filter (a
+  search and a rule's own rows are filters too); none for a list read
+  without any, whose first rows are the page.
+- The time given is lost for a page that falls in the trap. A log line
+  (`zeste::pagination`, at `debug`) says each one.
+- The second reading sorts every row found. For a filter that keeps
+  millions of rows, the walk is the good way, and ends in time; unless
+  those rows are all far from the start. On three million rows read over
+  HTTP, `walk = "50ms"` turned 708 ms into 54 ms for a filter that keeps
+  1% of them, at the end, and 358 ms into 599 ms for one that keeps the
+  last half.
+- The exact count of a list by pages or offsets reads every row found, and
+  has no limit: a large table wants `count = estimate`, `none`, or a
+  cursor.
+
+`walk` is said list by list, for the tables that are large: by default a
+list reads its page once. A time that does not read (`"300"`, `"0ms"`)
+does not compile, nor does `walk` with `pagination = none`. A page set
+[`like`](pages/page-sets.md) the resource takes its `walk`;
+`PageConfig::DEFAULT.walking(limit)` gives one to
+[`ctx.paginate`](#paginate).
+
 ## No pagination {#none}
 
 Some lists are short, and a front reads them whole: a tree of regions, the
@@ -640,6 +710,7 @@ cursor its `nav` gives), with the same filters and parameters:
 | `max_rows = N` | Without pagination, the most rows the list answers: more is a 400. Required with `none` (and, for the application's default none, by `zeste check`); not with another pagination. |
 | `count = exact` / `estimate` / `none` | How a list of pages or offsets counts its rows. The application's when not said ([`Application::count`](api:zeste::Application::count)), exact when neither says. Not with `cursor` nor `none`. |
 | `page_size = N` | The default size of a page (100), in every mode. |
+| `walk = "300ms"` | How long a page may be looked for along the index of its order; past it, its rows are found first, then sorted ([a filter that keeps few rows](#walk)). In milliseconds (`ms`) or seconds (`s`). No limit when not said. Not with `none`. |
 | `max_page_size = N` | The largest page (50,000), in every mode. It also limits an [export](exports.md). |
 
 ### Query parameters {#ref-pages}
@@ -677,7 +748,7 @@ cursor its `nav` gives), with the same filters and parameters:
 | Item | What it is |
 | --- | --- |
 | [`Pagination`](api:zeste::api::Pagination), [`Count`](api:zeste::api::Count) | The modes and the counts. |
-| [`PageConfig`](api:zeste::api::PageConfig) | A resource's sizes, mode, count and `max_rows` ([`Resource::PAGE`](api:zeste::api::Resource::PAGE)); `PageConfig::DEFAULT`, `.by(..)`, `.counted(..)`. |
+| [`PageConfig`](api:zeste::api::PageConfig) | A resource's sizes, mode, count, `max_rows` and `walk` ([`Resource::PAGE`](api:zeste::api::Resource::PAGE)); `PageConfig::DEFAULT`, `.by(..)`, `.counted(..)`, `.walking(..)`. |
 | [`Paging`](api:zeste::api::Paging) | The application's defaults, a service of each request. |
 | [`Page`](api:zeste::api::Page), [`Nav`](api:zeste::api::Nav) | The answer, and its `nav`: [`PageNav`](api:zeste::api::PageNav), [`OffsetNav`](api:zeste::api::OffsetNav), [`CursorNav`](api:zeste::api::CursorNav). |
 | [`Ctx::paginate`](api:zeste::api::Ctx::paginate) | A page of a query of your own. |

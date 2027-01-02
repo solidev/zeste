@@ -17,9 +17,14 @@ use crate::query::{CteBody, ExplicitJoin, Select, Source};
 
 impl Renderer<'_> {
     pub(super) fn select(&mut self, sel: &Select, mode: Mode, sep: &str) -> Result<String, Error> {
+        if mode != Mode::Exists
+            && let Some(split) = sel.split()
+        {
+            return self.select(&split, mode, sep);
+        }
         let (with, recursive) = self.with(sel)?;
         let depth = self.scopes.len();
-        let (alias, root, from) = self.from(&sel.source, depth)?;
+        let (alias, root, from) = self.from(sel, depth)?;
         let filter = desugar(Cond::And(sel.filters.clone()), root)?;
         let mut scope = Scope {
             alias: alias.clone(),
@@ -115,6 +120,12 @@ impl Renderer<'_> {
             };
             with.push(format!("{}{} AS ({})", self.q(&cte.name), columns, body));
         }
+        if let Source::Found(found) = &sel.source {
+            // It sees the CTEs above, and what the query sees outside it.
+            let body = self.select(&found.select, Mode::Stored, " ")?;
+            let name = self.q(&found_name(sel));
+            with.push(format!("{name} AS MATERIALIZED ({body})"));
+        }
         Ok((with, recursive))
     }
 
@@ -122,10 +133,10 @@ impl Renderer<'_> {
     /// table, empty for a CTE or united rows; the text).
     fn from(
         &mut self,
-        source: &Source,
+        sel: &Select,
         depth: usize,
     ) -> Result<(String, &'static str, String), Error> {
-        Ok(match source {
+        Ok(match &sel.source {
             Source::Table(table) => {
                 let alias = format!("t{depth}");
                 let from = format!("{} AS {}", self.q(table), self.q(&alias));
@@ -149,6 +160,11 @@ impl Renderer<'_> {
                 let body = self.apart(select, Mode::Rows)?;
                 let from = format!("({body}) AS {}", self.q(alias));
                 (alias.clone(), "", from)
+            }
+            Source::Found(found) => {
+                let alias = format!("t{depth}");
+                let from = format!("{} AS {}", self.q(&found_name(sel)), self.q(&alias));
+                (alias, found.table, from)
             }
         })
     }
@@ -352,4 +368,14 @@ impl Renderer<'_> {
         }
         Ok(())
     }
+}
+
+/// The name of the CTE that holds the rows found: `found`, unless a CTE of
+/// the query has it.
+fn found_name(sel: &Select) -> String {
+    let mut name = "found".to_owned();
+    while sel.ctes.iter().any(|cte| cte.name == name) {
+        name.push('_');
+    }
+    name
 }

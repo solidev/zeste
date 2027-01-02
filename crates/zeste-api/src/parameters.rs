@@ -364,6 +364,22 @@ const fn same(a: &str, b: &str) -> bool {
     true
 }
 
+/// The names zeste reads itself on a view: the language and the cache's
+/// way round. A view has no list, no serializer's fields, no export of its
+/// own: the other names are its actions' to take.
+pub const RESERVED_ON_VIEWS: &[&str] = &[
+    "no_cache",
+    "nocache",
+    #[cfg(feature = "i18n")]
+    "lang",
+];
+
+/// The names zeste reads itself where an action is: a view's
+/// ([`RESERVED_ON_VIEWS`]), or a resource's ([`RESERVED`]).
+pub const fn reserved(on_view: bool) -> &'static [&'static str] {
+    if on_view { RESERVED_ON_VIEWS } else { RESERVED }
+}
+
 /// The names zeste reads itself, on every resource: no filter or
 /// parameter may take one.
 pub const RESERVED: &[&str] = &[

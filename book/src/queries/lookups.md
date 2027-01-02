@@ -161,7 +161,21 @@ an expression of text. `word_similarity(other)` is Django's
 `TrigramWordSimilarity`: how close `other` is to a part of the text, for
 a short term against a long label.
 
-Both need zeste's feature `trigram`, and the extension:
+`similar_to(other, threshold)` is the condition, a `Cond`: is the text
+that close at least?
+
+```rust
+{{#include ../../queries-project/src/lookups.rs:similar-to}}
+```
+
+```sql
+{{#include ../../queries-project/out/lookups-similar-to.sql}}
+```
+
+It says the same as `similarity(other).ge(threshold)`, and an index can
+find its rows ([below](#similar-index)).
+
+All three need zeste's feature `trigram`, and the extension:
 
 ```toml
 zeste = { version = "…", features = ["trigram"] }
@@ -171,16 +185,49 @@ zeste = { version = "…", features = ["trigram"] }
 zeste::migrations::domain!("network", schema()).extension("pg_trgm")
 ```
 
-Without the feature, `.similarity(..)` does not compile, and says so:
+Without the feature, they do not compile, and say so:
 "trigram similarity needs zeste's feature `trigram`". With it, `zeste check`
 wants a domain that declares the extension: "zeste's feature `trigram`
 uses the extension `pg_trgm`, which no domain declares: add
 `.extension("pg_trgm")` to a domain". So a query never meets a missing
 `similarity` function at run time.
 
-`similarity(..) > 0.3` reads every row of the table, which is fine for a
-few thousand. The `%` operator, which a GIN index (`gin_trgm_ops`) serves,
-is not offered yet.
+#### On a large table: an index {#similar-index}
+
+`similarity(..).gt(0.3)` reads every row of the table, which is fine for a
+few thousand. On three million names, zeste's trials measured 36 s, and
+0.9 s for `similar_to`, by a trigram index:
+
+```rust,ignore
+#[index(name = "company_name_trgm", sql = "USING gin (name gin_trgm_ops)")]
+```
+
+- The index serves the operator `%`, whose threshold PostgreSQL reads from
+  a setting, `pg_trgm.similarity_threshold`. The rendered query carries
+  the setting (the comment under the SQL above), and `Db` sends it for
+  one transaction: the one open, or a short one of its own (`BEGIN`, the
+  setting, the query, `COMMIT`). Nothing stays on the connection. Run by
+  hand with `query_sql`, the text needs its setting too: `sql.settings`.
+- With several `similar_to`s in one query, the lowest threshold is sent,
+  and each condition still holds its own.
+- A threshold out of 0 to 1 is brought back in it. A low one (0.1) makes
+  the index give many rows to read again.
+- The index of `lower(name)` serves `Company::name().lower().similar_to(..)`.
+
+The index is not always the quickest. When the **other** filters leave few
+rows, `similarity(..).ge(..)` on those rows beats it: 0.35 s against 2.9 s
+for the companies of one town, in a real application.
+`db.estimate(&query)` on the other filters tells which case it is, in under
+a millisecond:
+
+```rust,ignore
+let in_town = Query::<Company>::new().filter(Company::town_id().eq(town));
+let near = match db.estimate(&in_town).await? < 50_000 {
+    true => Company::name().similarity(words).ge(0.6),
+    false => Company::name().similar_to(words, 0.6),
+};
+let found = db.all(&in_town.filter(near)).await?;
+```
 
 ### Full-text search on a stored vector {#full-text}
 
@@ -415,7 +462,7 @@ The PostGIS columns ([`Point`](api:zeste::db::geo::Point), [`Polygon`](api:zeste
 
 | Column | Methods |
 | --- | --- |
-| text | `contains`, `startswith`, `endswith`, `iexact`, `icontains`, `istartswith`, `iendswith`, `like`, `ilike`, `similarity`, `word_similarity` (feature `trigram`), `.upper()`, `.unaccent()`, and every comparison |
+| text | `contains`, `startswith`, `endswith`, `iexact`, `icontains`, `istartswith`, `iendswith`, `like`, `ilike`, `similarity`, `word_similarity`, `similar_to` (feature `trigram`), `.upper()`, `.unaccent()`, and every comparison |
 | array | `contains`, `overlaps`, `as_text()`, `eq` |
 | JSON | a method per key (`Json<T>`); `contains`, `overlaps`, `len`, `at` on a list; `get`, `has_key` on a map; `has_key`, `json_text(k)`, `path`, `text` on any JSON |
 | geography | see [Geography](../geography.md) |

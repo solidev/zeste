@@ -28,11 +28,7 @@ pub(crate) fn render_insert_many(
     returning: &[&'static str],
     dialect: &dyn Dialect,
 ) -> Result<Sql, Error> {
-    let mut r = Renderer {
-        d: dialect,
-        params: Vec::new(),
-        scopes: Vec::new(),
-    };
+    let mut r = Renderer::new(dialect);
     let unnest = r.unnest(columns)?;
     let names: Vec<String> = columns.iter().map(|c| r.q(c.name)).collect();
     let selected: Vec<String> = columns.iter().map(|c| r.unnested(c)).collect();
@@ -56,10 +52,7 @@ pub(crate) fn render_insert_many(
         selected = selected.join(", "),
         rank = r.q(RANK),
     );
-    Ok(Sql {
-        text,
-        params: r.params,
-    })
+    Ok(r.into_sql(text))
 }
 
 #[cfg(test)]

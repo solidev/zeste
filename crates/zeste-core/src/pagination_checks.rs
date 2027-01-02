@@ -42,7 +42,7 @@
 //! pub struct BillResource;
 //!
 //! #[derive(Resource)]
-//! #[resource(model = Bill, path = "rows", out = BillOut, pagination = limit_offset, count = estimate)]
+//! #[resource(model = Bill, path = "rows", out = BillOut, pagination = limit_offset, count = estimate, walk = "300ms")]
 //! #[rule(anyone)]
 //! pub struct BillRows;
 //!
@@ -276,6 +276,42 @@
 //! #[rule(anyone)]
 //! pub struct CityResource;
 //! // error: `max_rows` caps a list without pagination, and this one is paginated by `pages`: remove `max_rows`, or say `pagination = none`
+//! ```
+//!
+//! A time a page's walk cannot last:
+//!
+//! ```compile_fail
+//! # use zeste::prelude::*;
+//! # use zeste::{Resource, Serializer};
+//! # #[derive(Debug, Clone, Model)]
+//! # #[model(table = "t_city")]
+//! # pub struct City { pub id: i64 }
+//! # #[derive(Debug, Clone, Serializer)]
+//! # #[serializer(model = City)]
+//! # pub struct CityOut { pub id: Option<i64> }
+//! #[derive(Resource)]
+//! #[resource(model = City, path = "cities", out = CityOut, walk = "300")]
+//! #[rule(anyone)]
+//! pub struct CityResource;
+//! // error: `walk = "300"` is not a time: write a number of milliseconds or of seconds (`"300ms"`, `"2s"`), more than 0
+//! ```
+//!
+//! A walk for a list without pages:
+//!
+//! ```compile_fail
+//! # use zeste::prelude::*;
+//! # use zeste::{Resource, Serializer};
+//! # #[derive(Debug, Clone, Model)]
+//! # #[model(table = "t_city")]
+//! # pub struct City { pub id: i64 }
+//! # #[derive(Debug, Clone, Serializer)]
+//! # #[serializer(model = City)]
+//! # pub struct CityOut { pub id: Option<i64> }
+//! #[derive(Resource)]
+//! #[resource(model = City, path = "cities", out = CityOut, pagination = none, max_rows = 500, walk = "300ms")]
+//! #[rule(anyone)]
+//! pub struct CityResource;
+//! // error: `walk` is how long a page is looked for, and this list has no pages: remove `walk`, or give it a pagination
 //! ```
 //!
 //! A count for a list without pagination, which counts none:

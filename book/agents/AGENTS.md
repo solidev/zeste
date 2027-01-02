@@ -178,9 +178,9 @@ impl Loan {
 ```
 
 - Read: `db.all(&q)`, `db.first(&q)` (an `Option`), `db.count(&q)` (an
-  `i64`), `db.rows(&q.select((A::x(), A::y())))` for tuples; a table that grows: `db.chunks(&q, 2000)`, never `db.all`; rows sent on in their order: `db.stream(&q).batches(1000)`.
+  `i64`), `db.rows(&q.select((A::x(), A::y())))` for tuples, `db.rows(&q.also(A::books().count()))` for `(A, i64)`; `db.within(Duration)` limits its statements' time; a table that grows: `db.chunks(&q, 2000)`, never `db.all`; rows sent on in their order: `db.stream(&q).batches(1000)`.
 - Conditions: `.eq .ne .lt .le .gt .ge .in_([..]) .is_null()`, Django's text lookups
-  (`.startswith .icontains ..`, `.similarity(t)`: feature `trigram`), combined with `&`, `|`,
+  (`.startswith .icontains ..`, `.similarity(t)`, by an index `.similar_to(t, 0.6)`: feature `trigram`), combined with `&`, `|`,
   `!`; through a many relation, `Journey::stops().any(|s| …)` (an `EXISTS`, no `.distinct()`). Dates are jiff's (`zeste::db::jiff`), never chrono's: `Timestamp`, `civil::{Date, DateTime, Time}`; a zone is `jiff::tz::get!("Europe/Paris")`. A client's are read in one format each (`2026-01-02`, `08:00[:00]`, both with `T`, then `Z`/`+01:00` for a `Timestamp`), a 400 otherwise; for a text you read yourself, `zeste::api::dates::date(text)`….
 - Write rows: `db.insert(&Insert::<M>::new().value(M::col(), v))`,
   `db.execute(&Update::<M>::new().set(M::col(), v).filter(..))`,
@@ -262,7 +262,7 @@ pub struct BookResource;
 
 This is a whole `ModelViewSet`: `GET/POST /books`, `GET/PUT/PATCH/DELETE
 /books/{id}`, paginated `{parameters, nav, results}`, errors shaped as DRF's.
-`unaccent` search needs `.extension("unaccent")` on the domain. A short list a front reads whole (DRF's `pagination_class = None`): `pagination = none, max_rows = N`, a bare array, a 400 beyond `N` rows.
+`unaccent` search needs `.extension("unaccent")` on the domain. A short list a front reads whole (DRF's `pagination_class = None`): `pagination = none, max_rows = N`, a bare array, a 400 beyond `N` rows. A large table's filtered list: `walk = "300ms"` (`pagination.md#walk`).
 
 ### Permissions: rules and modes
 

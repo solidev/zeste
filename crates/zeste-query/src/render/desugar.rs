@@ -31,12 +31,14 @@ pub(super) fn desugar(cond: Cond, root: &'static str) -> Result<Cond, Error> {
             }
             exists_for(any_root, &hops, *inner)?
         }
-        leaf @ (Cond::Cmp(..) | Cond::In(..) | Cond::InSub(..) | Cond::IsNull(..)) => {
-            match lift(leaf)? {
-                any @ Cond::Any { .. } => desugar(any, root)?,
-                same => same,
-            }
-        }
+        leaf @ (Cond::Cmp(..)
+        | Cond::In(..)
+        | Cond::InSub(..)
+        | Cond::IsNull(..)
+        | Cond::Similar { .. }) => match lift(leaf)? {
+            any @ Cond::Any { .. } => desugar(any, root)?,
+            same => same,
+        },
         other => other,
     })
 }
@@ -136,6 +138,10 @@ fn visit_exprs(leaf: &Cond, f: &mut dyn FnMut(&Expr)) {
                 walk(v, f);
             }
         }
+        Cond::Similar { text, to, .. } => {
+            walk(text, f);
+            walk(to, f);
+        }
         Cond::InSub(e, _) | Cond::IsNull(e, _) => walk(e, f),
         _ => {}
     }
@@ -180,6 +186,15 @@ fn map_exprs(leaf: Cond, f: &dyn Fn(Expr) -> Result<Expr, Error>) -> Result<Cond
         }
         Cond::InSub(e, sub) => Cond::InSub(walk(e, f)?, sub),
         Cond::IsNull(e, n) => Cond::IsNull(walk(e, f)?, n),
+        Cond::Similar {
+            text,
+            to,
+            threshold,
+        } => Cond::Similar {
+            text: walk(text, f)?,
+            to: walk(to, f)?,
+            threshold,
+        },
         other => other,
     })
 }

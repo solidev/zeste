@@ -4,11 +4,12 @@
 //! pagination, which are not paged.
 //! A cursor's page is read by `cursor.rs`.
 
-use zeste_db::{FromPartialRow, FromRow};
+use zeste_db::{Db, FromPartialRow, FromRow};
 use zeste_query::{Expr, Keyed, Model, OrderItem, Query};
 
 use super::config::offset_for;
 use super::cursor::cursor_page;
+use super::walk::Walk;
 use super::{Count, Nav, OffsetNav, PAGE_PARAM, Page, PageConfig, PageNav, Pagination, Paging};
 use crate::auth::Ctx;
 use crate::error::ApiError;
@@ -107,10 +108,11 @@ where
     let defaults = Paging::of(ctx);
     let reading = Reading {
         ctx,
-        query,
         order,
         columns,
         count: config.counting(defaults),
+        walk: Walk::of(config.walk, &query),
+        query,
     };
     match config.pagination(defaults) {
         // A page asked of a list without pagination (`ctx.paginate` in an
@@ -127,8 +129,16 @@ where
         }
         Pagination::Cursor => {
             let size = config.size_for(params);
-            let (nav, rows) =
-                cursor_page(ctx, reading.query, reading.order, ordering, size, columns).await?;
+            let (nav, rows) = cursor_page(
+                ctx,
+                reading.query,
+                reading.order,
+                ordering,
+                size,
+                columns,
+                reading.walk,
+            )
+            .await?;
             Ok((Nav::Cursor(nav), rows))
         }
     }
@@ -142,6 +152,7 @@ struct Reading<'a, M> {
     order: Vec<OrderItem>,
     columns: Option<&'a [&'static str]>,
     count: Count,
+    walk: Walk,
 }
 
 impl<M> Reading<'_, M>
@@ -223,12 +234,15 @@ where
 
     /// `limit` rows of the list in its order, from `offset`.
     async fn rows(self, limit: u64, offset: u64) -> Result<Vec<M>, ApiError> {
-        rows_of(
-            self.ctx,
-            &self.query.order_by(self.order).limit(limit).offset(offset),
-            self.columns,
-        )
-        .await
+        let page = self.query.order_by(self.order).limit(limit).offset(offset);
+        let db = &self.ctx.db;
+        match rows_of(&self.walk.first(db), &page, self.columns).await {
+            Err(failed) => match self.walk.again(&failed, page) {
+                Some(page) => Ok(rows_of(db, &page, self.columns).await?),
+                None => Err(failed.into()),
+            },
+            rows => Ok(rows?),
+        }
     }
 }
 
@@ -261,7 +275,12 @@ where
 {
     let defaults = Paging::of(ctx);
     let max = config.most_rows(defaults);
-    let rows = rows_of(ctx, &query.clone().order_by(order).limit(max + 1), columns).await?;
+    let rows = rows_of(
+        &ctx.db,
+        &query.clone().order_by(order).limit(max + 1),
+        columns,
+    )
+    .await?;
     if rows.len() as u64 <= max {
         return Ok(rows);
     }
@@ -299,21 +318,20 @@ where
 
 /// The rows of a query, only `columns` read when given.
 async fn rows_of<M>(
-    ctx: &Ctx,
+    db: &Db,
     query: &Query<M>,
     columns: Option<&[&'static str]>,
-) -> Result<Vec<M>, ApiError>
+) -> Result<Vec<M>, zeste_db::Error>
 where
     M: Model + FromRow + FromPartialRow + Send + Sync,
 {
     Ok(match columns {
-        Some(columns) => ctx
-            .db
+        Some(columns) => db
             .all_partial_named(query, columns)
             .await?
             .into_iter()
             .map(zeste_db::Partial::into_inner_unchecked)
             .collect(),
-        None => ctx.db.all(query).await?,
+        None => db.all(query).await?,
     })
 }

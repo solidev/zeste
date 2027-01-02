@@ -19,8 +19,8 @@ use zeste_query::{Model, Query, Select, Sql};
 
 use super::super::observe::Kind;
 use super::super::partial::Partial;
-use super::super::row::{FromPartialRow, FromRow, Row};
-use super::super::{Db, Info, Tx, set_local};
+use super::super::row::{FromPartialRow, FromRow, Reads, Row, reader};
+use super::super::{Db, Info, Tx};
 use crate::Error;
 
 /// The rows a fetch asks for when nothing else is said.
@@ -41,6 +41,8 @@ pub struct Rows<R> {
     db: Db,
     /// The query, rendered; taken when the cursor is declared.
     sql: Option<Result<Sql, Error>>,
+    /// The query's settings, for each fetch in the caller's transaction,
+    /// where another statement may have set its own meanwhile.
     settings: Vec<(&'static str, String)>,
     info: Info,
     read: Reader<R>,
@@ -93,13 +95,12 @@ impl Db {
 
     /// The rows of any query (a tuple of columns, a `Row`), as they come:
     /// [`Db::stream`] for [`Db::rows`].
-    pub fn stream_rows<R: FromRow + 'static>(
+    pub fn stream_rows<R: 'static>(
         &self,
-        select: &impl zeste_query::Readable<R>,
+        select: &impl zeste_query::Readable<R, Shape: Reads<R>>,
     ) -> Rows<R> {
-        Rows::new(self, select.as_select(), Ok(()), Info::SELECT, |row| {
-            R::from_row(row, 0)
-        })
+        let read = reader(select);
+        Rows::new(self, select.as_select(), Ok(()), Info::SELECT, read)
     }
 
     /// [`Db::stream`] with only `columns` read (and the key): for what
@@ -144,7 +145,7 @@ impl<R> Rows<R> {
         Rows {
             db: db.clone(),
             sql: Some(sql),
-            settings: select.settings().to_vec(),
+            settings: Vec::new(),
             info,
             read: Box::new(read),
             open: None,
@@ -205,6 +206,7 @@ impl<R> Rows<R> {
         let fetch = Sql {
             text: format!("FETCH FORWARD {rows} FROM {}", open.cursor),
             params: Vec::new(),
+            settings: self.settings.clone(),
         };
         let fetched = open.db.run(&fetch, self.info).await?;
         let count = fetched.len();
@@ -233,13 +235,14 @@ impl<R> Rows<R> {
                 (tx.db().clone(), Some(tx))
             }
         };
-        if !self.settings.is_empty() {
-            set_local(&db, &self.settings).await?;
+        if tx.is_none() {
+            self.settings.clone_from(&sql.settings);
         }
         let cursor = format!("zeste_stream_{}", CURSORS.fetch_add(1, Ordering::Relaxed));
         let declare = Sql {
             text: format!("DECLARE {cursor} NO SCROLL CURSOR FOR {}", sql.text),
             params: sql.params,
+            settings: sql.settings,
         };
         db.run(&declare, Info::RAW).await?;
         Ok(Open { db, tx, cursor })

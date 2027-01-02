@@ -131,6 +131,9 @@ struct ResourceArgs {
     pagination: Option<syn::Ident>,
     /// `max_rows = …`: the most rows a list without pagination answers.
     max_rows: Option<LitInt>,
+    /// `walk = "300ms"`: how long a page may be looked for along the
+    /// index of its order, in milliseconds, and where it is said.
+    walk: Option<(u64, proc_macro2::Span)>,
     /// `count = exact | estimate | none`.
     count: Option<syn::Ident>,
     /// `ignore_unknown_fields`: a name of `fields`, `omit` or `include`

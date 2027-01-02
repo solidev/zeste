@@ -61,6 +61,11 @@ pub struct Sql {
     pub text: String,
     /// The parameters, in the order of their numbers.
     pub params: Vec<Value>,
+    /// The server's settings it runs under, name and value, local to its
+    /// transaction (`SET LOCAL`): a vector index's scan, the threshold of
+    /// [`similar_to`](crate::Path::similar_to). `Db` sends them; a text run
+    /// by hand needs them too.
+    pub settings: Vec<(&'static str, String)>,
 }
 
 impl fmt::Display for Sql {
@@ -70,6 +75,9 @@ impl fmt::Display for Sql {
         if !self.params.is_empty() {
             write!(f, "\n-- {:?}", self.params)?;
         }
+        for (name, value) in &self.settings {
+            write!(f, "\n-- SET LOCAL {name} = '{value}'")?;
+        }
         Ok(())
     }
 }
@@ -77,16 +85,10 @@ impl fmt::Display for Sql {
 /// The SQL of a query for `dialect`: the text, `\n` between its clauses,
 /// and its parameters in order.
 pub fn render(select: &Select, dialect: &dyn Dialect) -> Result<Sql, Error> {
-    let mut r = Renderer {
-        d: dialect,
-        params: Vec::new(),
-        scopes: Vec::new(),
-    };
+    let mut r = Renderer::new(dialect);
+    r.settings.extend(select.settings().iter().cloned());
     let text = r.select(select, Mode::Rows, "\n")?;
-    Ok(Sql {
-        text,
-        params: r.params,
-    })
+    Ok(r.into_sql(text))
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -140,9 +142,36 @@ struct Renderer<'d> {
     d: &'d dyn Dialect,
     params: Vec<Value>,
     scopes: Vec<Scope>,
+    /// What the statement runs under ([`Sql::settings`]).
+    settings: Vec<(&'static str, String)>,
+    /// The lowest threshold of its `similar_to`s, which is one of them.
+    similar: Option<f32>,
 }
 
-impl Renderer<'_> {
+impl<'d> Renderer<'d> {
+    fn new(d: &'d dyn Dialect) -> Self {
+        Renderer {
+            d,
+            params: Vec::new(),
+            scopes: Vec::new(),
+            settings: Vec::new(),
+            similar: None,
+        }
+    }
+
+    /// The statement rendered: its text, with what it was given.
+    fn into_sql(mut self, text: String) -> Sql {
+        // The exact value of the `real` PostgreSQL compares with.
+        let similar = self.similar.map(|t| f64::from(t).to_string());
+        self.settings
+            .extend(similar.map(|t| ("pg_trgm.similarity_threshold", t)));
+        Sql {
+            text,
+            params: self.params,
+            settings: self.settings,
+        }
+    }
+
     fn q(&self, ident: &str) -> String {
         self.d.quote(ident)
     }
