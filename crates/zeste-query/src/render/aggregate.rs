@@ -21,7 +21,7 @@ impl Renderer<'_> {
         filter: &Option<Box<Cond>>,
         cast: Option<&'static str>,
     ) -> Result<String, Error> {
-        let scope_root = self.scopes.last().map_or("", |s| s.root);
+        let scope_root = self.scope_of(root)?.root;
         if root != scope_root {
             return Err(Error::RootMismatch {
                 column: hops.iter().map(|h| h.name).collect::<Vec<_>>().join("__"),
@@ -69,11 +69,7 @@ impl Renderer<'_> {
     ) -> Result<String, Error> {
         let relation = hops.iter().map(|h| h.name).collect::<Vec<_>>().join("__");
         let (hop, before) = grouped_hop(hops, &relation)?;
-        let Some(scope) = self.scopes.last_mut() else {
-            return Err(Error::Unsupported(
-                "a grouped aggregate needs a query to join to".to_owned(),
-            ));
-        };
+        let scope = self.scope_of(root)?;
         if root != scope.root {
             return Err(Error::RootMismatch {
                 column: relation,

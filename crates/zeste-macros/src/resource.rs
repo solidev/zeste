@@ -156,6 +156,8 @@ struct ResourceArgs {
     one: Option<LitStr>,
     /// The models of other resources its writes change.
     touches: Option<Vec<syn::Path>>,
+    /// `answers(409)`: what its writes may refuse with, in its hooks.
+    answers: Vec<crate::actions::answers::Declared>,
     /// The one of its table's resources that its keys name.
     main: bool,
     /// `throttle(..)`.

@@ -462,6 +462,9 @@ for this action (`answers(404)`, a `413` with a `body_limit`, a `429`
 with a `throttle(..)`, a file GET's `416`). With a type, such a status
 replaces zeste's description: `answers(404 = Missing)`.
 
+The refusals of a resource's hooks are said on the resource:
+[`#[resource(.., answers(409))]`](inputs.md#answers).
+
 > **Coming from Django:** drf-spectacular's
 > `@extend_schema(responses={409: …})`, checked when it compiles.
 

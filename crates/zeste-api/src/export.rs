@@ -314,7 +314,7 @@ pub struct Column;
 pub struct Columns;
 
 /// A column of a sheet.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct SheetColumn {
     /// Its key, unique in the sheet.
     pub key: String,
@@ -337,6 +337,9 @@ pub struct Sheet {
     pub columns: Vec<SheetColumn>,
     /// Its rows, a cell per column.
     pub rows: Vec<Vec<Cell>>,
+    /// A last row apart from the others (totals), a cell per column; none
+    /// when empty. A format of rows alone (CSV) leaves it out.
+    pub footer: Vec<Cell>,
 }
 
 fn at<'v>(json: &'v Value, path: &[&str]) -> &'v Value {
@@ -414,6 +417,7 @@ pub fn build<O>(def: &ExportDef<O>, rows: &[O], json: &[Value], fields: &FieldSe
         name: def.sheet.to_owned(),
         columns,
         rows,
+        footer: Vec::new(),
     }
 }
 
@@ -459,6 +463,7 @@ pub(crate) fn every_field_of(name: &str, keys: &[String], json: &[Value]) -> She
             .iter()
             .map(|row| keys.iter().map(|k| Cell::from_json(&row[k])).collect())
             .collect(),
+        footer: Vec::new(),
     }
 }
 

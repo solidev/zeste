@@ -83,7 +83,7 @@ pub fn parse_key(meta: &syn::meta::ParseNestedMeta, args: &mut PartialArgs) -> R
     } else if meta.path.is_ident("parts") {
         args.parts = Some((crate::actions::parts::parse(meta)?, meta.path.span()));
     } else if meta.path.is_ident("answers") {
-        args.answers = crate::actions::answers::parse(meta)?;
+        args.answers = crate::actions::answers::parse(meta, crate::actions::answers::Of::Action)?;
     } else if meta.path.is_ident("file") {
         args.file = Some(media_type(meta.value()?.parse()?)?);
     } else {

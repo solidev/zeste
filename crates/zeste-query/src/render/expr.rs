@@ -195,8 +195,7 @@ impl Renderer<'_> {
     pub(super) fn expr(&mut self, expr: &Expr) -> Result<String, Error> {
         Ok(match expr {
             Expr::Col(path) => {
-                let scope = self.scopes.last_mut().ok_or_else(lost_scope)?;
-                let alias = scope.register(path)?;
+                let alias = self.scope_of(path.root)?.register(path)?;
                 format!("{}.{}", self.q(&alias), self.q(path.col))
             }
             Expr::Outer(path) => self.outer_column(path)?,

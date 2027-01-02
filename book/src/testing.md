@@ -187,9 +187,16 @@ The client serves requests as the adapters do, through the same pipeline
 and without axum or actix-web: zeste's routing answers 404 for a path it
 does not serve, 405 for a method it does not answer there, 413 for a
 body too large. What a framework adds around zeste (CORS, a middleware of
-your own) and the routes given to `.axum(..)` or `.actix(..)` are not
-there: test them with the router (`app.router(state)` and `tower`'s
-`oneshot`, as the sample's `cors.rs` does).
+your own) is not there: test it with the router (`app.router(state)` and
+`tower`'s `oneshot`, as the sample's `cors.rs` does).
+
+The routes given to `.axum(..)` are served too, by the application's
+router, for a path or a method zeste's own routes do not answer:
+`client.get("/links/3")`. Their path is written as in a URL (`%20` for a
+space). What [`describe(..)`](api:zeste::api::Api::describe) says of them in
+the document is checked as any other answer. The routes given to
+`.actix(..)` need actix-web's runtime: test them with its own
+`actix_web::test`.
 
 A test can build a client of its own, on another application or another
 state: `Client::new(&app, &t.db)`, `Client::with_state(&app, state)`.

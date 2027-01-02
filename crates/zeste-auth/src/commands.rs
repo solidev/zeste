@@ -219,6 +219,7 @@ async fn create_superuser<U: AuthUser>(
     let creator = Creator {
         config: config.clone(),
         hashers: config.hashers.clone(),
+        confirmed: true,
     };
     let user = NewUser {
         username: username.clone(),

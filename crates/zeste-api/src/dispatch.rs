@@ -7,10 +7,15 @@
 //! which wins over a tail (`/media/*`); a path served for other methods is
 //! a 405, a path not served a 404. A path ends with a `/` or not as its
 //! route's does ([`TrailingSlash`](crate::TrailingSlash)): the other form
-//! is a 404, as on both frameworks. Not served: the routes given to
-//! `.axum(..)` or `.actix(..)`, which zeste does not read, and what a
-//! framework's middleware adds (CORS).
+//! is a 404, as on both frameworks.
+//!
+//! An application with routes of its own in axum (`.axum(..)`) has its
+//! router answer what zeste's routes do not (`own.rs`). Not served: the
+//! routes given to `.actix(..)`, which need actix-web's runtime, and what a
+//! framework's middleware adds to zeste's routes (CORS).
 
+#[cfg(feature = "axum")]
+mod own;
 #[cfg(test)]
 mod tests;
 
@@ -29,6 +34,9 @@ pub struct Dispatcher {
     routes: Arc<[Entry]>,
     /// What answers a path no route serves ([`Setup::fallback`](crate::Setup::fallback)).
     fallback: Option<crate::plugin::RouteFn>,
+    /// The routes of `.axum(..)`, when there are some.
+    #[cfg(feature = "axum")]
+    own: Option<own::Own>,
 }
 
 #[derive(Clone)]
@@ -188,6 +196,8 @@ impl Application {
         Dispatcher {
             routes: routes.into(),
             fallback: self.plugins.fallback.clone(),
+            #[cfg(feature = "axum")]
+            own: own::Own::of(self),
         }
     }
 }
@@ -198,6 +208,13 @@ impl Dispatcher {
     /// method its routes do not answer.
     pub async fn dispatch(&self, state: &AppState, request: Request) -> Answer {
         let head = request.method.eq_ignore_ascii_case("HEAD");
+        #[cfg(feature = "axum")]
+        if let Some(own) = &self.own {
+            let method = if head { "GET" } else { &request.method };
+            if self.template(method, &request.path).is_none() {
+                return own.serve(state, request).await;
+            }
+        }
         let answer = self.dispatched(state, request).await;
         match head {
             true => without_body(answer),
@@ -275,6 +292,16 @@ impl Dispatcher {
                 call::handle(state, served.clone(), *operation, id, request).await
             }
         }
+    }
+
+    /// Whether it serves the application's own routes (`.axum(..)`), which
+    /// [`template`](Dispatcher::template) does not know.
+    #[doc(hidden)]
+    pub fn serves_own(&self) -> bool {
+        #[cfg(feature = "axum")]
+        return self.own.is_some();
+        #[cfg(not(feature = "axum"))]
+        false
     }
 
     /// The route `method` and `path` reach, as the document writes it

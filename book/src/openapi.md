@@ -78,7 +78,7 @@ Each part of a resource adds its part of the document:
 | an action's answer, `T` in `Result<T, ApiError>` | its schema, which `T` must have: a number, a `Vec`, a map, an output, a [`Row`](queries/rows.md), a struct or an enum that derives [`JsonSchema`](api:derive@zeste::JsonSchema) ([Actions](actions.md#what-it-answers)) |
 | `delete`, `delete(answer = T)` | the deletion's answer: an empty 204, or a 200 with `T`'s schema ([Deleting](inputs.md#deleting)) |
 | a value's type | its schema: a date `format: date`, a moment `date-time`, a time of day `time`, an [`Interval`](api:zeste::db::types::Interval) `duration` (ISO 8601, `PT2H30M`), a uuid `uuid` |
-| refusals | 400 (`FieldErrors` or `Error`), 401, 403, 404 (`Error`, `{"detail": "…"}`), 409 on a deletion (`Referenced`), 413 on an action with a `body_limit` of its own or `Uploads`, and 429 with `Retry-After` on a [throttled](throttling.md) operation; an action's own, `answers(409, 422 = Type)` ([The statuses it refuses with](actions.md#answers)) |
+| refusals | 400 (`FieldErrors` or `Error`), 401, 403, 404 (`Error`, `{"detail": "…"}`), 409 on a deletion (`Referenced`), 413 on an action with a `body_limit` of its own or `Uploads`, and 429 with `Retry-After` on a [throttled](throttling.md) operation; an action's own, `answers(409, 422 = Type)` ([The statuses it refuses with](actions.md#answers)), and those of a resource's hooks ([on its writes](inputs.md#answers)) |
 | `Application::description(..)` | `info.description`: what the API is, how to sign in |
 | the plugins | their routes, when they describe them: zeste-auth's (`/auth/token`, `/auth/token/refresh`, `/auth/me`, `/auth/password`, `/auth/logout`, the codes, the reset, the activation, sign-up and email confirmation when on), tagged `auth` |
 | [typed parameters](parameters.md) | the resource's, its behaviours' and its serializers', on the operations their `on(..)` names |
@@ -434,8 +434,6 @@ document too.
   values. A filter typed by a [`TextChoices`](api:trait@zeste::TextChoices) enum lists them (`enum`), as
   the [tutorial](tutorial/part4-lists.md) shows.
 - `examples`.
-- A resource's own operations (create, update) refusing with a status
-  of a hook's (a `409` from `creating`): `answers(..)` is an action's.
 - Some plugins' routes, on purpose: `/status` and `/ready`
   ([Health](health.md)), `/metrics`, the storage's files, the mail
   plugin's webhook, the docs' `/docs` and `/openapi.json`. They serve

@@ -8,25 +8,27 @@ use crate::expr::{Cond, Expr, PathRef};
 use crate::meta::Hop;
 
 /// Rewrites `any(..)` and filters on multi-valued paths into `EXISTS`.
-pub(super) fn desugar(cond: Cond, root: &'static str) -> Result<Cond, Error> {
+/// `roots` are the tables of the queries it may read: those around, then
+/// the condition's own.
+pub(super) fn desugar(cond: Cond, roots: &[&'static str]) -> Result<Cond, Error> {
     let each = |parts: Vec<Cond>| -> Result<Vec<Cond>, Error> {
-        parts.into_iter().map(|c| desugar(c, root)).collect()
+        parts.into_iter().map(|c| desugar(c, roots)).collect()
     };
     Ok(match cond {
         Cond::And(parts) => Cond::And(each(parts)?),
         Cond::Or(parts) => Cond::Or(each(parts)?),
-        Cond::Not(inner) => Cond::Not(Box::new(desugar(*inner, root)?)),
-        Cond::NotTrue(inner) => Cond::NotTrue(Box::new(desugar(*inner, root)?)),
+        Cond::Not(inner) => Cond::Not(Box::new(desugar(*inner, roots)?)),
+        Cond::NotTrue(inner) => Cond::NotTrue(Box::new(desugar(*inner, roots)?)),
         Cond::Any {
             root: any_root,
             hops,
             inner,
         } => {
-            if any_root != root {
+            if !roots.contains(&any_root) {
                 return Err(Error::RootMismatch {
                     column: hops.iter().map(|h| h.name).collect::<Vec<_>>().join("__"),
                     path_root: any_root,
-                    scope_root: root.to_owned(),
+                    scope_root: roots.last().copied().unwrap_or_default().to_owned(),
                 });
             }
             exists_for(any_root, &hops, *inner)?
@@ -36,7 +38,7 @@ pub(super) fn desugar(cond: Cond, root: &'static str) -> Result<Cond, Error> {
         | Cond::InSub(..)
         | Cond::IsNull(..)
         | Cond::Similar { .. }) => match lift(leaf)? {
-            any @ Cond::Any { .. } => desugar(any, root)?,
+            any @ Cond::Any { .. } => desugar(any, roots)?,
             same => same,
         },
         other => other,

@@ -214,6 +214,11 @@ impl Api {
         router
     }
 
+    #[cfg(feature = "axum")]
+    pub(super) fn has_own_axum(&self) -> bool {
+        !self.extra.axum.is_empty()
+    }
+
     /// The routes of this domain, in actix-web. The `App` must hold a
     /// `web::Data<AppState>`.
     /// Its own trailing slash, or [`Never`](TrailingSlash::Never).

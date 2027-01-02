@@ -25,7 +25,9 @@ impl Renderer<'_> {
         let (with, recursive) = self.with(sel)?;
         let depth = self.scopes.len();
         let (alias, root, from) = self.from(sel, depth)?;
-        let filter = desugar(Cond::And(sel.filters.clone()), root)?;
+        let mut roots = self.roots();
+        roots.push(root);
+        let filter = desugar(Cond::And(sel.filters.clone()), &roots)?;
         let mut scope = Scope {
             alias: alias.clone(),
             root,

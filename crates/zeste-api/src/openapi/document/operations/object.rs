@@ -6,6 +6,7 @@
 use serde_json::{Map, Value, json};
 
 use super::{Document, ResourceDoc, answer, explain, responses};
+use crate::openapi::declared::declared;
 use crate::openapi::refusals::refusals;
 
 impl Document {
@@ -27,6 +28,20 @@ impl Document {
         Some(retrieve)
     }
 
+    /// A write's refusals: zeste's, by their `codes`, and the resource's
+    /// own (`answers(..)`). A status of both has either body.
+    fn write_refusals(&mut self, doc: &ResourceDoc, codes: &[&str]) -> Map<String, Value> {
+        let mut all = refusals(&mut self.components, codes);
+        for (code, own) in declared(&mut self.components, &doc.resource.answers) {
+            let merged = match all.remove(&code) {
+                Some(zestes) => either(&zestes, &own),
+                None => own,
+            };
+            all.insert(code, merged);
+        }
+        all
+    }
+
     /// The creation.
     pub(super) fn create(&mut self, doc: &ResourceDoc) -> Option<Value> {
         let mut create = doc.operation("create", format!("Create {}", doc.one))?;
@@ -38,7 +53,7 @@ impl Document {
         responses(
             &mut create,
             answer("201", "The object created.", doc.resource.out.clone()),
-            refusals(&mut self.components, &["400", "401", "403"]),
+            self.write_refusals(doc, &["400", "401", "403"]),
         );
         explain(
             &mut create,
@@ -75,7 +90,7 @@ impl Document {
                 responses(
                     &mut update,
                     answer("200", "The object afterwards.", doc.resource.out.clone()),
-                    refusals(&mut self.components, &["400", "401", "403", "404"]),
+                    self.write_refusals(doc, &["400", "401", "403", "404"]),
                 );
                 explain(&mut update, text);
                 item.insert(method.to_owned(), update);
@@ -112,11 +127,19 @@ impl Document {
                 )])
             }
         };
-        all.extend(refusals(
-            &mut self.components,
-            &["400", "401", "403", "404", "409"],
-        ));
+        all.extend(self.write_refusals(doc, &["400", "401", "403", "404", "409"]));
         destroy["responses"] = Value::Object(all);
         Some(destroy)
     }
+}
+
+/// Two answers of one status as one: each says why, the body is of either
+/// schema.
+fn either(a: &Value, b: &Value) -> Value {
+    let said = |answer: &Value| answer["description"].as_str().unwrap_or("").to_owned();
+    let schema = |answer: &Value| answer["content"]["application/json"]["schema"].clone();
+    json!({
+        "description": format!("{} Or: {}", said(a), said(b)),
+        "content": { "application/json": { "schema": { "anyOf": [schema(a), schema(b)] } } },
+    })
 }

@@ -257,10 +257,13 @@ impl Client {
         wrote: &[&str],
         caller: &std::panic::Location<'_>,
     ) {
-        let template = self.dispatcher.template(
-            &response.method,
-            response.path.split('?').next().unwrap_or(""),
-        );
+        let path = response.path.split('?').next().unwrap_or("");
+        let mut template = self.dispatcher.template(&response.method, path);
+        // A route of the application's own (`.axum(..)`): held to what
+        // `describe(..)` says of it, if it says something.
+        if template.is_none() && self.dispatcher.serves_own() {
+            template = self.checker.described_path(&self.state, path);
+        }
         if let Err(problems) = self
             .checker
             .check(&self.state, template.as_deref(), response, wrote)

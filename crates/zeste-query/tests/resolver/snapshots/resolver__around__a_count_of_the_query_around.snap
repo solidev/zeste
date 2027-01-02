@@ -1,0 +1,7 @@
+---
+source: crates/zeste-query/tests/resolver/around.rs
+expression: "sql(Query::<Book>::new().filter(inside.exists()))"
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id"
+FROM "book" AS "t0"
+WHERE EXISTS (SELECT 1 FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" AND "t1"."rating" = (SELECT COUNT(*) FROM "review" AS "t2" WHERE "t2"."book_id" = "t0"."id"))

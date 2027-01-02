@@ -38,8 +38,8 @@ Two new pieces:
   true when the query finds at least one row.
 - **`.outer()`** on a path means "the column of the query *around* this
   one": here, the station being tested. It is Django's `OuterRef("id")`.
-  Without it, `Station::id()` inside a query on journeys would be refused,
-  since it is not a column of the journeys.
+  A station is no column of the journeys, so `Station::id()` alone would
+  mean the same here ([below](#without-outer)); `.outer()` says it.
 
 The opposite is `!`:
 
@@ -90,6 +90,35 @@ outer query.
 ```
 
 keeps the wagons `{{#include ../../queries-project/out/subqueries-same-table.txt}}`.
+
+### Without `outer()` {#without-outer}
+
+A column of a table that is not the sub-query's, and is that of a query
+around it, is read there, in the nearest one: as in SQL, `.outer()` is
+needed only when **both queries are on the same table**, where the column
+alone is the sub-query's own.
+
+So a condition written once in a function serves in both places, in a
+query on its table and in a sub-query of it:
+
+```rust
+/// A station that is open, in a country of ours.
+fn in_service() -> Cond {
+    Station::is_open().eq(true) & Station::country().code().eq("FR")
+}
+
+Query::<Station>::new().filter(in_service());
+Query::<Station>::new().filter(
+    Query::<Journey>::new()
+        .filter(Journey::origin_id().eq(Station::id().outer()))
+        .filter(Journey::is_night().eq(true) | in_service())
+        .exists(),
+);
+```
+
+A column of a table that no query around is on is refused when the query
+is written, in words: "the path to `name` starts from `author` but the
+query is on `book`, and no query around it is on `author`".
 
 ## A value: `scalar`
 

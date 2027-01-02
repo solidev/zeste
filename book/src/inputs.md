@@ -531,6 +531,29 @@ field to its messages.
 > and each write that needs it calls it by name. You can read a write and
 > see everything it does.
 
+### The statuses its writes refuse with {#answers}
+
+A hook refuses a write with an error: a `400` on a field
+(`ApiError::field(..)`), or a status of its own, such as the `409` of a
+text somebody else changed since. The document lists zeste's refusals by
+itself; the resource says its own with `answers(..)`, as an
+[action](actions.md#answers) does:
+
+```rust
+// crates/zeste/tests/resource_answers.rs
+{{#include ../../crates/zeste/tests/resource_answers.rs:answers}}
+    // …
+}
+```
+
+Each of its writes (`POST`, `PUT`, `PATCH`, `DELETE`) then lists them: a
+bare status with zeste's `Error` (`{"detail": "…"}`), `423 = Held` with the
+type's schema. The reads do not. A deletion already has a `409` of zeste's
+(rows still point to the object): its body is then described as either.
+The [tests' client](testing.md#each-answer-held-to-the-openapi-document)
+accepts these answers, and still fails a test on a status that is not
+named.
+
 ### Required columns {#required-columns}
 
 A creation that does not write a `NOT NULL` column without a default

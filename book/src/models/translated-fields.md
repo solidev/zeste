@@ -103,7 +103,9 @@ full-text vector ([below](#full-text)). Another type does not compile.
 
 The columns are columns: `Article::title_en()` is a path as any other,
 `zeste make` writes their migration, a serializer `fields = all` sends
-them, an input writes them.
+them, an input writes them, each a text as any other (without the spaces
+around it, held to its `max_length`, and `normalize` on the one it is
+written on).
 
 ## Reading a translation {#reading}
 

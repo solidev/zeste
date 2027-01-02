@@ -166,6 +166,23 @@ async fn unconfirmed_accounts_let_in(t: Test) {
     assert_eq!(sign_in(&client, "zoe", "zoe-password").await.0, 200);
 }
 
+/// A superuser made on the command line signs in at once, where an account
+/// is to confirm unless it is said: no mail was sent to answer.
+#[zeste::test(app = signs_up(|auth| auth), seed = "../../seed.sql")]
+async fn a_superuser_made_by_the_command_is_confirmed(t: Test) {
+    let to_confirm = "ALTER TABLE accounts_user ALTER is_confirmed SET DEFAULT false";
+    t.db.execute_sql(to_confirm, &[]).await.unwrap();
+    let args = ["--noinput", "--username", "admin"];
+    let made = t
+        .command("createsuperuser", args)
+        .variable("ZESTE_SUPERUSER_PASSWORD", "admin-password")
+        .await;
+    assert_eq!(made, Ok(()));
+    assert_eq!(flags(&t.db, "admin").await, (true, true));
+    let (status, _) = sign_in(&t.client(), "admin", "admin-password").await;
+    assert_eq!(status, 200);
+}
+
 /// A new address, confirmed by the mail sent to it, is said so.
 #[zeste::test(app = railway(), seed = "../../seed.sql")]
 async fn a_new_address_is_confirmed(t: Test) {

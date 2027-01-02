@@ -429,10 +429,13 @@ have a schema.
 | a part is "file", "files", "text" or "texts", not "pdf" | the kind of a part, not its type |
 | the action `plan` answers a file under another name: write its return type `Result<Download, ApiError>`, zeste then sends it as a file | the derive tells a file by the name `Download` in the return type: not an alias |
 | `answers(201)`: an action answers its success with `status = …`; `answers(..)` names the refusals it may answer, a 4xx or a 5xx | `status = 201` for the success; `answers(..)` for the refusals ([The statuses it refuses with](actions.md#answers)) |
+| `answers(201)`: zeste answers a write's success itself; `answers(..)` names the refusals it may answer, a 4xx or a 5xx | on a resource: remove it |
 | `answers(500)`: every operation may fail with a 500, the document does not list it; name the statuses the action itself refuses with | remove it |
 | `answers(..)` names the status 409 twice | keep one |
 | `answers(..)` names the statuses the action may refuse with: `answers(409, 422)` | an empty `answers()`: name them, or remove it |
 | `answers(404)`: zeste documents it for every action; remove it, or give the type of the action `close`'s own body, `404 = MyError`, which replaces zeste's description | zeste lists 400 to 404 for every action, a 413 for one with a `body_limit` of its own or `Uploads`, a 429 for one with a `throttle(..)`, a 416 for a GET that answers a file: remove it, or give the body's type |
+| `answers(404)`: zeste documents it for every write; remove it, or give the type of the resource `SpotResource`'s own body, `404 = MyError`, which is added to zeste's | zeste lists 400 to 404 for the writes: remove it, or give the body's type ([The statuses its writes refuse with](inputs.md#answers)) |
+| `answers(..)` on a resource names what its writes refuse with, and `SpotResource` has no write: give it an `input` or a `delete`, or say it on its action | `answers(..)` in `#[action(..)]` for an action's refusal |
 | the action `close` answers any JSON (`serde_json::Value`) with a 422, which the OpenAPI document cannot describe: give a type that derives `JsonSchema`, or say it is free-form with `zeste::api::AnyJson` | a struct of your own that derives `zeste::JsonSchema` |
 | expected [`Deleted<Consequences>`](api:zeste::api::Deleted), found `Deleted` | the compiler's own: the hook answers what `delete(answer = ..)` says, `Deleted<Consequences>` |
 

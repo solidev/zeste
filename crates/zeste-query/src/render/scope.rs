@@ -6,10 +6,28 @@
 //! from them once every clause is rendered, so that a join is written once
 //! and `INNER` only when a conjunctive filter requires it.
 
-use super::{Join, Scope};
+use super::{Join, Renderer, Scope, lost_scope};
 use crate::error::Error;
 use crate::expr::{Cond, Expr, PathRef};
 use crate::meta::Hop;
+
+impl Renderer<'_> {
+    /// The query a path from the table `root` is read in: this one when it
+    /// is on that table, else the nearest one around it that is, as SQL
+    /// finds a name. So a condition written once (`Profile::name().ne("")`)
+    /// is the same in a query on its table and in a sub-query of it.
+    /// None on that table: this one, which refuses the path.
+    pub(super) fn scope_of(&mut self, root: &str) -> Result<&mut Scope, Error> {
+        let last = self.scopes.len().checked_sub(1).ok_or_else(lost_scope)?;
+        let found = self.scopes.iter().rposition(|scope| scope.root == root);
+        Ok(&mut self.scopes[found.unwrap_or(last)])
+    }
+
+    /// The tables of the queries open, this one's last.
+    pub(super) fn roots(&self) -> Vec<&'static str> {
+        self.scopes.iter().map(|scope| scope.root).collect()
+    }
+}
 
 impl Scope {
     fn join_alias(&self, hops: &[&'static Hop]) -> String {
@@ -26,6 +44,10 @@ impl Scope {
     }
 
     fn require(&mut self, path: &PathRef) {
+        // A column of a query around this one joins nothing here.
+        if path.root != self.root {
+            return;
+        }
         for k in 1..=path.hops.len() {
             let alias = self.join_alias(&path.hops[..k]);
             self.required.insert(alias);
@@ -40,7 +62,7 @@ impl Scope {
                 column: path.dotted(),
                 path_root: path.root,
                 scope_root: if self.root.is_empty() {
-                    format!("la CTE {}", self.alias)
+                    format!("the CTE {}", self.alias)
                 } else {
                     self.root.to_owned()
                 },

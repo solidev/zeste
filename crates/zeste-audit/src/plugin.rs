@@ -9,14 +9,21 @@ use std::time::Instant;
 use jiff::Timestamp;
 use serde_json::Value;
 
-use super::{Audit, Entry, Level, Trusted, migrations, prune};
+use super::{Audit, Entry, Level, Skipped, Trusted, migrations, prune};
+use zeste::Application;
 use zeste::api::params::RawParams as _;
-use zeste::api::{Answer, Around, BoxFuture, Call, Next, Plugin, Setup};
+use zeste::api::{Answer, Around, BoxFuture, Call, Next, Plugin, Setup, TrailingSlash};
 
 impl Audit {
-    /// What is logged of the call's resource: the application's setting,
-    /// else the resource's option `audit`, else the default.
+    /// What is logged of the call: nothing of an action taken out, else
+    /// the application's setting for its resource, else the resource's
+    /// option `audit`, else the default.
     fn level_of(&self, call: &Call<'_>) -> Level {
+        let (host, action) = (call.served.type_id(), call.operation.name());
+        let skipped = |s: &Skipped| s.host == host && s.action == action;
+        if self.inner.skipped.iter().any(skipped) {
+            return Level::Skip;
+        }
         if let Some((_, level)) = self
             .inner
             .levels
@@ -29,6 +36,37 @@ impl Audit {
             .and_then(|value| value.as_str())
             .and_then(Level::parse)
             .unwrap_or(self.inner.default)
+    }
+
+    /// What [`Audit::skip_action`] names and the application does not
+    /// answer.
+    fn unknown_actions(&self, app: &Application) -> Vec<String> {
+        let names = |skipped: &Skipped| -> Option<Vec<&'static str>> {
+            let mounted = app.mounted();
+            let host = mounted
+                .map(|m| &m.served)
+                .find(|s| s.type_id() == skipped.host)?;
+            let routes = zeste::api::serve::routes(host.as_ref(), TrailingSlash::Never);
+            let mut names: Vec<_> = routes.iter().map(|r| r.operation.name()).collect();
+            names.dedup();
+            Some(names)
+        };
+        let unknown = |s: &Skipped| {
+            let (host, action) = (short(s.host_name), &s.action);
+            match names(s) {
+                None => Some(format!(
+                    "the audit log's `skip_action::<{host}>(\"{action}\")`: `{host}` is not \
+                     mounted in the application"
+                )),
+                Some(names) if !names.contains(&action.as_str()) => Some(format!(
+                    "the audit log's `skip_action::<{host}>(\"{action}\")`: `{host}` has no such \
+                     action (it has {})",
+                    names.join(", ")
+                )),
+                Some(_) => None,
+            }
+        };
+        self.inner.skipped.iter().filter_map(unknown).collect()
     }
 
     /// The client's addresses: `X-Forwarded-For`'s when the peer is a
@@ -87,6 +125,11 @@ impl Audit {
     }
 }
 
+/// A type's name without its path.
+fn short(name: &str) -> &str {
+    name.rsplit("::").next().unwrap_or(name)
+}
+
 /// Removes the secret fields, at any depth.
 fn strip(value: &mut Value, secrets: &[String]) {
     match value {
@@ -123,12 +166,7 @@ impl Around for Hook {
     fn around<'a>(&'a self, call: &'a Call<'a>, next: Next<'a>) -> BoxFuture<'a, Answer> {
         Box::pin(async move {
             let level = self.0.level_of(call);
-            let logged = match level {
-                Level::Skip => false,
-                Level::SkipReads => call.operation.writes(),
-                Level::NoBody | Level::Body => true,
-            };
-            if !logged {
+            if !level.logs(call.operation.writes()) {
                 return next.run(call).await;
             }
             let (timestamp, started) = (Timestamp::now(), Instant::now());
@@ -153,9 +191,9 @@ impl Around for Hook {
                 ips: self.0.ips(call),
                 user_agent: call.header("user-agent").map(str::to_owned),
                 referrer: call.header("referer").map(str::to_owned),
-                data: match level {
-                    Level::Body => self.0.kept_body(call),
-                    _ => None,
+                data: match level.keeps_body() {
+                    true => self.0.kept_body(call),
+                    false => None,
                 },
             };
             // A test's pinned database: written now, in the test's
@@ -174,7 +212,7 @@ impl Plugin for Audit {
         setup.option(
             "audit",
             zeste::api::plugin::OptionKind::Str,
-            "what the audit log keeps of the calls: skip, skip_reads, no_body or body",
+            "what the audit log keeps of the calls: skip, skip_reads, write_bodies, no_body or body",
         );
         if self.inner.own_table {
             setup.models(migrations()).command(
@@ -197,6 +235,8 @@ impl Plugin for Audit {
                 },
             );
         }
+        let audit = self.clone();
+        setup.problems(move |app| audit.unknown_actions(app));
         setup.service(self.clone()).around(Hook(self));
     }
 }

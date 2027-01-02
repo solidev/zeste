@@ -310,7 +310,8 @@ zeste::export::Xlsx::new()
 
 A header without its own style uses the style named `header`. By
 default, it is bold, on a light grey background, with a border.
-Defining `header` again, as above, changes every header.
+Defining `header` again, as above, changes every header. `footer` is the
+style of a sheet's [totals](#workbook), bold by default.
 
 `date_formats` sets how dates and date-times are shown. The default is
 `yyyy-mm-dd` and `yyyy-mm-dd hh:mm:ss`.
@@ -321,12 +322,95 @@ whole sheet twice in memory.
 
 CSV has no styles: the style names are ignored there.
 
+## A workbook of several sheets, in a job {#workbook}
+
+`?format=xlsx` answers a list as one sheet. A file that no list is, such
+as the month's accounts with the sales on one sheet and the refunds on
+another, is made by your own code, in a [job](jobs.md) or an action.
+
+Write each sheet as a [`Sheet`](api:zeste::api::export::Sheet): its name,
+its columns, its rows of [cells](#cells), and, when it has totals, its
+`footer`:
+
+```rust
+// sample/tests/workbook.rs
+/// What was sold, and its total below.
+fn sales() -> Sheet {
+    let column = |label: &str, width: f64, style: Option<&str>| SheetColumn {
+        label: label.to_owned(),
+        width: Some(width),
+        style: style.map(str::to_owned),
+        ..SheetColumn::default()
+    };
+    let sold = [(date(2026, 12, 1), 1250.5), (date(2026, 12, 2), 980.0)];
+    Sheet {
+        name: "Sales".to_owned(),
+        columns: vec![
+            column("Day", 12.0, None),
+            column("Amount", 14.0, Some("money")),
+        ],
+        rows: sold
+            .iter()
+            .map(|(day, amount)| vec![Cell::Date(*day), Cell::Number(*amount)])
+            .collect(),
+        footer: vec![
+            Cell::from("Total"),
+            Cell::Number(sold.iter().map(|(_, amount)| amount).sum()),
+        ],
+    }
+}
+```
+
+Then [`Xlsx::workbook`](api:zeste::export::Xlsx::workbook) gives the bytes
+of the file, here kept in the [storage](files.md):
+
+```rust
+// sample/tests/workbook.rs
+#[derive(Debug, Serialize, Deserialize)]
+struct MonthlyAccounts {
+    month: String,
+}
+
+impl Job for MonthlyAccounts {
+    const NAME: &'static str = "accounts.monthly";
+
+    async fn run(self, ctx: &JobCtx) -> Result<(), JobError> {
+        let storage = ctx
+            .service::<Storage>()
+            .ok_or_else(|| JobError::fatal("no storage"))?;
+        let bytes = Xlsx::new()
+            .style("money", Style::new().number_format("#,##0.00"))
+            .workbook(&[sales(), refunds()])?;
+        let key = format!("accounts/{}.xlsx", self.month);
+        storage.put(&key, &bytes).await?;
+        Ok(())
+    }
+}
+```
+
+- **The sheets** are in the order given, each with its header frozen and
+  filtered. Two sheets of one name are an error, and so is a workbook
+  without a sheet. Excel cuts a name at 31 characters and reads it without
+  case: `Bills` and `bills` are one.
+- **The footer** is a row apart, one line below the others, so that
+  sorting or filtering the rows leaves it where it is. Your code computes
+  it; zeste adds nothing up. It is in the style `footer`, and a number in
+  it takes the number format of its column. An empty `footer` writes
+  nothing, and CSV, which holds rows alone, leaves it out.
+- **The styles** are those of the `Xlsx` value that writes, not those of
+  the plugin. To share them, make the value in a function of yours
+  (`fn spreadsheets() -> Xlsx`), and give it to the application too:
+  `.with(spreadsheets())`.
+
+An action answers such a file with
+[`Download::bytes`](api:zeste::api::Download::bytes).
+
 ## A format of your own {#a-format-of-ones-own}
 
 A format is a type that implements [`zeste::api::export::Format`]. It
 gives its name (the value of `?format=`), the media types `Accept` may
 name, its `Content-Type`, its file extension, and a `write` function
-that turns a [`Sheet`](api:zeste::api::export::Sheet) (columns and rows of cells) into bytes. A plugin
+that turns a [`Sheet`](api:zeste::api::export::Sheet) (columns, rows of cells, and a `footer` it may write) into bytes. A plugin
 installs it with `Setup::format`.
 
 A format that can be sent before its end also gives a

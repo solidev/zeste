@@ -1,0 +1,8 @@
+---
+source: crates/zeste-query/tests/resolver/around.rs
+expression: "sql(Query::<Book>::new().filter(same.exists()))"
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id"
+FROM "book" AS "t0"
+WHERE EXISTS (SELECT 1 FROM "book" AS "t1" WHERE "t1"."id" = CAST($1 AS bigint))
+-- [Int(3)]

@@ -38,7 +38,7 @@ pub(crate) fn render_update(
     }
     let mut r = Renderer::new(dialect);
     let alias = "t0".to_owned();
-    let filter = desugar(Cond::And(filters.to_vec()), table)?;
+    let filter = desugar(Cond::And(filters.to_vec()), &[table])?;
     r.scopes.push(Scope {
         alias: alias.clone(),
         root: table,
@@ -184,7 +184,7 @@ pub(crate) fn render_delete(
     }
     let mut r = Renderer::new(dialect);
     let alias = "t0".to_owned();
-    let filter = desugar(Cond::And(filters.to_vec()), table)?;
+    let filter = desugar(Cond::And(filters.to_vec()), &[table])?;
     r.scopes.push(Scope {
         alias: alias.clone(),
         root: table,

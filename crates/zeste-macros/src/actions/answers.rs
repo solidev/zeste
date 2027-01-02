@@ -1,4 +1,5 @@
-//! `answers(409, 422 = CompileErrors)` on an action: the statuses it may
+//! `answers(409, 422 = CompileErrors)` on an action, or on a resource for
+//! its writes: the statuses it may
 //! answer besides its success and zeste's own refusals, for the OpenAPI
 //! document. Each is a refusal (`4xx`, or `5xx` but `500`), written once; a
 //! bare one is described with zeste's `Error` schema, one with a type by
@@ -25,15 +26,31 @@ pub struct Declared {
     pub span: Span,
 }
 
+/// Whose `answers(..)` it is: what the sentences call it.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Of {
+    Action,
+    Resource,
+}
+
+impl Of {
+    fn name(self) -> &'static str {
+        match self {
+            Of::Action => "action",
+            Of::Resource => "resource",
+        }
+    }
+}
+
 /// Reads `answers(..)`: statuses, each a refusal, once.
-pub fn parse(meta: &syn::meta::ParseNestedMeta) -> Result<Vec<Declared>> {
+pub fn parse(meta: &syn::meta::ParseNestedMeta, of: Of) -> Result<Vec<Declared>> {
     let content;
     syn::parenthesized!(content in meta.input);
     let mut declared: Vec<Declared> = Vec::new();
     while !content.is_empty() {
         let lit: syn::LitInt = content.parse()?;
         let status: u16 = lit.base10_parse()?;
-        refusal(status, lit.span())?;
+        refusal(status, lit.span(), of)?;
         if declared.iter().any(|d| d.status == status) {
             return Err(Error::new(
                 lit.span(),
@@ -55,28 +72,36 @@ pub fn parse(meta: &syn::meta::ParseNestedMeta) -> Result<Vec<Declared>> {
         content.parse::<syn::Token![,]>()?;
     }
     if declared.is_empty() {
-        return Err(meta.error(
-            "`answers(..)` names the statuses the action may refuse with: `answers(409, 422)`",
-        ));
+        return Err(meta.error(format!(
+            "`answers(..)` names the statuses the {} may refuse with: `answers(409, 422)`",
+            of.name()
+        )));
     }
     Ok(declared)
 }
 
 /// A status `answers(..)` may name: a refusal, but `500`.
-fn refusal(status: u16, span: Span) -> Result<()> {
+fn refusal(status: u16, span: Span, of: Of) -> Result<()> {
     if status == 500 {
         return Err(Error::new(
             span,
-            "`answers(500)`: every operation may fail with a 500, the document does not list \
-             it; name the statuses the action itself refuses with",
+            format!(
+                "`answers(500)`: every operation may fail with a 500, the document does not list \
+                 it; name the statuses the {} itself refuses with",
+                of.name()
+            ),
         ));
     }
     if !(400..600).contains(&status) {
+        let success = match of {
+            Of::Action => "an action answers its success with `status = …`",
+            Of::Resource => "zeste answers a write's success itself",
+        };
         return Err(Error::new(
             span,
             format!(
-                "`answers({status})`: an action answers its success with `status = …`; \
-                 `answers(..)` names the refusals it may answer, a 4xx or a 5xx"
+                "`answers({status})`: {success}; `answers(..)` names the refusals it may answer, \
+                 a 4xx or a 5xx"
             ),
         ));
     }
@@ -114,9 +139,42 @@ pub fn checked(args: &ActionArgs, file: bool, name: &str) -> Result<()> {
     Ok(())
 }
 
+/// `answers(..)` on the resource `name`, which `writes` or not: a bare
+/// status zeste documents for every write is refused, and a list on a
+/// resource that only reads.
+pub fn checked_on_writes(declared: &[Declared], writes: bool, name: &str) -> Result<()> {
+    let Some(first) = declared.first() else {
+        return Ok(());
+    };
+    if !writes {
+        return Err(Error::new(
+            first.span,
+            format!(
+                "`answers(..)` on a resource names what its writes refuse with, and `{name}` \
+                 has no write: give it an `input` or a `delete`, or say it on its action"
+            ),
+        ));
+    }
+    match declared
+        .iter()
+        .find(|d| d.ty.is_none() && (400..=404).contains(&d.status))
+    {
+        None => Ok(()),
+        Some(d) => Err(Error::new(
+            d.span,
+            format!(
+                "`answers({status})`: zeste documents it for every write; remove it, or give the \
+                 type of the resource `{name}`'s own body, `{status} = MyError`, which is added \
+                 to zeste's",
+                status = d.status
+            ),
+        )),
+    }
+}
+
 /// The entry's `answers`: a `&'static [ActionAnswer]`, a typed status's
 /// schema a function of its own (checked not to be any JSON).
-pub fn tokens(declared: &[Declared], name: &str) -> TokenStream {
+pub fn tokens(declared: &[Declared], of: Of, name: &str) -> TokenStream {
     let (api, private) = (quote!(::zeste::api), quote!(::zeste::__private));
     let answers = declared.iter().map(|d| {
         let status = d.status;
@@ -124,9 +182,10 @@ pub fn tokens(declared: &[Declared], name: &str) -> TokenStream {
             None => quote!(::core::option::Option::None),
             Some(ty) => {
                 let any = format!(
-                    "the action `{name}` answers any JSON (`serde_json::Value`) with a {status}, \
+                    "the {} `{name}` answers any JSON (`serde_json::Value`) with a {status}, \
                      which the OpenAPI document cannot describe: give a type that derives \
-                     `JsonSchema`, or say it is free-form with `zeste::api::AnyJson`"
+                     `JsonSchema`, or say it is free-form with `zeste::api::AnyJson`",
+                    of.name()
                 );
                 quote_spanned! {ty.span()=> ::core::option::Option::Some({
                     fn schema(

@@ -356,6 +356,9 @@ $ ZESTE_SUPERUSER_PASSWORD=a-good-password cargo run -p app -- createsuperuser -
 Superuser created successfully.
 ```
 
+With a user model that says its [confirmed address](#confirmed), the
+superuser's is said confirmed: they sign in at once.
+
 Without the variable, the user is created without a usable password, as
 Django does, and the command says so. A name already taken (whatever
 its case: a sign-in reads it without case), a missing `--username`, a

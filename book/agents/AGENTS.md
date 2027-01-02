@@ -326,7 +326,7 @@ impl LoanResource {
 `Writes` also has `updating`, `saved` and `deleting`. An action taking
 the object is `POST /loans/{id}/give_back`; without it, a list action.
 Typed arguments: `#[query] kind: Option<String>`, `#[body] delay: Delay`
-(`Deserialize` + `zeste::JsonSchema`), `#[path] station: StationId`. An action's own refusal (`ApiError::Response(409, json!({"detail": ..}))`) is declared, `#[action(POST, answers(409, 422 = MyErrors))]`, or its test fails (`book/src/actions.md#answers`): not `.unchecked()`. One that writes another resource's model says it, `#[action(POST, touches(Invoice))]` (`x-touches`: the screens refresh that resource; the tests' client holds it to what it wrote; a resource's hooks: `#[resource(.., touches(Invoice))]`). Actions on several topics go in named sets, a file each: `#[actions(set = Scans)] impl R` in `r/scans.rs`, listed by `#[resource(.., actions(scans::Scans, options::Options))]` (a view: `#[view(.., actions(..))]`); never `actions` and sets together (`book/src/actions.md#action-sets`).
+(`Deserialize` + `zeste::JsonSchema`), `#[path] station: StationId`. An action's own refusal (`ApiError::Response(409, json!({"detail": ..}))`) is declared, `#[action(POST, answers(409, 422 = MyErrors))]` (a resource's hooks: `#[resource(.., answers(409))]`), or its test fails (`book/src/actions.md#answers`): not `.unchecked()`. One that writes another resource's model says it, `#[action(POST, touches(Invoice))]` (`x-touches`: the screens refresh that resource; the tests' client holds it to what it wrote; a resource's hooks: `#[resource(.., touches(Invoice))]`). Actions on several topics go in named sets, a file each: `#[actions(set = Scans)] impl R` in `r/scans.rs`, listed by `#[resource(.., actions(scans::Scans, options::Options))]` (a view: `#[view(.., actions(..))]`); never `actions` and sets together (`book/src/actions.md#action-sets`).
 Endpoints that are not resources (DRF's `APIView`, `@api_view`) are
 `#[derive(View)]` with `#[actions]`, or a function with
 `#[endpoint(POST, path = "…", rule(staff))]` (`book/src/views.md`).
@@ -357,7 +357,7 @@ answer to the OpenAPI document. Also `client.as_user(&user)`,
 - **Writing axum or actix-web handlers, routers or extractors** for what
   a resource, an action, a view or an endpoint does. They lose the rules,
   the OpenAPI document, the tests' checks. `Application::axum(..)` is for
-  routes that are truly outside the API.
+  routes that are truly outside the API (a handler takes `ClientAddress`; `t.client()` serves them).
 - **Using sqlx, tokio-postgres, diesel or SQL strings** for what a
   `Query<M>` says: only zeste's queries are checked against the models.
 - **Writing `CREATE TABLE`**, editing `embedded.rs` or a `.state.json`. **A `serde_json::Value` column**, or a cast of a JSON key's text by hand: type the column, `Json<T>`.

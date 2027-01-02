@@ -92,6 +92,7 @@ fn services<U: AuthUser>(setup: &mut Setup<'_>, config: &Arc<Config<U>>) {
     setup.service(zeste::api::TestUsers(Arc::new(Creator::<U> {
         config: config.clone(),
         hashers: config.hashers.clone().with_writer(Pbkdf2::test()),
+        confirmed: false,
     })));
     setup.service(Passwords::<U> {
         hashers: config.hashers.clone(),

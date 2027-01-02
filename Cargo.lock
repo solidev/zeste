@@ -5061,6 +5061,7 @@ dependencies = [
  "serde_path_to_error",
  "sha1 0.10.7",
  "tokio",
+ "tower",
  "tower-http",
  "tracing",
  "zeste-db",

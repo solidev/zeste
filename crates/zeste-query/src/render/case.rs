@@ -5,15 +5,14 @@
 //! desugared like a filter's (a relation to many is an `EXISTS`), but
 //! never make a join `INNER`: they filter no row of the query.
 
-use super::{Renderer, desugar, lost_scope};
+use super::{Renderer, desugar};
 use crate::error::Error;
 use crate::expr::{Cond, Expr};
 
 impl Renderer<'_> {
     /// A condition of a branch or of a filter, in the current scope.
     fn inner_cond(&mut self, cond: &Cond) -> Result<String, Error> {
-        let root = self.scopes.last().ok_or_else(lost_scope)?.root;
-        let cond = desugar(cond.clone(), root)?;
+        let cond = desugar(cond.clone(), &self.roots())?;
         self.cond(&cond, true)
     }
 

@@ -9,7 +9,7 @@
 //! Category ─parent (nullable FK)→ Category
 //!
 //! The models, the helpers and the base cases are here; in `resolver/`:
-//! joins, multi-valued relations (`EXISTS`), refusals, writes, aggregates,
+//! joins, multi-valued relations (`EXISTS`), paths of a query around, refusals, writes, aggregates,
 //! expressions.
 
 use zeste_query::{Cond, Cte, Error, Extra, Hop, HopKind, Model, Prefix, Query, Related, func};
@@ -180,3 +180,6 @@ mod aggregates;
 
 #[path = "resolver/expressions.rs"]
 mod expressions;
+
+#[path = "resolver/around.rs"]
+mod around;

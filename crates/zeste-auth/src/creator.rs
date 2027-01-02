@@ -81,6 +81,10 @@ impl<U: AuthUser> Creator<U> {
                 (false, false) => {}
             }
         }
+        if let Some(column) = U::CONFIRMED.filter(|_| self.confirmed) {
+            columns.push(column);
+            values.push(Value_::Bool(true));
+        }
         if !user.is_active {
             let column = U::IS_ACTIVE.ok_or_else(|| missing("an inactive", "is_active"))?;
             columns.push(column);

@@ -49,6 +49,8 @@ struct Described {
     table: &'static str,
     /// What its writes change besides (`touches(..)`).
     touches: Option<&'static [&'static str]>,
+    /// What its writes refuse with besides (`answers(..)`).
+    answers: Vec<(u16, Option<Value>)>,
     /// Its own path: its tag.
     path: &'static str,
     /// The path its routes are under: its own, or a nested form's

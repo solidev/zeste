@@ -1,0 +1,9 @@
+---
+source: crates/zeste-query/tests/resolver/around.rs
+expression: "sql(Query::<Book>::new().filter(inside))"
+---
+SELECT "t0"."id", "t0"."title", "t0"."author_id", "t0"."editor_id"
+FROM "book" AS "t0"
+INNER JOIN "author" AS "author" ON "author"."id" = "t0"."author_id"
+WHERE EXISTS (SELECT 1 FROM "review" AS "t1" WHERE "t1"."book_id" = "t0"."id" AND ("t0"."title" <> $1 AND "author"."name" = $2 AND EXISTS (SELECT 1 FROM "review" AS "t2" WHERE "t2"."book_id" = "t0"."id" AND "t2"."rating" >= CAST($3 AS bigint))))
+-- [Text(""), Text("Verne"), Int(4)]

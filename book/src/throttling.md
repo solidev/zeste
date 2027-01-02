@@ -369,6 +369,7 @@ A rate is a text (`"100/hour"`) or a [`Rate`](api:zeste::api::throttle::Rate):
 | [`Route::throttled()`](api:zeste::api::Route::throttled) | a plugin's route counted in the application's budget |
 | [`AppState::throttling()`](api:zeste::api::AppState::throttling) | the throttle ([`Throttling`](api:zeste::api::throttle::Throttling)): [`count(key, rate)`](api:zeste::api::throttle::Throttling::count) counts under a key of the plugin's (zeste-auth's attempts) |
 | [`AppState::client_address(request)`](api:zeste::api::AppState::client_address) | the client's address, through the trusted proxies |
+| [`ClientAddress`](api:zeste::api::ClientAddress) | the same, an argument of an axum or actix-web handler |
 | [`Store::hit`](api:zeste::cache::Store::hit), [`Store::take_back`](api:zeste::cache::Store::take_back) | what a cache store does for the counters |
 | [`SharedCounters`](api:zeste::api::throttle::SharedCounters) | the service a plugin gives to have the throttle count in its store |
 

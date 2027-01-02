@@ -83,6 +83,19 @@ impl Application {
     /// a route of the router, before the layer).
     #[cfg(feature = "axum")]
     pub fn router(&self, state: AppState) -> axum::Router {
+        self.whole_router().with_state(state)
+    }
+
+    /// Whether the application or one of its domains was given axum's own
+    /// routes.
+    #[cfg(feature = "axum")]
+    pub(crate) fn has_own_axum(&self) -> bool {
+        !self.extra.axum.is_empty() || self.apis.iter().any(|api| api.has_own_axum())
+    }
+
+    /// [`router`](Application::router) before it is given its state.
+    #[cfg(feature = "axum")]
+    pub(crate) fn whole_router(&self) -> axum::Router<AppState> {
         let router = self.bare_routes();
         let router = match &self.plugins.fallback {
             Some(fallback) => router.fallback(crate::axum::fallback(fallback.clone())),
@@ -91,10 +104,9 @@ impl Application {
         match crate::cors::of(&self.plugins.services) {
             Some(cors) if self.plugins.fallback.is_none() => router
                 .fallback(|| async { axum::http::StatusCode::NOT_FOUND })
-                .layer(cors.layer())
-                .with_state(state),
-            Some(cors) => router.layer(cors.layer()).with_state(state),
-            None => router.with_state(state),
+                .layer(cors.layer()),
+            Some(cors) => router.layer(cors.layer()),
+            None => router,
         }
     }
 

@@ -33,6 +33,23 @@ impl Checker {
         }
     }
 
+    /// The path of the document (`/links/{id}`) a request's `path` is of:
+    /// the one with the most segments written out.
+    pub(crate) fn described_path(&self, state: &AppState, path: &str) -> Option<String> {
+        let paths = self.document(state)["paths"].as_object()?;
+        let given: Vec<&str> = path.split('/').collect();
+        let named = |part: &str| part.starts_with('{') && part.ends_with('}');
+        paths
+            .keys()
+            .filter(|key| {
+                let parts: Vec<&str> = key.split('/').collect();
+                parts.len() == given.len()
+                    && (parts.iter().zip(&given)).all(|(p, g)| p == g || named(p) && !g.is_empty())
+            })
+            .min_by_key(|key| key.split('/').filter(|part| named(part)).count())
+            .cloned()
+    }
+
     /// The problems of `response` to a request of the route `template`
     /// (`/stations/{id}`), when the document describes its operation.
     pub(crate) fn check(

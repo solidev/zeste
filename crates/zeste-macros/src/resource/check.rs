@@ -14,6 +14,9 @@ use super::{Checked, ResourceDef, nest, operations};
 /// read.
 pub(super) fn all(resource: &ResourceDef) -> Result<Checked<'_>> {
     operations::check(resource)?;
+    let writes = resource.args.input.is_some() || resource.args.delete;
+    let name = resource.name.to_string();
+    crate::actions::answers::checked_on_writes(&resource.args.answers, writes, &name)?;
     deletion(resource)?;
     hooks_write(resource)?;
     rules(resource)?;

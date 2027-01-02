@@ -222,7 +222,10 @@ impl<'a> Action<'a> {
         let throttle = crate::throttle::option(&self.args.throttle);
         let touches = super::touched(self.args.touches.as_deref());
         let transfer = self.transfer();
-        let answers = crate::actions::answers::tokens(&self.args.answers, &self.name);
+        let answers = {
+            use crate::actions::answers::{Of, tokens};
+            tokens(&self.args.answers, Of::Action, &self.name)
+        };
         quote! {
             #api::Action {
                 name: #name,

@@ -15,13 +15,14 @@
 use std::collections::HashMap;
 
 use rust_xlsxwriter::{
-    Color, Format as Look, FormatAlign, FormatBorder, Formula, Url, Workbook, Worksheet, XlsxError,
+    Color, Format as Look, FormatAlign, FormatBorder, Formula, Url, Worksheet, XlsxError,
 };
 
 use crate::api::export::{Cell, Format, Sheet};
 use crate::api::{Plugin, Setup};
 
 mod serial;
+mod workbook;
 use serial::Serial;
 
 /// How a cell or a header looks: a named style an export's columns name.
@@ -176,21 +177,28 @@ impl Default for Xlsx {
 /// The style of a header without one of its own.
 pub const HEADER: &str = "header";
 
+/// The style of a sheet's last row, its totals.
+pub const FOOTER: &str = "footer";
+
 impl Xlsx {
-    /// The format with one style, `header` (bold, on light grey, bordered),
-    /// and the dates as `yyyy-mm-dd` and `yyyy-mm-dd hh:mm:ss`.
+    /// The format with two styles, `header` (bold, on light grey, bordered)
+    /// and `footer` (bold), and the dates as `yyyy-mm-dd` and `yyyy-mm-dd hh:mm:ss`.
     pub fn new() -> Xlsx {
         Xlsx {
-            styles: HashMap::from([(
-                HEADER.to_owned(),
-                Style::new().bold().background(0xDDDDDD).border(),
-            )]),
+            styles: HashMap::from([
+                (
+                    HEADER.to_owned(),
+                    Style::new().bold().background(0xDDDDDD).border(),
+                ),
+                (FOOTER.to_owned(), Style::new().bold()),
+            ]),
             date_format: "yyyy-mm-dd".to_owned(),
             datetime_format: "yyyy-mm-dd hh:mm:ss".to_owned(),
         }
     }
 
-    /// A named style; `header` is the headers' default.
+    /// A named style; `header` is the headers' default, `footer` the last
+    /// row's.
     pub fn style(mut self, name: &str, style: Style) -> Xlsx {
         self.styles.insert(name.to_owned(), style);
         self
@@ -210,19 +218,6 @@ impl Xlsx {
             Some(style) => style.look(number_format),
             None => Style::new().look(number_format),
         }
-    }
-}
-
-/// What Excel accepts as a sheet's name: 31 characters, none of `[]:*?/\`.
-fn sheet_name(name: &str) -> String {
-    let name: String = name
-        .chars()
-        .map(|c| if "[]:*?/\\".contains(c) { '_' } else { c })
-        .take(31)
-        .collect();
-    match name.trim().is_empty() {
-        true => "Sheet1".to_owned(),
-        false => name,
     }
 }
 
@@ -247,24 +242,7 @@ impl Format for Xlsx {
     }
 
     fn write(&self, sheet: &Sheet) -> Result<Vec<u8>, String> {
-        let mut workbook = Workbook::new();
-        // Rows are written in order: a large export stays small in memory.
-        let worksheet = workbook.add_worksheet_with_constant_memory().map_err(e)?;
-        worksheet.set_name(sheet_name(&sheet.name)).map_err(e)?;
-        self.headers(worksheet, sheet)?;
-        self.rows(worksheet, sheet)?;
-        if !sheet.columns.is_empty() {
-            worksheet.set_freeze_panes(1, 0).map_err(e)?;
-            worksheet
-                .autofilter(
-                    0,
-                    0,
-                    sheet.rows.len() as u32,
-                    sheet.columns.len() as u16 - 1,
-                )
-                .map_err(e)?;
-        }
-        workbook.save_to_buffer().map_err(e)
+        self.written(std::slice::from_ref(sheet))
     }
 }
 
@@ -297,6 +275,17 @@ impl Xlsx {
         Ok(())
     }
 
+    /// A cell's kind among those shown differently, and its number format.
+    fn kind(&self, cell: &Cell) -> (u8, Option<&str>) {
+        match cell {
+            Cell::Date(_) => (1, Some(self.date_format.as_str())),
+            Cell::DateTime(_) => (2, Some(self.datetime_format.as_str())),
+            Cell::Time(_) => (3, Some(TIME_FORMAT)),
+            Cell::Duration(_) => (4, Some(DURATION_FORMAT)),
+            _ => (0, None),
+        }
+    }
+
     /// The rows, below the headers, each cell in its column's style.
     fn rows(&self, worksheet: &mut Worksheet, sheet: &Sheet) -> Result<(), String> {
         // One look per column and kind of cell, made once.
@@ -308,13 +297,7 @@ impl Xlsx {
                     .columns
                     .get(col)
                     .and_then(|column| column.style.as_deref());
-                let (kind, number_format) = match cell {
-                    Cell::Date(_) => (1, Some(self.date_format.as_str())),
-                    Cell::DateTime(_) => (2, Some(self.datetime_format.as_str())),
-                    Cell::Time(_) => (3, Some(TIME_FORMAT)),
-                    Cell::Duration(_) => (4, Some(DURATION_FORMAT)),
-                    _ => (0, None),
-                };
+                let (kind, number_format) = self.kind(cell);
                 let look = looks
                     .entry((col, kind))
                     .or_insert_with(|| self.look(style, number_format))
@@ -429,6 +412,7 @@ mod tests {
                 Cell::Date(jiff::civil::date(1865, 4, 25)),
                 Cell::link("https://example.org/a.png", "a.png"),
             ]],
+            footer: Vec::new(),
         };
         let bytes = Xlsx::new()
             .style("money", Style::new().number_format("0.00"))
@@ -436,7 +420,5 @@ mod tests {
             .unwrap();
         // A zip.
         assert_eq!(&bytes[..2], b"PK");
-        assert_eq!(sheet_name("Stations: [all]"), "Stations_ _all_");
-        assert_eq!(sheet_name(&"x".repeat(40)).len(), 31);
     }
 }

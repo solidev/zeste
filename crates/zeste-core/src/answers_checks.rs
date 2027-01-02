@@ -1,4 +1,4 @@
-//! The compile errors of `answers(..)` on an action, the refusals it says
+//! The compile errors of `answers(..)` on an action or a resource, the refusals it says
 //! it may answer, as doctests: a baseline that compiles, then each mistake.
 //! Hidden from the documentation; `tests/errors.rs` holds each to its
 //! `// error:` comment.
@@ -285,4 +285,89 @@
 //!     }
 //! }
 //! // error: the action `close` answers any JSON (`serde_json::Value`) with a 422, which the OpenAPI document cannot describe: give a type that derives `JsonSchema`, or say it is free-form with `zeste::api::AnyJson`
+//! ```
+//!
+//! On a resource: what its writes refuse with, in its hooks.
+//!
+//! ```
+//! # use zeste::prelude::*;
+//! # use zeste::{Input, Resource, Serializer};
+//! # #[derive(Debug, Clone, Model)]
+//! # #[model(table = "t_spot")]
+//! # pub struct Spot { pub id: i64, pub name: String }
+//! # #[derive(Debug, Clone, Serializer)]
+//! # #[serializer(model = Spot)]
+//! # pub struct SpotOut { pub id: Option<i64> }
+//! # #[derive(Debug, Clone, Input)]
+//! # #[input(model = Spot)]
+//! # pub struct SpotIn { pub name: Option<String> }
+//! #[derive(serde::Serialize, zeste::JsonSchema)]
+//! pub struct Held { pub by: String }
+//! #[derive(Resource)]
+//! #[resource(model = Spot, path = "spots", out = SpotOut, input = SpotIn, delete, answers(409, 422 = Held))]
+//! #[rule(anyone)]
+//! pub struct SpotResource;
+//! ```
+//!
+//! On a resource that only reads:
+//!
+//! ```compile_fail
+//! # use zeste::prelude::*;
+//! # use zeste::{Input, Resource, Serializer};
+//! # #[derive(Debug, Clone, Model)]
+//! # #[model(table = "t_spot")]
+//! # pub struct Spot { pub id: i64, pub name: String }
+//! # #[derive(Debug, Clone, Serializer)]
+//! # #[serializer(model = Spot)]
+//! # pub struct SpotOut { pub id: Option<i64> }
+//! # #[derive(Debug, Clone, Input)]
+//! # #[input(model = Spot)]
+//! # pub struct SpotIn { pub name: Option<String> }
+//! #[derive(Resource)]
+//! #[resource(model = Spot, path = "spots", out = SpotOut, answers(409))]
+//! #[rule(anyone)]
+//! pub struct SpotResource;
+//! // error: `answers(..)` on a resource names what its writes refuse with, and `SpotResource` has no write: give it an `input` or a `delete`, or say it on its action
+//! ```
+//!
+//! A status every write has:
+//!
+//! ```compile_fail
+//! # use zeste::prelude::*;
+//! # use zeste::{Input, Resource, Serializer};
+//! # #[derive(Debug, Clone, Model)]
+//! # #[model(table = "t_spot")]
+//! # pub struct Spot { pub id: i64, pub name: String }
+//! # #[derive(Debug, Clone, Serializer)]
+//! # #[serializer(model = Spot)]
+//! # pub struct SpotOut { pub id: Option<i64> }
+//! # #[derive(Debug, Clone, Input)]
+//! # #[input(model = Spot)]
+//! # pub struct SpotIn { pub name: Option<String> }
+//! #[derive(Resource)]
+//! #[resource(model = Spot, path = "spots", out = SpotOut, input = SpotIn, answers(404))]
+//! #[rule(anyone)]
+//! pub struct SpotResource;
+//! // error: `answers(404)`: zeste documents it for every write; remove it, or give the type of the resource `SpotResource`'s own body, `404 = MyError`, which is added to zeste's
+//! ```
+//!
+//! A success, on a resource:
+//!
+//! ```compile_fail
+//! # use zeste::prelude::*;
+//! # use zeste::{Input, Resource, Serializer};
+//! # #[derive(Debug, Clone, Model)]
+//! # #[model(table = "t_spot")]
+//! # pub struct Spot { pub id: i64, pub name: String }
+//! # #[derive(Debug, Clone, Serializer)]
+//! # #[serializer(model = Spot)]
+//! # pub struct SpotOut { pub id: Option<i64> }
+//! # #[derive(Debug, Clone, Input)]
+//! # #[input(model = Spot)]
+//! # pub struct SpotIn { pub name: Option<String> }
+//! #[derive(Resource)]
+//! #[resource(model = Spot, path = "spots", out = SpotOut, input = SpotIn, answers(201))]
+//! #[rule(anyone)]
+//! pub struct SpotResource;
+//! // error: `answers(201)`: zeste answers a write's success itself; `answers(..)` names the refusals it may answer, a 4xx or a 5xx
 //! ```

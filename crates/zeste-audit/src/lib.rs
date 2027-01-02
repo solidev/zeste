@@ -31,9 +31,10 @@
 //!
 //! **What is logged**, per resource: everything but the body by default.
 //! In the application ([`Audit::skip`], [`Audit::skip_reads`],
-//! [`Audit::body`]), or on the resource,
-//! `#[resource(options(audit = "skip"))]` (`skip`, `skip_reads`, `body`,
-//! `no_body`). The application's setting wins.
+//! [`Audit::write_bodies`], [`Audit::body`]), or on the resource,
+//! `#[resource(options(audit = "skip"))]` (`skip`, `skip_reads`,
+//! `write_bodies`, `body`, `no_body`). The application's setting wins.
+//! [`Audit::skip_action`] takes one action out.
 //!
 //! This file holds [`Entry`], [`Sink`], [`Level`], [`Audit`] and its
 //! settings, and [`AuditRow`]; the rest:
@@ -118,6 +119,8 @@ pub enum Level {
     /// Its writes, not its reads (lists, retrieves, actions that do not
     /// write).
     SkipReads,
+    /// Its writes, with their body; not its reads.
+    WriteBodies,
     /// Every call, without its body.
     NoBody,
     /// Every call, with its body.
@@ -129,10 +132,25 @@ impl Level {
         Some(match text {
             "skip" => Level::Skip,
             "skip_reads" => Level::SkipReads,
+            "write_bodies" => Level::WriteBodies,
             "no_body" => Level::NoBody,
             "body" => Level::Body,
             _ => return None,
         })
+    }
+
+    /// Is a call logged, one that `writes` or not?
+    fn logs(self, writes: bool) -> bool {
+        match self {
+            Level::Skip => false,
+            Level::SkipReads | Level::WriteBodies => writes,
+            Level::NoBody | Level::Body => true,
+        }
+    }
+
+    /// Does an entry keep the request's body?
+    fn keeps_body(self) -> bool {
+        matches!(self, Level::Body | Level::WriteBodies)
     }
 }
 
@@ -144,6 +162,7 @@ pub struct Audit {
 
 struct Inner {
     levels: Vec<(TypeId, Level)>,
+    skipped: Vec<Skipped>,
     default: Level,
     secrets: Vec<String>,
     trusted: Trusted,
@@ -155,6 +174,14 @@ struct Inner {
     sender: OnceLock<mpsc::Sender<Message>>,
     dropped: AtomicU64,
     written: AtomicU64,
+}
+
+/// An action taken out of the log ([`Audit::skip_action`]).
+struct Skipped {
+    host: TypeId,
+    /// The host's type, for the sentence that says a wrong name.
+    host_name: &'static str,
+    action: String,
 }
 
 #[derive(Clone)]
@@ -181,6 +208,7 @@ impl Audit {
         Audit {
             inner: Arc::new(Inner {
                 levels: Vec::new(),
+                skipped: Vec::new(),
                 default: Level::NoBody,
                 secrets: ["password", "token", "secret"].map(str::to_owned).to_vec(),
                 trusted: Trusted::None,
@@ -218,6 +246,24 @@ impl Audit {
     /// The writes of `R`, not its reads.
     pub fn skip_reads<R: zeste::api::Host>(self) -> Audit {
         self.level::<R>(Level::SkipReads)
+    }
+
+    /// The writes of `R`, with their body; not its reads.
+    pub fn write_bodies<R: zeste::api::Host>(self) -> Audit {
+        self.level::<R>(Level::WriteBodies)
+    }
+
+    /// Nothing of one action of `R` (`"preview"`), or of one of its
+    /// operations (`"list"`, `"partial_update"`), whatever the level of
+    /// `R`. A name `R` does not answer is said by `zeste check`.
+    pub fn skip_action<R: zeste::api::Host>(self, action: &str) -> Audit {
+        self.change(|inner| {
+            inner.skipped.push(Skipped {
+                host: TypeId::of::<R>(),
+                host_name: std::any::type_name::<R>(),
+                action: action.to_owned(),
+            })
+        })
     }
 
     /// Every call of `R`, with its body.

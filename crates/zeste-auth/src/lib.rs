@@ -513,4 +513,7 @@ struct Creator<U: AuthUser> {
     /// the plugin's for
     /// `createsuperuser`.
     hashers: password::Hashers,
+    /// Their address is said confirmed: who is made on the terminal
+    /// (`createsuperuser`) has no mail to answer before signing in.
+    confirmed: bool,
 }

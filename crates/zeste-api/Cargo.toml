@@ -28,7 +28,7 @@ source_language = "en"
 # enabled at once.
 default = []
 actix = ["dep:actix-web", "dep:actix-cors"]
-axum = ["dep:axum", "dep:tower-http"]
+axum = ["dep:axum", "dep:tower-http", "dep:tower"]
 # `numeric` fields in inputs and outputs.
 decimal = ["zeste-db/decimal"]
 # Nested routes: `zeste::api::nesting`.
@@ -49,6 +49,8 @@ actix-web = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 # CORS (`cors`), applied by each adapter around the whole application.
 tower-http = { version = "0.6", optional = true, features = ["cors"] }
+# A request served by an axum router in process (the tests' client).
+tower = { version = "0.5", optional = true, default-features = false, features = ["util"] }
 actix-cors = { version = "0.7", optional = true }
 serde.workspace = true
 serde_json.workspace = true

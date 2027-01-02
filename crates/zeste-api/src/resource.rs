@@ -113,6 +113,10 @@ pub trait Resource: Sized + 'static {
     /// (`#[resource(touches(Invoice))]`): `x-touches` in the OpenAPI
     /// document. `None` says nothing; an empty list, none.
     const TOUCHES: Option<&'static [&'static str]> = None;
+    /// What its writes may refuse with, in its hooks, besides zeste's
+    /// refusals (`#[resource(answers(409))]`): listed by each of them in the
+    /// OpenAPI document.
+    const ANSWERS: &'static [ActionAnswer] = &[];
     /// Its pagination: sizes, mode and count
     /// (`#[resource(page_size = 50, pagination = cursor, count = none)]`);
     /// the application's mode and count when it does not say them.

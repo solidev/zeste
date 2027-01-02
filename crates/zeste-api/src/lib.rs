@@ -58,6 +58,8 @@ pub mod auth;
 pub mod axum;
 pub mod behaviour;
 pub mod call;
+#[cfg(any(feature = "axum", feature = "actix"))]
+mod client_address;
 pub mod cors;
 pub mod databases;
 pub mod dates;
@@ -111,6 +113,8 @@ pub use auth::{
 };
 pub use behaviour::Behaviour;
 pub use call::{Answer, Around, BodyStream, Bytes, Call, Next, Operation, Pieces, Request, Stream};
+#[cfg(any(feature = "axum", feature = "actix"))]
+pub use client_address::ClientAddress;
 pub use databases::Databases;
 pub use download::{Cache, Download};
 pub use error::{ApiError, FieldErrors, FieldName};

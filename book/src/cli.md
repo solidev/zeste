@@ -342,6 +342,18 @@ belongs to no domain goes on the application itself, with the same
 `.axum(..)` and `.actix(..)`. A plugin writes its routes once for both
 frameworks, as a [`Route`](api:zeste::api::Route) ([Plugins](plugins.md)).
 
+Such a handler asks for the client's address with
+[`ClientAddress`](api:zeste::api::ClientAddress), in axum and in actix-web: the
+peer's, or the one a [trusted proxy](throttling.md#trusted-proxies) forwards.
+
+```rust
+async fn who(ClientAddress(address): ClientAddress) -> String {
+    address.map_or("unknown".to_owned(), |ip| ip.to_string())
+}
+```
+
+The tests' client [serves the routes of `.axum(..)`](testing.md).
+
 `.axum` and `.actix` exist only with zeste's feature of the same name. So
 only the crate that uses them depends on the web framework.
 

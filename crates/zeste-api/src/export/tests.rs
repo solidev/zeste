@@ -76,6 +76,8 @@ fn csv() {
             },
         ],
         rows: vec![vec![Cell::Text("La Porée, \"vraie\"".into()), Cell::Int(3)]],
+        // A row of totals is no row of data: left out.
+        footer: vec![Cell::Text("Total".into()), Cell::Int(3)],
     };
     let out = String::from_utf8(Csv::new().write(&sheet).unwrap()).unwrap();
     assert_eq!(out, "Nom,Dit\r\n\"La Porée, \"\"vraie\"\"\",3\r\n");

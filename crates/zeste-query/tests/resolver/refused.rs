@@ -14,7 +14,11 @@ fn path_from_another_model_is_refused() {
             scope_root: "book".into()
         }
     );
-    assert!(e.to_string().contains(".outer()"));
+    assert_eq!(
+        e.to_string(),
+        "the path to `name` starts from `author` but the query is on `book`, and no query \
+         around it is on `author`"
+    );
 }
 
 #[test]

@@ -7,7 +7,8 @@ use std::fmt;
 /// before the database is asked.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Error {
-    /// A path starts from a table other than the query's.
+    /// A path starts from a table that is neither the query's nor that of
+    /// a query around it.
     RootMismatch {
         /// The path, dotted.
         column: String,
@@ -40,7 +41,7 @@ impl fmt::Display for Error {
             } => write!(
                 f,
                 "the path to `{column}` starts from `{path_root}` but the query is on \
-                 `{scope_root}`; to refer to the enclosing query, use `.outer()`"
+                 `{scope_root}`, and no query around it is on `{path_root}`"
             ),
             Error::NoOuterScope { column } => write!(
                 f,

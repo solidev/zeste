@@ -92,6 +92,7 @@ impl Document {
         Described {
             table: <R::Model as zeste_query::Model>::TABLE,
             touches: R::TOUCHES,
+            answers: crate::openapi::declared::schemas(&mut self.components, R::ANSWERS),
             path: R::PATH,
             url: R::PATH.to_owned(),
             ids: R::PATH.to_owned(),

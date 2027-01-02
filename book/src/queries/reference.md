@@ -141,7 +141,7 @@ one, for a helper that takes nullable columns.
 | On | Method | Gives |
 | --- | --- | --- |
 | a path | [`.expr()`](api:zeste::query::Path::expr) | the path as an expression |
-| a path | [`.outer()`](api:zeste::query::Path::outer) | the column of the enclosing query ([Sub-queries](subqueries.md)) |
+| a path | [`.outer()`](api:zeste::query::Path::outer) | the column of the enclosing query, needed when both are on one table ([Sub-queries](subqueries.md#without-outer)) |
 | a path or expression | [`.asc()`](api:zeste::query::Path::asc), [`.desc()`](api:zeste::query::Path::desc) | an order item |
 | an order item | [`.nulls_last()`](api:zeste::query::OrderItem::nulls_last), [`.nulls_first()`](api:zeste::query::OrderItem::nulls_first) | its nulls placed, `NULLS LAST` or `FIRST` |
 | a path or expression | [`.as_("name")`](api:zeste::query::Path::as_) | a named selected value |

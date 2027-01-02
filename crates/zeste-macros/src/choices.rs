@@ -8,7 +8,6 @@
 mod emit;
 
 use proc_macro2::{Span, TokenStream};
-use quote::quote;
 use syn::spanned::Spanned;
 use syn::{Data, DeriveInput, Error, Fields, LitStr, Result, Token};
 
@@ -244,7 +243,7 @@ fn variant(variant: &syn::Variant, unsaid: Unsaid) -> Result<Variant> {
             let holds_a_string = match &variant.fields {
                 Fields::Unnamed(fields) if fields.unnamed.len() == 1 => {
                     let ty = &fields.unnamed[0].ty;
-                    quote!(#ty).to_string() == "String"
+                    crate::util::is(ty, "String")
                 }
                 _ => false,
             };

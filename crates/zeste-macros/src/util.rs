@@ -18,9 +18,20 @@ pub fn inner<'a>(ty: &'a Type, wrapper: &str) -> Option<&'a Type> {
     }
 }
 
-/// Is `ty` exactly the type named `name`?
+/// Is `ty` exactly the type named `name`? A `String` may be written by its
+/// full path: a translated field's columns are (`::std::string::String`).
 pub fn is(ty: &Type, name: &str) -> bool {
-    matches!(ty, Type::Path(p) if p.path.is_ident(name))
+    let Type::Path(path) = ty else { return false };
+    path.path.is_ident(name) || (name == "String" && is_full_string(&path.path))
+}
+
+/// `std::string::String` or `alloc::string::String`, from the root or not.
+fn is_full_string(path: &syn::Path) -> bool {
+    let words: Vec<String> = path.segments.iter().map(|s| s.ident.to_string()).collect();
+    matches!(
+        words.iter().map(String::as_str).collect::<Vec<_>>()[..],
+        ["std" | "alloc", "string", "String"]
+    )
 }
 
 /// The JSON schema of a value read from text (a query parameter), told

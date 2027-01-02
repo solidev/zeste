@@ -69,13 +69,14 @@ SELECT timestamp, method, url, operation, status, user_id FROM zeste_audit ORDER
 
 ## Choosing what is logged {#what-is-logged}
 
-For each resource, the plugin uses one of four *levels*:
+For each resource, the plugin uses one of five *levels*:
 
 | Level | What is logged |
 | --- | --- |
 | `NoBody` | every call, without its body (the default) |
 | `Body` | every call, with its body |
 | `SkipReads` | the writes only, not the lists, retrieves and GET actions |
+| `WriteBodies` | the writes only, with their body: who changed what, without a row per read |
 | `Skip` | nothing |
 
 You choose the level in the application, when the plugin is built:
@@ -86,13 +87,14 @@ use zeste::audit::{Level, Audit};
 Audit::new()
     .body::<ReservationResource>()      // Body
     .skip_reads::<StationResource>()    // SkipReads
+    .write_bodies::<JourneyResource>()  // WriteBodies
     .skip::<RegionResource>()           // Skip
     .default_level(Level::NoBody)       // the resources that say nothing
 ```
 
 Or on the resource itself, with `options(audit = "…")` (see
 [Plugins](plugins.md#options-on-a-resource)). The values are `"skip"`,
-`"skip_reads"`, `"body"` and `"no_body"`:
+`"skip_reads"`, `"write_bodies"`, `"body"` and `"no_body"`:
 
 ```rust
 #[resource(model = Region, path = "regions", out = RegionOut, /* … */ options(audit = "skip"))]
@@ -101,6 +103,20 @@ pub struct RegionResource;
 
 When the application and the resource both say something, the
 application wins.
+
+One action can be taken out, whatever the level of its resource: a
+preview asked at each pause of the typing, sent by `POST` and changing
+nothing.
+
+```rust
+Audit::new()
+    .write_bodies::<ArticleResource>()
+    .skip_action::<ArticleResource>("preview")
+```
+
+The name is an action's, or an operation's (`"list"`,
+`"partial_update"`). `zeste check` refuses one the resource does not have,
+and a resource the application does not mount.
 
 ### Bodies, and their secrets
 
@@ -218,7 +234,8 @@ audit plugin before the cache.
 | --- | --- |
 | [`new()`](api:zeste::audit::Audit::new) | every call logged, without its body, into `zeste_audit` |
 | [`.level::<R>(level)`](api:zeste::audit::Audit::level) | what is logged of `R` |
-| [`.body::<R>()`](api:zeste::audit::Audit::body), [`.skip_reads::<R>()`](api:zeste::audit::Audit::skip_reads), [`.skip::<R>()`](api:zeste::audit::Audit::skip) | the same, for each level |
+| [`.body::<R>()`](api:zeste::audit::Audit::body), [`.write_bodies::<R>()`](api:zeste::audit::Audit::write_bodies), [`.skip_reads::<R>()`](api:zeste::audit::Audit::skip_reads), [`.skip::<R>()`](api:zeste::audit::Audit::skip) | the same, for each level |
+| [`.skip_action::<R>("preview")`](api:zeste::audit::Audit::skip_action) | nothing of one action of `R`, or one of its operations |
 | [`.default_level(level)`](api:zeste::audit::Audit::default_level) | what is logged of the resources that say nothing (`NoBody` by default) |
 | [`.secret(field)`](api:zeste::audit::Audit::secret) | a field never kept from a body, at any depth |
 | [`.trusted_proxies(vec![…])`](api:zeste::audit::Audit::trusted_proxies) | `X-Forwarded-For` is read from these peers only (the application's by default) |
@@ -242,7 +259,7 @@ audit plugin before the cache.
 | `user_id` | the user, when signed in |
 | `ips` | the client's addresses |
 | `user_agent`, `referrer` | the request's `User-Agent` and `Referer` |
-| `data` | the body, when the resource's level is `Body` |
+| `data` | the body, when the resource's level is `Body` or `WriteBodies` |
 
 | Command | Meaning |
 | --- | --- |
