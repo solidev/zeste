@@ -18,18 +18,18 @@ failures:
 
 ---- a_book_is_read_with_its_author stdout ----
 
-thread 'a_book_is_read_with_its_author' (2569779) panicked at /home/you/zeste/crates/zeste-core/src/testing/test/run.rs:84:15:
-this test needs PostgreSQL, and ZESTE_TEST_DATABASE_URL is not set.
-- give it a database: ZESTE_TEST_DATABASE_URL=postgres://user:password@host:port/database, in the environment or in the project's .env (the tests make schemas of their own there);
-- or skip the tests on PostgreSQL on purpose: ZESTE_TEST_SKIP_DATABASE=1
-
----- a_member_borrows_a_book_and_gives_it_back stdout ----
-
-thread 'a_member_borrows_a_book_and_gives_it_back' (2569780) panicked at /home/you/zeste/crates/zeste-core/src/testing/test/run.rs:84:15:
+thread 'a_book_is_read_with_its_author' (783672) panicked at /home/you/zeste/crates/zeste-core/src/testing/test/run.rs:84:15:
 this test needs PostgreSQL, and ZESTE_TEST_DATABASE_URL is not set.
 - give it a database: ZESTE_TEST_DATABASE_URL=postgres://user:password@host:port/database, in the environment or in the project's .env (the tests make schemas of their own there);
 - or skip the tests on PostgreSQL on purpose: ZESTE_TEST_SKIP_DATABASE=1
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_member_borrows_a_book_and_gives_it_back stdout ----
+
+thread 'a_member_borrows_a_book_and_gives_it_back' (783673) panicked at /home/you/zeste/crates/zeste-core/src/testing/test/run.rs:84:15:
+this test needs PostgreSQL, and ZESTE_TEST_DATABASE_URL is not set.
+- give it a database: ZESTE_TEST_DATABASE_URL=postgres://user:password@host:port/database, in the environment or in the project's .env (the tests make schemas of their own there);
+- or skip the tests on PostgreSQL on purpose: ZESTE_TEST_SKIP_DATABASE=1
 
 
 failures:

@@ -17,9 +17,9 @@ error[E0277]: a `BookStatus` column cannot be compared with `&str`
     |
     = help: the trait `Operand<BookStatus>` is not implemented for `&str`
 help: `&str` implements trait `Operand<T>`
-   --> /home/you/zeste/crates/zeste-db/src/postgres/id.rs:316:1
+   --> /home/you/zeste/crates/zeste-db/src/postgres/id.rs:318:1
     |
-316 | impl<T: KeyTag<Raw = String>> zeste_query::Operand<Id<T>> for &str {
+318 | impl<T: KeyTag<Raw = String>> zeste_query::Operand<Id<T>> for &str {
     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Operand<zeste::prelude::Id<T>>`
     |
    ::: /home/you/zeste/crates/zeste-query/src/path/operand.rs:45:9

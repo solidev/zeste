@@ -1,4 +1,4 @@
 $ env DATABASE_URL=postgres://zeste:zeste@127.0.0.1:1/library zeste serve --bind 127.0.0.1:8081
-2026-12-31T01:18:51.337897Z ERROR zeste::serve: the database does not answer: connection pool: Error occurred while creating a new object: error connecting to server: Connection refused (os error 111). Every request that reads it will fail until it does
+2027-01-02T17:27:02.485057Z ERROR zeste::serve: the database does not answer: connection pool: Error occurred while creating a new object: error connecting to server: Connection refused (os error 111). Every request that reads it will fail until it does
 the database does not answer: connection pool: Error occurred while creating a new object: error connecting to server: Connection refused (os error 111). Every request that reads it will fail until it does
 Library (axum) listening on http://127.0.0.1:8081

@@ -147,5 +147,6 @@
 
 ---
 
+[Release notes](release-notes.md)
 [Working on zeste](contributing.md)
 [Glossary](glossary.md)

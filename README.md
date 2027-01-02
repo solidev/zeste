@@ -7,7 +7,8 @@ axum or actix-web. Its aim: an application that builds, and whose checks
 pass, fails in production only for what the data decides ([What zeste
 checks, and when](book/src/contract.md)).
 
-**0.0.1: early.** This is the first publication; the API will change.
+**0.0.2: early.** The API will change until 0.1.0
+([the release notes](https://zeste.solidev.net/release-notes.html)).
 
 ```rust
 /// A station.
@@ -48,7 +49,8 @@ API, and the command line that migrates, checks and serves.
 - **The API**: <https://docs.rs/zeste>.
 - **A problem, a question**: <https://github.com/solidev/zeste/issues>.
 - **What is missing**: [TODO.md](TODO.md). **What changed**:
-  [CHANGELOG.md](CHANGELOG.md).
+  [the release notes](https://zeste.solidev.net/release-notes.html), and the
+  commits in [CHANGELOG.md](CHANGELOG.md).
 
 ## Starting an application
 

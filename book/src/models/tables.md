@@ -9,7 +9,7 @@ language. It is not a database's table: nobody queries its cells.
 It is zeste's feature `table`:
 
 ```toml
-zeste = { version = "0.0.1", features = ["table"] }
+zeste = { version = "0.0.2", features = ["table"] }
 ```
 
 ## A first table

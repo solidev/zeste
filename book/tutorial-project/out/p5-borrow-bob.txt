@@ -1,9 +1,9 @@
 POST /loans {"book": 2}
 status: 201
-{"id":3,"borrowed_on":"2026-12-31","returned_on":null,"book":2,"borrower":2}
+{"id":3,"borrowed_on":"2027-01-02","returned_on":null,"book":2,"borrower":2}
 {
   "id": 3,
-  "borrowed_on": "2026-12-31",
+  "borrowed_on": "2027-01-02",
   "returned_on": null,
   "book": 2,
   "borrower": 2

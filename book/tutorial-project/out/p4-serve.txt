@@ -1,15 +1,15 @@
 Library (axum) listening on http://127.0.0.1:8080
-2026-12-31T01:17:18.718110Z  INFO request{method=POST resource="books" operation="create"}: zeste::request: answered status=201 ms=6.061653
-2026-12-31T01:17:18.739264Z  INFO request{method=POST resource="books" operation="create"}: zeste::request: answered status=400 ms=1.51906
-2026-12-31T01:17:18.765190Z  INFO request{method=GET resource="books" operation="retrieve" id="1"}: zeste::request: answered status=200 ms=9.020574
-2026-12-31T01:17:18.790891Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=5.170527
-2026-12-31T01:17:18.812321Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=400 ms=0.24433099999999996
-2026-12-31T01:17:18.836973Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=3.2982329999999997
-2026-12-31T01:17:18.857292Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=400 ms=0.241012
-2026-12-31T01:17:18.879045Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=5.171506
-2026-12-31T01:17:18.900118Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=3.706066
-2026-12-31T01:17:18.923539Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.977712
-2026-12-31T01:17:18.946339Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.550328
-2026-12-31T01:17:18.969085Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.85583
-2026-12-31T01:17:18.992980Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.504258
-2026-12-31T01:17:19.015518Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.486967
+2027-01-02T17:25:28.826673Z  INFO request{method=POST resource="books" operation="create"}: zeste::request: answered status=201 ms=6.180402
+2027-01-02T17:25:28.849706Z  INFO request{method=POST resource="books" operation="create"}: zeste::request: answered status=400 ms=1.911606
+2027-01-02T17:25:28.881374Z  INFO request{method=GET resource="books" operation="retrieve" id="1"}: zeste::request: answered status=200 ms=10.665961
+2027-01-02T17:25:28.904388Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=4.409178
+2027-01-02T17:25:28.921989Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=400 ms=0.259912
+2027-01-02T17:25:28.944676Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.698783
+2027-01-02T17:25:28.961059Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=400 ms=0.232002
+2027-01-02T17:25:28.981591Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=5.285845
+2027-01-02T17:25:29.006254Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=3.164647
+2027-01-02T17:25:29.031319Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.855325
+2027-01-02T17:25:29.056632Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.5573319999999997
+2027-01-02T17:25:29.080149Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.502752
+2027-01-02T17:25:29.103698Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.3662710000000002
+2027-01-02T17:25:29.127598Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.744494

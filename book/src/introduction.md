@@ -82,8 +82,8 @@ it.
 
 zeste is young. It was grown against a real Django application of some size
 (several hundred models), whose answers it was compared with, request by
-request, and it is tested on PostgreSQL. It is at its first publication,
-0.0.1: the names in this book can still change.
+request, and it is tested on PostgreSQL. It is at its second publication,
+0.0.2: the names in this book can still change.
 
 It runs on **axum** and on **actix-web**. The core knows neither: each
 has its adapter, behind a Cargo feature of the same name, and your code

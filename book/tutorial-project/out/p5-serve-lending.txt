@@ -1,10 +1,10 @@
 Library (axum) listening on http://127.0.0.1:8080
-2026-12-31T01:18:19.866664Z  INFO request{method=POST resource="loans" operation="create" user=1}: zeste::request: answered status=201 ms=13.115103
-2026-12-31T01:18:19.895499Z  INFO request{method=POST resource="loans" operation="create" user=1}: zeste::request: answered status=201 ms=8.031137000000001
-2026-12-31T01:18:19.921524Z  INFO request{method=POST resource="loans" operation="create" user=2}: zeste::request: answered status=400 ms=5.71722
-2026-12-31T01:18:19.959689Z  INFO request{method=POST resource="loans" operation="create" user=2}: zeste::request: answered status=400 ms=17.280703000000003
-2026-12-31T01:18:19.990632Z  INFO request{method=POST resource="loans" operation="create" user=2}: zeste::request: answered status=201 ms=15.676270999999998
-2026-12-31T01:18:20.009506Z  INFO request{method=GET resource="loans" operation="list" user=1}: zeste::request: answered status=200 ms=3.3691340000000003
-2026-12-31T01:18:20.028270Z  INFO request{method=GET resource="loans" operation="list" user=2}: zeste::request: answered status=200 ms=4.163999
-2026-12-31T01:18:20.047082Z  INFO request{method=GET resource="loans" operation="retrieve" id="3" user=1}: zeste::request: answered status=404 ms=3.6672559999999996
-2026-12-31T01:18:20.067705Z  INFO request{method=GET resource="loans" operation="list"}: zeste::request: answered status=401 ms=0.13636099999999998
+2027-01-02T17:26:30.715908Z  INFO request{method=POST resource="loans" operation="create" user=1}: zeste::request: answered status=201 ms=13.431524
+2027-01-02T17:26:30.745414Z  INFO request{method=POST resource="loans" operation="create" user=1}: zeste::request: answered status=201 ms=8.1976
+2027-01-02T17:26:30.773197Z  INFO request{method=POST resource="loans" operation="create" user=2}: zeste::request: answered status=400 ms=6.024191
+2027-01-02T17:26:30.811672Z  INFO request{method=POST resource="loans" operation="create" user=2}: zeste::request: answered status=400 ms=16.792814
+2027-01-02T17:26:30.854668Z  INFO request{method=POST resource="loans" operation="create" user=2}: zeste::request: answered status=201 ms=20.356664
+2027-01-02T17:26:30.881471Z  INFO request{method=GET resource="loans" operation="list" user=1}: zeste::request: answered status=200 ms=5.422036
+2027-01-02T17:26:30.907697Z  INFO request{method=GET resource="loans" operation="list" user=2}: zeste::request: answered status=200 ms=4.74677
+2027-01-02T17:26:30.933091Z  INFO request{method=GET resource="loans" operation="retrieve" id="3" user=1}: zeste::request: answered status=404 ms=4.1684660000000004
+2027-01-02T17:26:30.952301Z  INFO request{method=GET resource="loans" operation="list"}: zeste::request: answered status=401 ms=0.153081

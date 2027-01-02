@@ -25,7 +25,7 @@ after = ["links"]
 docs = "../target/book-api/doc"
 # Where they point: the copy published next to the book (book/book/api,
 # from the src/api link). To docs.rs instead:
-# base = "https://docs.rs/{crate}/0.0.1/"
+# base = "https://docs.rs/{crate}/0.0.2/"
 base = "api/"
 
 # For coding agents (tools/book-llms): llms.txt (the pages, by part) and

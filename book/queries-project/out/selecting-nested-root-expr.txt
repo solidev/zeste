@@ -2,5 +2,5 @@ error[E0277]: `RegionPlace` cannot be nested: its field `children` is written fr
   --> src/selecting.rs:71:17
 71 |     pub region: RegionPlace,
    |                 ^^^^^^^^^^^ a row whose `expr` is written from its model's root
-   = help: the trait `__RegionPlaceNotNested` is not implemented for `Region`
+   = help: the trait `__RegionPlaceNotNested` is not implemented for `network_models::Region`
    = note: write `children` as a closure on the path the row is given, `expr = |r| r.…`: written so, a row can be nested

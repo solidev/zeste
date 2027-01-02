@@ -141,7 +141,7 @@ name = "zeste-add-pages"
 path = "src/main.rs"
 
 [dependencies]
-zeste-cli = "0.0.1"
+zeste-cli = "0.0.2"
 clap = { version = "4", features = ["derive"] }
 ```
 

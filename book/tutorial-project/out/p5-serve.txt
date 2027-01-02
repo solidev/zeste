@@ -1,5 +1,5 @@
 Library (axum) listening on http://127.0.0.1:8080
-2026-12-31T01:18:05.394815Z  INFO request{method=POST resource="books" operation="create"}: zeste::request: answered status=401 ms=0.175801
-2026-12-31T01:18:05.414641Z  INFO request{method=POST resource="books" operation="create" user=1}: zeste::request: answered status=403 ms=4.082069
-2026-12-31T01:18:05.437444Z  INFO request{method=POST resource="books" operation="create" user=2}: zeste::request: answered status=201 ms=5.099276
-2026-12-31T01:18:05.460373Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=2.240076
+2027-01-02T17:26:15.915761Z  INFO request{method=POST resource="books" operation="create"}: zeste::request: answered status=401 ms=0.15569100000000002
+2027-01-02T17:26:15.942544Z  INFO request{method=POST resource="books" operation="create" user=1}: zeste::request: answered status=403 ms=3.851583
+2027-01-02T17:26:15.969751Z  INFO request{method=POST resource="books" operation="create" user=2}: zeste::request: answered status=201 ms=6.721397
+2027-01-02T17:26:15.995054Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=3.3024579999999997

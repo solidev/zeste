@@ -28,8 +28,8 @@ Something must answer the question. You can write it yourself (the
 ```toml
 # Cargo.toml
 [workspace.dependencies]
-zeste = "0.0.1"
-zeste-auth = "0.0.1"
+zeste = "0.0.2"
+zeste-auth = "0.0.2"
 ```
 
 and in `app/Cargo.toml`:

@@ -11,21 +11,21 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 
 running 2 tests
-a_member_borrows_a_book_and_gives_it_back --- FAILED
 a_book_is_read_with_its_author --- FAILED
+a_member_borrows_a_book_and_gives_it_back --- FAILED
 
 failures:
 
----- a_member_borrows_a_book_and_gives_it_back stdout ----
-
-thread 'a_member_borrows_a_book_and_gives_it_back' (3072188) panicked at app/src/lib.rs:18:18:
-ZESTE_JWT_SECRET: "ZESTE_JWT_SECRET is not set"
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-
 ---- a_book_is_read_with_its_author stdout ----
 
-thread 'a_book_is_read_with_its_author' (3072187) panicked at app/src/lib.rs:18:18:
+thread 'a_book_is_read_with_its_author' (783572) panicked at app/src/lib.rs:18:18:
 ZESTE_JWT_SECRET: "ZESTE_JWT_SECRET is not set"
+
+---- a_member_borrows_a_book_and_gives_it_back stdout ----
+
+thread 'a_member_borrows_a_book_and_gives_it_back' (783573) panicked at app/src/lib.rs:18:18:
+ZESTE_JWT_SECRET: "ZESTE_JWT_SECRET is not set"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 
 failures:

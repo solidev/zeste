@@ -1,6 +1,6 @@
 GET /loans
 status: 200
-{"parameters":{"page":"page","pagesize":"page_size"},"nav":{"size":100,"page":1,"next":null,"prev":null,"count":3,"pages":1},"results":[{"id":1,"borrowed_on":"2026-12-31","returned_on":null,"book":1,"borrower":1},{"id":2,"borrowed_on":"2026-12-31","returned_on":null,"book":3,"borrower":1},{"id":3,"borrowed_on":"2026-12-31","returned_on":null,"book":2,"borrower":2}]}
+{"parameters":{"page":"page","pagesize":"page_size"},"nav":{"size":100,"page":1,"next":null,"prev":null,"count":3,"pages":1},"results":[{"id":1,"borrowed_on":"2027-01-02","returned_on":null,"book":1,"borrower":1},{"id":2,"borrowed_on":"2027-01-02","returned_on":null,"book":3,"borrower":1},{"id":3,"borrowed_on":"2027-01-02","returned_on":null,"book":2,"borrower":2}]}
 {
   "parameters": {
     "page": "page",
@@ -17,21 +17,21 @@ status: 200
   "results": [
     {
       "id": 1,
-      "borrowed_on": "2026-12-31",
+      "borrowed_on": "2027-01-02",
       "returned_on": null,
       "book": 1,
       "borrower": 1
     },
     {
       "id": 2,
-      "borrowed_on": "2026-12-31",
+      "borrowed_on": "2027-01-02",
       "returned_on": null,
       "book": 3,
       "borrower": 1
     },
     {
       "id": 3,
-      "borrowed_on": "2026-12-31",
+      "borrowed_on": "2027-01-02",
       "returned_on": null,
       "book": 2,
       "borrower": 2

@@ -9,12 +9,12 @@ You do not depend on this crate: `zeste` re-exports it as `zeste::cache`,
 behind its feature.
 
 ```toml
-zeste = { version = "0.0.1", features = ["cache"] }
+zeste = { version = "0.0.2", features = ["cache"] }
 ```
 
 Its chapter in the book: <https://zeste.solidev.net/cache.html>.
 
-zeste is young: 0.0.1 is its first publication, and its API will change. The
+zeste is young, and its API will change until 0.1.0. The
 book: <https://zeste.solidev.net>. The code, and where to report a problem:
 <https://github.com/solidev/zeste>.
 

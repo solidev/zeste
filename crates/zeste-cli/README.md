@@ -15,7 +15,7 @@ library, for tools that write a zeste project (`zeste-pages-cli` is one).
 
 Its chapter in the book: <https://zeste.solidev.net/starting.html>.
 
-zeste is young: 0.0.1 is its first publication, and its API will change. The
+zeste is young, and its API will change until 0.1.0. The
 book: <https://zeste.solidev.net>. The code, and where to report a problem:
 <https://github.com/solidev/zeste>.
 

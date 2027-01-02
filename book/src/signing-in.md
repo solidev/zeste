@@ -43,8 +43,8 @@ and no feature of `zeste` turns it on: you add it as a dependency yourself.
 ```toml
 # Cargo.toml of the workspace
 [workspace.dependencies]
-zeste = "0.0.1"
-zeste-auth = "0.0.1"
+zeste = "0.0.2"
+zeste-auth = "0.0.2"
 ```
 
 If your `zeste` comes from a checkout (`path`) or a repository (`git`),

@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "accounts-models"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "jiff",
  "network-models",
@@ -157,7 +157,7 @@ dependencies = [
 
 [[package]]
 name = "booking-models"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "accounts-models",
  "fleet-models",
@@ -551,7 +551,7 @@ dependencies = [
 
 [[package]]
 name = "fleet-models"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "accounts-models",
  "network-models",
@@ -1221,7 +1221,7 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
 name = "network-models"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "jiff",
  "zeste",
@@ -1229,7 +1229,7 @@ dependencies = [
 
 [[package]]
 name = "network-shared"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "accounts-models",
  "network-models",
@@ -1944,7 +1944,7 @@ dependencies = [
 
 [[package]]
 name = "timetable-models"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "fleet-models",
  "jiff",
@@ -2558,7 +2558,7 @@ dependencies = [
 
 [[package]]
 name = "zeste"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "zeste-core",
  "zeste-diagram",
@@ -2569,7 +2569,7 @@ dependencies = [
 
 [[package]]
 name = "zeste-api"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -2592,7 +2592,7 @@ dependencies = [
 
 [[package]]
 name = "zeste-auth"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "argon2",
  "base64 0.22.1",
@@ -2613,7 +2613,7 @@ dependencies = [
 
 [[package]]
 name = "zeste-core"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "comrak",
  "jiff",
@@ -2629,7 +2629,7 @@ dependencies = [
 
 [[package]]
 name = "zeste-db"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "bytes",
  "deadpool-postgres",
@@ -2646,14 +2646,14 @@ dependencies = [
 
 [[package]]
 name = "zeste-diagram"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "zeste-core",
 ]
 
 [[package]]
 name = "zeste-images"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "image",
  "serde",
@@ -2667,7 +2667,7 @@ dependencies = [
 
 [[package]]
 name = "zeste-macros"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2677,7 +2677,7 @@ dependencies = [
 
 [[package]]
 name = "zeste-mail"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "base64 0.22.1",
  "jiff",
@@ -2692,7 +2692,7 @@ dependencies = [
 
 [[package]]
 name = "zeste-po"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "proc-macro2",
  "syn 2.0.119",
@@ -2700,7 +2700,7 @@ dependencies = [
 
 [[package]]
 name = "zeste-query"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -2714,7 +2714,7 @@ dependencies = [
 
 [[package]]
 name = "zeste-storage"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "futures-util",
  "hmac",

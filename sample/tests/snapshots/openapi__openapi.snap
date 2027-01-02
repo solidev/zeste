@@ -6,7 +6,7 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
   "openapi": "3.1.0",
   "info": {
     "title": "The railway",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "description": "A railway's network, its fleet, its timetable and its reservations.\n\nReading the network and the timetable needs no account; the staff writes them. A user signs in at `POST /auth/token` and sends the token it answers as `Authorization: Bearer <token>`."
   },
   "tags": [

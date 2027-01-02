@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*", "sample", "sample/crates/*/*-*", "examples/*", "tools/book-links", "tools/book-llms", "tools/book-d2", "tools/code-size", "tools/doc-examples"]
 
 [workspace.package]
-version = "0.0.1"
+version = "0.0.2"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/solidev/zeste"
@@ -15,30 +15,30 @@ rust-version = "1.95"
 # which a release changes here and in `[workspace.package]`
 # (tools/publish.sh checks that they agree).
 [workspace.dependencies]
-zeste-query = { version = "=0.0.1", path = "crates/zeste-query", default-features = false }
-zeste-db = { version = "=0.0.1", path = "crates/zeste-db", default-features = false }
-zeste-api = { version = "=0.0.1", path = "crates/zeste-api", default-features = false }
-zeste-macros = { version = "=0.0.1", path = "crates/zeste-macros" }
-zeste = { version = "=0.0.1", path = "crates/zeste" }
-zeste-core = { version = "=0.0.1", path = "crates/zeste-core", default-features = false }
-zeste-audit = { version = "=0.0.1", path = "crates/zeste-audit" }
-zeste-jobs = { version = "=0.0.1", path = "crates/zeste-jobs" }
-zeste-mail = { version = "=0.0.1", path = "crates/zeste-mail" }
-zeste-events = { version = "=0.0.1", path = "crates/zeste-events" }
-zeste-embed = { version = "=0.0.1", path = "crates/zeste-embed" }
-zeste-docs = { version = "=0.0.1", path = "crates/zeste-docs" }
-zeste-metrics = { version = "=0.0.1", path = "crates/zeste-metrics" }
-zeste-storage = { version = "=0.0.1", path = "crates/zeste-storage" }
-zeste-images = { version = "=0.0.1", path = "crates/zeste-images" }
-zeste-cache = { version = "=0.0.1", path = "crates/zeste-cache" }
-zeste-pages = { version = "=0.0.1", path = "crates/zeste-pages" }
-zeste-diagram = { version = "=0.0.1", path = "crates/zeste-diagram" }
-zeste-table = { version = "=0.0.1", path = "crates/zeste-table" }
-zeste-django = { version = "=0.0.1", path = "crates/zeste-django" }
-zeste-auth = { version = "=0.0.1", path = "crates/zeste-auth" }
-zeste-cli = { version = "=0.0.1", path = "crates/zeste-cli" }
-zeste-po = { version = "=0.0.1", path = "crates/zeste-po" }
-zeste-translate = { version = "=0.0.1", path = "crates/zeste-translate" }
+zeste-query = { version = "=0.0.2", path = "crates/zeste-query", default-features = false }
+zeste-db = { version = "=0.0.2", path = "crates/zeste-db", default-features = false }
+zeste-api = { version = "=0.0.2", path = "crates/zeste-api", default-features = false }
+zeste-macros = { version = "=0.0.2", path = "crates/zeste-macros" }
+zeste = { version = "=0.0.2", path = "crates/zeste" }
+zeste-core = { version = "=0.0.2", path = "crates/zeste-core", default-features = false }
+zeste-audit = { version = "=0.0.2", path = "crates/zeste-audit" }
+zeste-jobs = { version = "=0.0.2", path = "crates/zeste-jobs" }
+zeste-mail = { version = "=0.0.2", path = "crates/zeste-mail" }
+zeste-events = { version = "=0.0.2", path = "crates/zeste-events" }
+zeste-embed = { version = "=0.0.2", path = "crates/zeste-embed" }
+zeste-docs = { version = "=0.0.2", path = "crates/zeste-docs" }
+zeste-metrics = { version = "=0.0.2", path = "crates/zeste-metrics" }
+zeste-storage = { version = "=0.0.2", path = "crates/zeste-storage" }
+zeste-images = { version = "=0.0.2", path = "crates/zeste-images" }
+zeste-cache = { version = "=0.0.2", path = "crates/zeste-cache" }
+zeste-pages = { version = "=0.0.2", path = "crates/zeste-pages" }
+zeste-diagram = { version = "=0.0.2", path = "crates/zeste-diagram" }
+zeste-table = { version = "=0.0.2", path = "crates/zeste-table" }
+zeste-django = { version = "=0.0.2", path = "crates/zeste-django" }
+zeste-auth = { version = "=0.0.2", path = "crates/zeste-auth" }
+zeste-cli = { version = "=0.0.2", path = "crates/zeste-cli" }
+zeste-po = { version = "=0.0.2", path = "crates/zeste-po" }
+zeste-translate = { version = "=0.0.2", path = "crates/zeste-translate" }
 insta = "1"
 actix-web = "4"
 axum = "0.8"

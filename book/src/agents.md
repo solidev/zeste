@@ -31,7 +31,7 @@ repository, at the tag of the version your `Cargo.toml` names, beside your
 application:
 
 ```bash
-git clone --depth 1 --branch v0.0.1 https://github.com/solidev/zeste ../zeste
+git clone --depth 1 --branch v0.0.2 https://github.com/solidev/zeste ../zeste
 ```
 
 It holds this book (`book/src/`), the [tutorial's

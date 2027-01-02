@@ -10,13 +10,13 @@ while an application moves.
 The one crate to add beside `zeste`, of the same version:
 
 ```toml
-zeste = { version = "0.0.1", features = ["axum"] }
-zeste-auth = "0.0.1"
+zeste = { version = "0.0.2", features = ["axum"] }
+zeste-auth = "0.0.2"
 ```
 
 Its chapter in the book: <https://zeste.solidev.net/signing-in.html>.
 
-zeste is young: 0.0.1 is its first publication, and its API will change. The
+zeste is young, and its API will change until 0.1.0. The
 book: <https://zeste.solidev.net>. The code, and where to report a problem:
 <https://github.com/solidev/zeste>.
 

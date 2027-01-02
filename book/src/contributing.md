@@ -320,10 +320,12 @@ and these rules keep zeste away from it:
 
 zeste's crates have one version and are published together: it is written
 in the workspace's `Cargo.toml`, in `[workspace.package]` and beside each
-crate of `[workspace.dependencies]` (`version = "=0.0.1"`: a crate asks for
-the others exactly at its own). After changing it, `git grep -F 0.0.1` says
+crate of `[workspace.dependencies]` (`version = "=0.0.2"`: a crate asks for
+the others exactly at its own). After changing it, `git grep -F 0.0.2` says
 where the old one is still written (the book, the READMEs), the book's
-projects are replayed, and `CHANGELOG.md` says what the release changes.
+projects are replayed, the [release notes](release-notes.md) say what the
+release brings and what an application has to change, and `CHANGELOG.md`
+lists its commits with their text.
 
 ```bash
 tools/publish.sh             # the order and the versions checked, every crate built from its archive

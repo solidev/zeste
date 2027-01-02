@@ -1,5 +1,5 @@
 Library (axum) listening on http://127.0.0.1:8080
-2026-12-31T01:18:23.684423Z  INFO request{method=POST resource="loans" operation="give_back" id="1" user=1}: zeste::request: answered status=200 ms=7.940916
-2026-12-31T01:18:23.709838Z  INFO request{method=POST resource="loans" operation="give_back" id="1" user=1}: zeste::request: answered status=400 ms=4.112809
-2026-12-31T01:18:23.729227Z  INFO request{method=POST resource="loans" operation="give_back" id="3" user=1}: zeste::request: answered status=404 ms=3.927598
-2026-12-31T01:18:23.753634Z  INFO request{method=PATCH resource="loans" operation="partial_update" id="2" user=1}: zeste::request: answered status=403 ms=3.074562
+2027-01-02T17:26:34.678724Z  INFO request{method=POST resource="loans" operation="give_back" id="1" user=1}: zeste::request: answered status=200 ms=7.301772
+2027-01-02T17:26:34.705232Z  INFO request{method=POST resource="loans" operation="give_back" id="1" user=1}: zeste::request: answered status=400 ms=4.441307999999999
+2027-01-02T17:26:34.730080Z  INFO request{method=POST resource="loans" operation="give_back" id="3" user=1}: zeste::request: answered status=404 ms=3.9187329999999996
+2027-01-02T17:26:34.755180Z  INFO request{method=PATCH resource="loans" operation="partial_update" id="2" user=1}: zeste::request: answered status=403 ms=2.930765

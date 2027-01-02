@@ -521,7 +521,7 @@ that wrote it, in the workspace's `Cargo.toml`:
 
 ```toml
 [workspace.dependencies]
-zeste = "0.0.1"
+zeste = "0.0.2"
 ```
 
 zeste's crates are published together, and each version of 0.0 may change
