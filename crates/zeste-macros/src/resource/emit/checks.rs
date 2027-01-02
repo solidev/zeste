@@ -14,20 +14,20 @@ pub(super) fn names(def: &ResourceDef) -> TokenStream {
     let api = quote!(::zeste::api);
     let (name, model, filters) = (&def.name, &def.model, def.filters());
     let (listed, behaviours) = (&def.args.parameters, &def.args.behaviours);
-    let names_message = format!(
-        "`{name}` reads two query parameters of the same name: among its filters, its \
+    let before = format!("`{name}` reads two query parameters named `");
+    let after = "`: among its filters, its \
          `parameters(..)`, its behaviours' and zeste's own (page, page_size, limit, offset, cursor, ordering, search, \
-         fields, omit, include, format, export, no_cache, nocache)"
-    );
+         fields, omit, include, format, export, no_cache, nocache, and lang with the feature `i18n`)";
     quote! {
-        const _: () = ::core::assert!(
-            #api::parameters::distinct(&[
+        const _: () = #api::parameters::refuse_repeated(
+            &[
                 <#filters as #api::FilterSet<#model>>::NAMES,
                 #(<#listed as #api::Parameters>::NAMES,)*
                 #(<<#behaviours as #api::Behaviour<#name>>::Parameters as #api::Parameters>::NAMES,)*
                 #api::parameters::RESERVED,
-            ]),
-            #names_message
+            ],
+            #before,
+            #after
         );
     }
 }

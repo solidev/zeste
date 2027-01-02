@@ -1,4 +1,4 @@
 $ jobs-run timetable.mark_arrived
-2026-12-28T19:49:42.493608Z  INFO zeste::job: ran job="timetable.mark_arrived" run=1 ms=6 outcome=Done
-timetable.mark_arrived (run 1): Done
+2026-12-31T16:33:25.284322Z  INFO zeste::job: ran job="timetable.mark_arrived" run=1 ms=4 outcome=Done
+timetable.mark_arrived (run 1): done
     0 journeys arrived

@@ -16,6 +16,10 @@
 # before it is replaced.
 set -euo pipefail
 
+# The reader's shell has no database for the tests: part 6 shows what they
+# say then.
+unset ZESTE_TEST_DATABASE_URL
+
 PORT=${TUTORIAL_PORT:-8080}
 export BIND=127.0.0.1:$PORT
 

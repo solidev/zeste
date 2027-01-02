@@ -93,6 +93,40 @@ async fn a_fixture_as_django_writes_it(t: Test) {
     assert!(refused.contains("`nowhere.thing` is no table"), "{refused}");
 }
 
+/// Rows written several at once: more than a statement takes, rows that
+/// give other columns between them, a key given twice (the last one wins).
+#[zeste::test(seed = "../seed.sql")]
+async fn many_rows_of_several_shapes(t: Test) {
+    let tables = sample::app().schema();
+    let region =
+        |id: i64, fields: Value| json!({ "model": "network.region", "pk": id, "fields": fields });
+    let mut fixture: Vec<Value> = (0..2_500_i64)
+        .map(|i| match i % 500 {
+            // No parent said: another list of columns.
+            0 => region(10_000 + i, json!({ "name": format!("R{i}") })),
+            // The parent comes after its child.
+            _ => region(
+                10_000 + i,
+                json!({ "name": format!("R{i}"), "parent": 10_000 + i - i % 500 + 499 * i64::from(i % 500 != 499) }),
+            ),
+        })
+        .collect();
+    fixture.push(region(12_499, json!({ "name": "Twice", "parent": null })));
+    let loaded = load(&t.db, &tables, &fixture).await.unwrap();
+    assert_eq!(loaded.tables, [("network_region", 2_501)]);
+    let (rows, children, last): (i64, i64, String) =
+        t.db.query_sql(
+            "SELECT count(*), count(parent_id), max(name) FILTER (WHERE id = 12499) \
+             FROM network_region WHERE id >= 10000",
+            &[],
+        )
+        .await
+        .unwrap()
+        .remove(0);
+    // Five regions say no parent; the one given twice loses its own.
+    assert_eq!((rows, children, last.as_str()), (2_500, 2_494, "Twice"));
+}
+
 /// The lists of many-to-many keys replace the links the rows had, and
 /// leave the other rows' alone; a key given twice is one link.
 #[zeste::test(seed = "../seed.sql")]

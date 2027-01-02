@@ -64,6 +64,19 @@
 //! // error: zeste makes only integer and uuid keys, and `code` is `text`: give it yourself, #[model(manual_key)]
 //! ```
 //!
+//! The primary key said on its column:
+//!
+//! ```compile_fail
+//! # use zeste::prelude::*;
+//! #[derive(Debug, Clone, Model)]
+//! #[model(table = "t_company")]
+//! pub struct Company {
+//!     #[column(primary_key)]
+//!     pub siren: String,
+//! }
+//! // error: the primary key is said on the model, not on its column: `#[model(pk = "siren")]`, and `manual_key` when the application gives its values
+//! ```
+//!
 //! A tree whose parent is not a field:
 //!
 //! ```compile_fail
@@ -145,7 +158,7 @@
 //!         Ok(page)
 //!     }
 //! }
-//! // error: the action `top` reads a `#[query]` parameter twice, or under a name zeste reads itself (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, no_cache, nocache): give it another with `#[query(name = "…")]`
+//! // error: the action `top` reads the `#[query]` parameter `page` twice, or under a name zeste reads itself (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, no_cache, nocache, and lang with the feature `i18n`): give it another with `#[query(name = "…")]`
 //! ```
 //!
 //! The query string under another name than `params`:

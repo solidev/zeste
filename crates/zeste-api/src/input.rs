@@ -544,14 +544,8 @@ impl<'a> Reader<'a> {
         match self.body.get(field) {
             None => None,
             Some(Value::Null) => Some(None),
-            // An empty text in a form is null, unless the field is text.
-            Some(Value::String(text))
-                if text.is_empty()
-                    && crate::files::is_form()
-                    && strict::from_value::<T>(&Value::String(String::new())).is_err() =>
-            {
-                Some(None)
-            }
+            // A form has no other way to say null than an empty text.
+            Some(Value::String(text)) if text.is_empty() && crate::files::is_form() => Some(None),
             Some(value) => self.convert(field, value).map(Some),
         }
     }

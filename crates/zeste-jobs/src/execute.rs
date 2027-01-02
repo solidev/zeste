@@ -38,6 +38,19 @@ pub enum Outcome {
     Cancelled,
 }
 
+/// As `jobs-run` prints it: `queued again: the host does not answer`.
+impl std::fmt::Display for Outcome {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Outcome::Done => write!(f, "done"),
+            Outcome::Failed(why) => write!(f, "failed: {why}"),
+            Outcome::Again(why) => write!(f, "queued again: {why}"),
+            Outcome::Skipped(why) => write!(f, "skipped: {why}"),
+            Outcome::Cancelled => write!(f, "cancelled"),
+        }
+    }
+}
+
 impl Jobs {
     /// Runs `taken` and records what it came to: the run of the job
     /// registered under its name, within its timeout, stopped when

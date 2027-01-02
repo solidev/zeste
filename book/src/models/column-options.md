@@ -25,11 +25,15 @@ This page takes each key in turn. There are eight:
 A key that does not exist is a compile error that lists the right ones:
 
 ```text
-error: unknown key: expected `max_length`, `sql`, `default`, `db_default`, `unique`, `index`, `read` or `generated`
+error: unknown key: expected `max_length`, `sql`, `default`, `db_default`, `unique`, `index`, `read`, `generated` or `spatial_index`
    |
    | #[column(max_lenght = 3)]
    |          ^^^^^^^^^^
 ```
+
+The primary key is not one of them, as `primary_key=True` is in Django: it
+is said on the model, `#[model(pk = "siren", manual_key)]`
+([Primary keys](primary-keys.md)). `#[column(primary_key)]` says so.
 
 ## `max_length`: the length of a text
 

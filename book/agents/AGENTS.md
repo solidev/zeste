@@ -11,7 +11,7 @@ it from yours. It is not about working on zeste itself.
 zeste is young and not in your training data: do not guess its API from
 Django, DRF, axum, actix-web, sqlx or diesel. Look it up in a clone of
 <https://github.com/solidev/zeste> at the tag of the version `Cargo.toml`
-names (`v0.0.1`), so that it matches the zeste you build with:
+names (`v0.0.1`; a `git` dependency: that repository, at `Cargo.lock`'s commit):
 
 - `book/src/`: the book, one Markdown file per topic (index at the end);
   `book/src/from-django.md` maps every Django/DRF name to zeste's;

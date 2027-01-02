@@ -597,7 +597,7 @@ zeste loaddata stations.json users.json
   Django names it (`region` for `region_id`). A many-to-many relation is
   the list of the related keys, under the relation's name (`groups`).
 - **The values** are PostgreSQL's JSON of each column (`row_to_json`),
-  read back by PostgreSQL (`json_populate_record`): dates, arrays,
+  read back by PostgreSQL (`json_populate_recordset`): dates, arrays,
   `jsonb`, geographies, vectors, enumerated types make the round trip.
 
 `loaddata` writes **every file in one transaction**: all the rows, or

@@ -53,7 +53,7 @@ fields' types, as it reads a `multipart/form-data` body:
 | `year=1947` | the number 1947; `year=soon` is `Invalid value.` |
 | `bought=2026-01-02`, `at=2026-01-02T08:00` | a date, a local date and time, as `<input type="date">` and `datetime-local` send them; [other formats](../models/fields.md#client-dates) are refused, `Expected a date as YYYY-MM-DD.` |
 | `lent=true`, `lent=false` | a boolean |
-| `year=` (an empty input) | not sent: a required field's error, an optional one left out; a nullable field null. An empty text field is `""` |
+| `year=` (an empty input) | not sent: a required field's error, an optional one left out; a nullable field null, a text among them. A text that is not nullable is `""` |
 | `tags=a&tags=b` | a list; a single `tags=a` a list of one |
 | `images=3&images=5` | a many-to-many's keys, `[3, 5]` (a multi-select) |
 | `unchecked=lent`, no `lent` | `false`: a checkbox left unticked |

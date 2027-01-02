@@ -56,6 +56,9 @@ that is never committed. What the test writes, it sees; the next test
 does not. The tests run in parallel. The schema is named after the binary
 and a hash of the migrations and the seed, and kept: the next run starts
 from it, and a change of the migrations or of the seed makes another one.
+Its name may take the 63 bytes PostgreSQL keeps of one: a schema your code
+makes beside it, named after it with a suffix (`…_staging`), can be cut
+to the same name. Put a prefix before it, and cut the rest yourself.
 
 Inside the test, zeste's own transactions still work. Every write of a
 resource is a transaction (`db.begin()`, then a commit): on the test's

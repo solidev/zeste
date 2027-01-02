@@ -15,8 +15,10 @@
 //!
 //! `dump.rs` writes them, `load.rs` reads them into the tables: one
 //! transaction, the tables in the order their keys need, a row already
-//! there updated, the identities set past the keys loaded.
+//! there updated, the identities set past the keys loaded; `batches.rs`
+//! gathers the rows a statement writes.
 
+mod batches;
 mod dump;
 mod identity;
 mod load;

@@ -324,6 +324,18 @@ The value is split as DRF splits it: on spaces and on commas. A quoted
 phrase (`"train de nuit"`) stays one term. Each term must match at least
 one field; a row is listed when every term matches.
 
+Two fields with the same mode repeat a word, which clippy takes for a
+mistake (`duplicated_attributes`, an error under `-D warnings`). Allow it
+in the application's `Cargo.toml` (or above the resource,
+`#[allow(clippy::duplicated_attributes)]`):
+
+```toml
+[workspace.lints.clippy]
+duplicated_attributes = "allow"
+```
+
+A crate of the workspace reads it with `lints.workspace = true`.
+
 `%` and `_` in a search are plain characters, not SQL wildcards.
 
 ### The search modes

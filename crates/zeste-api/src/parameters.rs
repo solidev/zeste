@@ -32,7 +32,7 @@
 //!   `R: Declares<Shared>` (zeste's [`SafeDelete`](crate::delete::SafeDelete));
 //! - two parameters of the same name on one resource (a filter, a
 //!   behaviour's, a struct's, or one of zeste's own: `page`, `fields`, …)
-//!   do not compile either ([`distinct`]).
+//!   do not compile either ([`refuse_repeated`]).
 //!
 //! **When they are read.** Before the operation starts, zeste reads the
 //! structs the resource lists, those of its behaviours and those of its
@@ -290,9 +290,43 @@ pub const OPERATIONS: &[&str] = &[
     "destroy",
 ];
 
-/// Are all these names different? For the derive's check (a `const`
-/// assertion, so a compile error).
-pub const fn distinct(lists: &[&[&str]]) -> bool {
+/// Refuses, at compile time, a name given twice in `lists`: for the
+/// derives' checks (a `const` evaluated at the attribute), which say
+/// `before`, the name, then `after`.
+///
+/// # Panics
+/// When a name is given twice: a compile error, since the derives call it
+/// in a `const`.
+#[track_caller]
+#[allow(clippy::panic, reason = "evaluated by the compiler only")]
+pub const fn refuse_repeated(lists: &[&[&str]], before: &str, after: &str) {
+    if let Some(name) = repeated(lists) {
+        let mut text = [0; 1024];
+        let at = put(&mut text, 0, before);
+        let at = put(&mut text, at, name);
+        let at = put(&mut text, at, after);
+        // Whole texts one after the other: UTF-8, unless cut short.
+        match core::str::from_utf8(text.split_at(at).0) {
+            Ok(message) => panic!("{}", message),
+            Err(_) => panic!("{}", name),
+        }
+    }
+}
+
+/// `part` written into `text` from `at`, what does not fit left out; where
+/// it ends.
+const fn put(text: &mut [u8; 1024], at: usize, part: &str) -> usize {
+    let part = part.as_bytes();
+    let mut i = 0;
+    while i < part.len() && at + i < text.len() {
+        text[at + i] = part[i];
+        i += 1;
+    }
+    at + i
+}
+
+/// The first name given twice in `lists`, if any.
+const fn repeated<'a>(lists: &[&[&'a str]]) -> Option<&'a str> {
     let mut a = 0;
     while a < lists.len() {
         let mut i = 0;
@@ -302,7 +336,7 @@ pub const fn distinct(lists: &[&[&str]]) -> bool {
                 let mut j = if b == a { i + 1 } else { 0 };
                 while j < lists[b].len() {
                     if same(lists[a][i], lists[b][j]) {
-                        return false;
+                        return Some(lists[a][i]);
                     }
                     j += 1;
                 }
@@ -312,7 +346,7 @@ pub const fn distinct(lists: &[&[&str]]) -> bool {
         }
         a += 1;
     }
-    true
+    None
 }
 
 const fn same(a: &str, b: &str) -> bool {

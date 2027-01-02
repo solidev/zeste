@@ -35,10 +35,16 @@ fn slots_keep_one_value_per_type() {
 
 #[test]
 fn names_are_checked_across_lists() {
-    assert!(distinct(&[&["a", "b"], &["c"], &[]]));
-    assert!(!distinct(&[&["a", "b"], &["c", "b"]]));
-    assert!(!distinct(&[&["a", "a"]]));
-    assert!(!distinct(&[&["x"], RESERVED, &["page"]]));
+    assert_eq!(repeated(&[&["a", "b"], &["c"], &[]]), None);
+    assert_eq!(repeated(&[&["a", "b"], &["c", "b"]]), Some("b"));
+    assert_eq!(repeated(&[&["a", "a"]]), Some("a"));
+    assert_eq!(repeated(&[&["x"], RESERVED, &["page"]]), Some("page"));
+}
+
+#[test]
+#[should_panic(expected = "two `b` there")]
+fn a_repeated_name_is_told() {
+    refuse_repeated(&[&["a", "b"], &["b"]], "two `", "` there");
 }
 
 #[test]

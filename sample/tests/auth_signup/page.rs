@@ -18,12 +18,14 @@ async fn new_account(_page: PageCall) -> Result<Html, PageError> {
     })
 }
 
+// ANCHOR: posted
 async fn sign_up(page: PageCall) -> Result<Html, PageError> {
     match zeste_auth::pages::sign_up(&page).await? {
         Ok(_) => Ok(Html::redirect("/check-your-mail").status(303)),
         Err(form) => Ok(Html::of(SignUpPage { form })?.status(422)),
     }
 }
+// ANCHOR_END: posted
 // ANCHOR_END: sign_up
 
 fn pages() -> Pages {

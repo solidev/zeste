@@ -159,7 +159,7 @@ async fn jobs_run(jobs: Jobs, cmd: CommandInput) -> Result<(), CommandError> {
         .execute(&db, &cmd.app.services(), &taken, cancel)
         .await
         .map_err(|e| e.to_string())?;
-    println!("{name} (run {id}): {outcome:?}");
+    println!("{name} (run {id}): {outcome}");
     let notes: Vec<(Option<String>,)> = db
         .query_sql(
             "SELECT notes FROM zeste_job_run WHERE id = $1",
@@ -170,7 +170,7 @@ async fn jobs_run(jobs: Jobs, cmd: CommandInput) -> Result<(), CommandError> {
     print_notes(notes.first().and_then(|n| n.0.as_deref()));
     match outcome {
         Outcome::Done => Ok(()),
-        other => Err(format!("{other:?}").into()),
+        other => Err(other.to_string().into()),
     }
 }
 

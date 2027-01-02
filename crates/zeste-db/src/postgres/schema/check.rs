@@ -186,6 +186,20 @@ impl Db {
     }
 }
 
+/// Is it one type? PostgreSQL writes `numeric(10,2)` what a model may
+/// write `numeric(10, 2)`: the spaces beside a comma or a parenthesis say
+/// nothing, those between two words do (`double precision`).
+fn same_type(model: &str, database: &str) -> bool {
+    let spaced = |text: &str| {
+        let text = text.replace(',', " , ").replace('(', " ( ");
+        text.replace(')', " ) ")
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect::<Vec<String>>()
+    };
+    model == database || spaced(model) == spaced(database)
+}
+
 /// A table's columns, the models' and the database's (name, type, not
 /// null): those missing, of another type or nullability, and those no
 /// model has.
@@ -203,7 +217,7 @@ fn compare_columns(
             });
             continue;
         };
-        if sql_type != column.sql_type {
+        if !same_type(column.sql_type, sql_type) {
             differences.push(Difference::Type {
                 table: table.name.to_owned(),
                 column: column.name.to_owned(),
@@ -227,5 +241,19 @@ fn compare_columns(
                 required: *not_null,
             });
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::same_type;
+
+    #[test]
+    fn spaces_do_not_make_another_type() {
+        assert!(same_type("numeric(10, 2)", "numeric(10,2)"));
+        assert!(same_type("numeric( 10,2 )[]", "numeric(10,2)[]"));
+        assert!(same_type("geography(Point, 4326)", "geography(Point,4326)"));
+        assert!(!same_type("numeric(10, 2)", "numeric(10,3)"));
+        assert!(!same_type("double precision", "doubleprecision"));
     }
 }

@@ -21,10 +21,12 @@ use crate::{AuthUser, Routes};
 /// An application without a registration is a failure: the 500 page.
 ///
 /// ```ignore
-/// # // from: sample/tests/auth_signup/page.rs#sign_up
-/// match zeste_auth::pages::sign_up(&page).await? {
-///     Ok(_) => Ok(Html::redirect("/check-your-mail").status(303)),
-///     Err(form) => Ok(Html::of(SignUpPage { form })?.status(422)),
+/// # // from: sample/tests/auth_signup/page.rs#posted
+/// async fn sign_up(page: PageCall) -> Result<Html, PageError> {
+///     match zeste_auth::pages::sign_up(&page).await? {
+///         Ok(_) => Ok(Html::redirect("/check-your-mail").status(303)),
+///         Err(form) => Ok(Html::of(SignUpPage { form })?.status(422)),
+///     }
 /// }
 /// ```
 pub async fn sign_up<L: SiteLanguage>(page: &PageCall<L>) -> Written<UserKey> {

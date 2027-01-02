@@ -229,8 +229,8 @@ not a parameter silently ignored, nor one the document forgets.
 - **The same name twice on a resource.** A name may appear only once
   among the resource's filters, its `parameters(..)`, its behaviours'
   parameters, and zeste's own names: `page`, `page_size`, `ordering`,
-  `search`, `fields`, `omit`, `include`, `format`, `export`, `no_cache`
-  and `nocache`.
+  `search`, `fields`, `omit`, `include`, `format`, `export`, `no_cache`,
+  `nocache`, and `lang` with the feature `i18n`. The error names it.
 - **A parameter read by its name.** `ctx.params.get("x")` does not
   compile. The methods that read the query string by name belong to a
   trait that only zeste's own crates import (`zeste::__private::RawParams`).

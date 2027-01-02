@@ -540,6 +540,28 @@ A real Django application often sends values under made-up names, such as
 `cdata_12` for "the data with key 12". With zeste, this becomes a filter:
 `cdata_details(keys=12,14)`.
 
+### Two serializers that nest each other {#nested-both-ways}
+
+A person's positions, and a position's person: two serializers cannot
+nest each other, even `on_request`, nor through a third. The compiler
+says it in its own words: "cycle detected when computing type"
+(`E0391`), at the two derives. Give the way back a serializer without
+the nested field:
+
+```rust
+#[derive(Debug, Clone, Serializer)]
+#[serializer(model = Position)]
+pub struct PositionOut {
+    pub id: Option<i64>,
+    // Not `PersonOut`, which nests `PositionOut`.
+    #[nested(key = person_id, on_request)]
+    pub person: Option<PersonBrief>,
+}
+```
+
+`fields(..)` does not end the circle: the type is still the one that
+nests.
+
 ## The ids of a many-to-many relation {#the-ids-of-an-m2m-relation}
 
 For a many-to-many field, DRF sends the list of the related ids by

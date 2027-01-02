@@ -395,6 +395,10 @@ written:
   (`content_html`) is the object's too.
 - **A row whose key is there is updated**, every column: an import run
   again replaces in place. It deletes nothing.
+- **Every column is written**, those the import knows nothing of too: a
+  date the application has set since the last import goes back to what the
+  object holds. Read the rows first and carry it over, or write only the
+  columns you have, with `bulk_update`.
 - **The next key** is past the largest written: the second statement moves
   the identity, never back.
 - All in one transaction, in batches as `bulk_create`. Two objects of one

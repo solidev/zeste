@@ -156,6 +156,12 @@ impl ModelDef {
                     attrs.generated = Some(meta.value()?.parse()?);
                 } else if meta.path.is_ident("spatial_index") {
                     attrs.spatial_index = Some(meta.value()?.parse()?);
+                } else if meta.path.is_ident("primary_key") || meta.path.is_ident("pk") {
+                    return Err(meta.error(format!(
+                        "the primary key is said on the model, not on its column: \
+                         `#[model(pk = \"{name}\")]`, and `manual_key` when the application gives \
+                         its values"
+                    )));
                 } else {
                     return Err(meta.error(
                         "unknown key: expected `max_length`, `sql`, `default`, `db_default`, `unique`, \

@@ -45,7 +45,8 @@ that is not here: <https://github.com/solidev/zeste/issues>.
 - An export's file name is the resource's path with its slashes.
 - `#[nested(many, by = ..)]` reads the parent's key from `id` by default, whatever the model's key.
 - `#[input(validate = f)]` gives `&String` to `f`, which clippy's `ptr_arg` refuses.
-- clippy's `duplicated_attributes` fires on a model with two `#[index(..)]` that repeat a word: allow it in the application.
+- clippy's `duplicated_attributes` fires on two `#[index(..)]` or `#[search(..)]` that repeat a word: allow it in the application.
+- Two serializers that nest each other do not compile, and rustc says it (`E0391`), not zeste.
 - Cursors over a time of day, an address or a range; `nulls_last` orderings on a list paginated by a cursor.
 - A resource's lookup by another type than a text; a nested route that names its parent by the parent's lookup.
 - An action of a nested resource that reads rows by its own query is not restricted to the parent.

@@ -3,11 +3,25 @@
 //! checked; every error is collected (`Reader::error`) and answered
 //! together, per field, as DRF does.
 
-use proc_macro2::TokenStream;
+use proc_macro2::{Ident, Span, TokenStream};
 use quote::quote;
 
 use crate::input::{InputDef, InputField};
 use crate::util::is;
+
+/// The variable that holds a field while `parse` reads it: of the macro's
+/// own, so that a function named as a field (`validate = siren` on
+/// `siren`) is still the function.
+fn local(field: &InputField) -> Ident {
+    let mut local = field.ident.clone();
+    local.set_span(Span::mixed_site().located_at(field.ident.span()));
+    local
+}
+
+/// A variable of the macro's own, which hides no function of its name.
+fn own(name: &str, at: Span) -> Ident {
+    Ident::new(name, Span::mixed_site().located_at(at))
+}
 
 /// `parse`: each field read then checked, the input built, the check
 /// across fields (`validate = …`) run on it.
@@ -17,7 +31,10 @@ pub(super) fn parse(def: &InputDef) -> TokenStream {
         let (read, check) = (read(field), check(field));
         quote!(#read #check)
     });
-    let idents = def.fields.iter().map(|f| &f.ident);
+    let fields = def.fields.iter().map(|f| {
+        let (ident, value) = (&f.ident, local(f));
+        quote!(#ident: #value)
+    });
     let validate_all = def.validate.as_ref().map(|validate| {
         quote! {
             if let ::core::result::Result::Err(errors) = #validate(&input) {
@@ -35,7 +52,7 @@ pub(super) fn parse(def: &InputDef) -> TokenStream {
         ) -> ::core::result::Result<Self, ::zeste::api::ApiError> {
             let mut reader = ::zeste::api::input::Reader::new(body, partial)?;
             #(#reads)*
-            let input = #name { #(#idents),* };
+            let input = #name { #(#fields),* };
             #validate_all
             reader.finish()?;
             ::core::result::Result::Ok(input)
@@ -46,7 +63,7 @@ pub(super) fn parse(def: &InputDef) -> TokenStream {
 /// A field read: required on a creation unless it is nullable, optional,
 /// or has a default; then made what is written.
 fn read(field: &InputField) -> TokenStream {
-    let (ident, field_ty, json) = (&field.ident, &field.ty, &field.json);
+    let (ident, field_ty, json) = (local(field), &field.ty, &field.json);
     let read = if field.nullable {
         quote!(let #ident: #field_ty = reader.nullable(#json);)
     } else {
@@ -61,7 +78,7 @@ fn read(field: &InputField) -> TokenStream {
 /// Text is read without the spaces around it, as DRF does, unless it is
 /// kept as it is sent.
 fn trimmed(field: &InputField, read: TokenStream) -> TokenStream {
-    let (ident, field_ty) = (&field.ident, &field.ty);
+    let (ident, field_ty) = (local(field), &field.ty);
     if field.keep_spaces {
         read
     } else if is(&field.value, "String") && field.nullable {
@@ -83,15 +100,16 @@ fn trimmed(field: &InputField, read: TokenStream) -> TokenStream {
 /// Normalized: what is written is the function's (`str::to_uppercase` for
 /// a code), after the trim and before the checks.
 fn normalized(field: &InputField, read: TokenStream) -> TokenStream {
-    let (ident, field_ty) = (&field.ident, &field.ty);
+    let text = own("text", Span::call_site());
+    let (ident, field_ty) = (local(field), &field.ty);
     match (&field.normalize, field.nullable) {
         (Some(normalize), true) => quote! {
             #read
-            let #ident: #field_ty = #ident.map(|value| value.map(|text| #normalize(&text)));
+            let #ident: #field_ty = #ident.map(|value| value.map(|#text| #normalize(&#text)));
         },
         (Some(normalize), false) => quote! {
             #read
-            let #ident: #field_ty = #ident.map(|text| #normalize(&text));
+            let #ident: #field_ty = #ident.map(|#text| #normalize(&#text));
         },
         (None, _) => read,
     }
@@ -100,7 +118,7 @@ fn normalized(field: &InputField, read: TokenStream) -> TokenStream {
 /// An upload stored in a folder (`structuremedias/<sha1>/<name>`): its key
 /// changed as it is read, before it is stored.
 fn in_folder(field: &InputField, read: TokenStream) -> TokenStream {
-    let (ident, field_ty) = (&field.ident, &field.ty);
+    let (ident, field_ty) = (local(field), &field.ty);
     let Some(folder) = &field.folder else {
         return read;
     };
@@ -146,21 +164,25 @@ fn check(field: &InputField) -> Option<TokenStream> {
             reader.error(#json, ::zeste::api::Msg::MaxValue { max });
         }));
     }
-    if let Some(validate) = &field.validate {
-        checks.push(quote! {
-            if let ::core::result::Result::Err(message) = #validate(value) {
+    let given = own("value", Span::call_site());
+    let validate = field.validate.as_ref().map(|validate| {
+        quote! {
+            if let ::core::result::Result::Err(message) = #validate(#given) {
                 reader.error(#json, &message);
             }
-        });
-    }
-    (!checks.is_empty()).then(|| {
-        let ident = &field.ident;
+        }
+    });
+    (!checks.is_empty() || validate.is_some()).then(|| {
+        let ident = local(field);
         let values = if field.nullable {
             quote!(#ident.iter().flatten())
         } else {
             quote!(#ident.iter())
         };
-        quote!(for value in #values { #(#checks)* })
+        // `value` for zeste's checks, in a block of its own: the field's
+        // `validate` may be a function of that name.
+        let own_checks = (!checks.is_empty()).then(|| quote!({ let value = #given; #(#checks)* }));
+        quote!(for #given in #values { #own_checks #validate })
     })
 }
 

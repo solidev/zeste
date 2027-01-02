@@ -131,15 +131,16 @@ impl Action<'_> {
     /// Its `#[query]` names: not one zeste reads itself, not twice.
     fn query_names(&self, params: &Params) -> TokenStream {
         let (api, name, query_names) = (quote!(::zeste::api), &self.name, &params.query_names);
-        let message = format!(
-            "the action `{name}` reads a `#[query]` parameter twice, or under a name zeste reads \
+        let before = format!("the action `{name}` reads the `#[query]` parameter `");
+        let after = "` twice, or under a name zeste reads \
              itself (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, \
-             no_cache, nocache): give it another with `#[query(name = \"…\")]`"
-        );
+             no_cache, nocache, and lang with the feature `i18n`): give it another with \
+             `#[query(name = \"…\")]`";
         quote! {
-            const _: () = ::core::assert!(
-                #api::parameters::distinct(&[&[#(#query_names),*], #api::parameters::RESERVED]),
-                #message
+            const _: () = #api::parameters::refuse_repeated(
+                &[&[#(#query_names),*], #api::parameters::RESERVED],
+                #before,
+                #after
             );
         }
     }

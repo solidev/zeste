@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{Map, Value};
 use zeste_query::{HopKind, Table, Value as SqlValue};
 
+use super::batches::{batches, set_after, set_late, upsert, written};
 use super::{identity_past, q, table_of};
 use crate::{Db, Error};
 
@@ -21,10 +22,10 @@ pub struct Loaded {
 
 /// One object of a fixture, read: its table, its key, its columns, its
 /// many-to-many lists.
-struct Row<'t> {
-    table: &'t Table,
-    pk: Value,
-    columns: Map<String, Value>,
+pub(super) struct Row<'t> {
+    pub(super) table: &'t Table,
+    pub(super) pk: Value,
+    pub(super) columns: Map<String, Value>,
     links: Vec<(&'static str, &'static str, &'static str, Vec<Value>)>,
 }
 
@@ -45,15 +46,15 @@ pub async fn load(db: &Db, tables: &[Table], objects: &[Value]) -> Result<Loaded
         .collect();
     for (table, late) in order.iter().zip(&late) {
         let mine: Vec<&Row<'_>> = rows.iter().filter(|r| r.table.name == table.name).collect();
-        for row in &mine {
-            upsert(tx.db(), row, late).await?;
+        for batch in batches(&mine, |row| written(row, late)) {
+            upsert(tx.db(), table, &batch).await?;
         }
         loaded.tables.push((table.name, mine.len()));
     }
     for (table, late) in order.iter().zip(&late) {
-        let mine = rows.iter().filter(|r| r.table.name == table.name);
-        for row in mine.filter(|_| !late.is_empty()) {
-            set_late(tx.db(), row, late).await?;
+        let mine: Vec<&Row<'_>> = rows.iter().filter(|r| r.table.name == table.name).collect();
+        for batch in batches(&mine, |row| set_after(row, late)) {
+            set_late(tx.db(), table, &batch).await?;
         }
         identity_past(tx.db(), table.name, table.primary_key, table.columns).await?;
     }
@@ -155,68 +156,6 @@ fn late_keys(table: &Table, from_here: &[&Table]) -> Vec<&'static str> {
         })
         .map(|c| c.name)
         .collect()
-}
-
-/// The row inserted, or updated when its key is there: its columns read
-/// from its JSON by PostgreSQL (`json_populate_record`), the `late` ones
-/// left for later.
-async fn upsert(db: &Db, row: &Row<'_>, late: &[&str]) -> Result<(), Error> {
-    let table = row.table;
-    let columns: Vec<&String> = row
-        .columns
-        .keys()
-        .filter(|c| !late.contains(&c.as_str()))
-        .collect();
-    let list: Vec<String> = columns.iter().map(|c| q(c)).collect();
-    let updates: Vec<String> = list
-        .iter()
-        .filter(|c| **c != q(table.primary_key))
-        .map(|c| format!("{c} = EXCLUDED.{c}"))
-        .collect();
-    let conflict = match (row.pk.is_null(), updates.is_empty()) {
-        (true, _) => String::new(),
-        (false, true) => format!(" ON CONFLICT ({}) DO NOTHING", q(table.primary_key)),
-        (false, false) => format!(
-            " ON CONFLICT ({}) DO UPDATE SET {}",
-            q(table.primary_key),
-            updates.join(", ")
-        ),
-    };
-    let sql = format!(
-        "INSERT INTO {t} ({cols}) SELECT {cols} FROM json_populate_record(CAST(NULL AS {t}), \
-         CAST(CAST($1 AS text) AS json)){conflict}",
-        t = q(table.name),
-        cols = list.join(", ")
-    );
-    let json = Value::Object(row.columns.clone()).to_string();
-    db.execute_sql(&sql, &[SqlValue::Text(json)]).await?;
-    Ok(())
-}
-
-/// The `late` columns of a row whose key is given.
-async fn set_late(db: &Db, row: &Row<'_>, late: &[&str]) -> Result<(), Error> {
-    let given: Vec<&&str> = late
-        .iter()
-        .filter(|c| row.columns.contains_key(**c))
-        .collect();
-    if given.is_empty() || row.pk.is_null() {
-        return Ok(());
-    }
-    let table = row.table;
-    let sets: Vec<String> = given
-        .iter()
-        .map(|c| format!("{} = r.{}", q(c), q(c)))
-        .collect();
-    let sql = format!(
-        "UPDATE {t} SET {sets} FROM json_populate_record(CAST(NULL AS {t}), CAST(CAST($1 AS text) AS json)) \
-         AS r WHERE {t}.{pk} = r.{pk}",
-        t = q(table.name),
-        sets = sets.join(", "),
-        pk = q(table.primary_key)
-    );
-    let json = Value::Object(row.columns.clone()).to_string();
-    db.execute_sql(&sql, &[SqlValue::Text(json)]).await?;
-    Ok(())
 }
 
 /// A many-to-many relation as its link table holds it: the table, its

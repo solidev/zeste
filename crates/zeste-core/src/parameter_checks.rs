@@ -106,7 +106,7 @@
 //! #[resource(model = Tag, path = "tags", out = TagOut, parameters(Paging))]
 //! #[rule(anyone)]
 //! pub struct TagResource;
-//! // error: `TagResource` reads two query parameters of the same name: among its filters, its `parameters(..)`, its behaviours' and zeste's own (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, no_cache, nocache)
+//! // error: `TagResource` reads two query parameters named `page`: among its filters, its `parameters(..)`, its behaviours' and zeste's own (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, no_cache, nocache, and lang with the feature `i18n`)
 //! ```
 //!
 //! A parameter read by name:

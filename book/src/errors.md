@@ -223,11 +223,11 @@ a form ([Nested routes](nested-routes.md)).
 
 | The error says | What to do |
 | --- | --- |
-| the action `top` reads a `#[query]` parameter twice, or under a name zeste reads itself (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, no_cache, nocache): give it another with `#[query(name = "…")]` | rename the parameter in the query string ([Actions](actions.md)) |
+| the action `top` reads the `#[query]` parameter `page` twice, or under a name zeste reads itself (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, no_cache, nocache, and lang with the feature `i18n`): give it another with `#[query(name = "…")]` | rename the parameter in the query string ([Actions](actions.md)) |
 | the query string is the parameter named `params`: name it so (or `_params`) | an action reads the whole query string through a parameter named `params` |
 | `TagResource` reads the parameters `TagParams` without listing them | add `parameters(TagParams)` to `#[resource]` ([Parameters](parameters.md)) |
 | `TagResource` reads the parameters [`SafeDelete`](api:zeste::api::delete::SafeDelete) without listing them | the same, for the parameters a hook or a behaviour reads |
-| `TagResource` reads two query parameters of the same name: among its filters, its `parameters(..)`, its behaviours' and zeste's own (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, no_cache, nocache) | one name, one parameter |
+| `TagResource` reads two query parameters named `page`: among its filters, its `parameters(..)`, its behaviours' and zeste's own (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, no_cache, nocache, and lang with the feature `i18n`) | one name, one parameter |
 | `()` is not this action's object | an argument that is none of `ctx`, `mode`, `params`, `#[query]`, `#[path]`, `#[body]` is a resource's object, its model: a misspelt `mode` is taken for it; a view's action has none |
 | `Plain` is not a resource | `#[actions]` is written on the `impl` block of a resource or a view: derive `Resource` or `View` on the type |
 

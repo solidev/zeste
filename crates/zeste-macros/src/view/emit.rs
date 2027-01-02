@@ -168,19 +168,19 @@ impl ViewDef {
         let declares = listed
             .iter()
             .map(|p| quote!(impl #api::Declares<#p> for #name {}));
-        let names_message = format!(
-            "`{name}` reads two query parameters of the same name: among its `parameters(..)` and \
+        let before = format!("`{name}` reads two query parameters named `");
+        let after = "`: among its `parameters(..)` and \
              zeste's own (page, page_size, limit, offset, cursor, ordering, search, fields, omit, include, format, export, \
-             no_cache, nocache)"
-        );
+             no_cache, nocache, and lang with the feature `i18n`)";
         quote! {
             #(#declares)*
-            const _: () = ::core::assert!(
-                #api::parameters::distinct(&[
+            const _: () = #api::parameters::refuse_repeated(
+                &[
                     #(<#listed as #api::Parameters>::NAMES,)*
                     #api::parameters::RESERVED,
-                ]),
-                #names_message
+                ],
+                #before,
+                #after
             );
         }
     }
