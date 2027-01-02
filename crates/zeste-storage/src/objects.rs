@@ -20,6 +20,7 @@ impl Storage {
 
     /// Stores `bytes` under `key`.
     pub async fn put(&self, key: &str, bytes: &[u8]) -> Result<(), ApiError> {
+        self.say_where();
         self.inner
             .store
             .put(&Self::key(key)?, PutPayload::from(bytes.to_vec()))

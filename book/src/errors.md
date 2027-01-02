@@ -41,6 +41,9 @@ frozen on.
 | a grants table has a key to `Folder`: #[fk(Folder)] on its column | `grants(target = M)`: a foreign key to `M` |
 | a grants table says who holds a grant: a `user_id` or a `group_id` column (or `user = …`, `group = …`) | one of them at least |
 | `DateTime<Utc>` is chrono's: zeste's dates and times are jiff's, write `Timestamp` (zeste::db::jiff::Timestamp) | the same for `NaiveDate` (`Date`), `NaiveDateTime` (`DateTime`), `NaiveTime` (`Time`), in a model, a serializer, an input, a filter, a row or an action's parameters ([Fields](models/fields.md#dates-and-times)) |
+| the table of `ArticleKey` is another crate's (`elsewhere`): it is not in this crate's `schema()` | its own crate creates that table: give the model to the domain, `.elsewhere::<ArticleKey>()` ([Foreign keys](models/foreign-keys.md#elsewhere)) |
+| `Article` does not say that its table is another crate's | `.elsewhere::<M>()` takes a model `#[model(.., elsewhere)]`; a crate's own is listed in `schema()` |
+| `zeste::behaviours::tracking` needs zeste's feature `behaviours`: `zeste = { workspace = true, features = ["behaviours"] }` | the crate's `Cargo.toml` lacks the feature. It may still build in the workspace, where another crate turns it on: `cargo check -p <the crate>` shows it ([Behaviours](behaviours.md)) |
 | a binary column is `Bytes` (zeste::db::types::Bytes), not `Vec<u8>`, which is an array of numbers | a `bytea` column is spelt [`Bytes`](api:zeste::db::types::Bytes) ([Fields](models/fields.md#bytes)) |
 
 ## Keys of another table

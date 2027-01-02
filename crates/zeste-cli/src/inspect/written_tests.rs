@@ -1,6 +1,7 @@
 //! The application's tests an apply writes: `tests/read.rs` reads rows of
 //! every table through its model, `tests/copy.rs` copies them into a schema
-//! migrated from nothing and reads them back. A second apply adds the new
+//! migrated from nothing and reads them back. The models of another
+//! database are only read, by a `tests/read.rs` of their crate. A second apply adds the new
 //! models' lines to the tests written before.
 
 use std::fmt::Write as _;
@@ -8,31 +9,38 @@ use std::path::Path;
 
 use zeste_db::inspect::Inspected;
 
-use super::Plan;
+use super::databases::{DEFAULT, source_variable};
 use super::names::field;
 use crate::Result;
 use crate::add::write_new;
 use crate::project::Project;
 
-/// A test of the application that reads rows of every table through its
-/// model, from `ZESTE_INSPECT_SOURCE`: what a comparison of types cannot
-/// show.
+/// A test of the package in `dir` (the application; the models' crate,
+/// for another database) that reads rows of every table through its model,
+/// from `ZESTE_INSPECT_SOURCE`: what a comparison of types cannot show.
 pub(super) fn write_read_test(
-    project: &Project,
-    plan: &Plan,
-    models: &[(String, String)],
+    dir: &Path,
+    database: &str,
+    models: &[(String, String, String)],
 ) -> Result {
-    let _ = plan;
-    let app = project.app_dir()?;
     let mut text = String::from(include_str!("../../templates/inspect/read-test.rs"));
+    if database != DEFAULT {
+        // Its models are of that database, which is another application's.
+        text = text
+            .replace("ZESTE_INSPECT_SOURCE", &source_variable(database))
+            .replace(
+                "Db::connect(&url).expect(\"database\")",
+                &format!("Db::connect(&url).expect(\"database\").named({database:?}).read_only()"),
+            );
+    }
     let mut lines = String::new();
-    for (krate, model) in models {
+    for (krate, model, _) in models {
         let _ = writeln!(
             lines,
             "    rows += read::<{krate}::{model}>(&db, &mut failures).await;"
         );
     }
-    let path = app.join("tests/read.rs");
+    let path = dir.join("tests/read.rs");
     if path.is_file() {
         // A project that has its test: the new models' lines after the others.
         return extend_test(&path, &lines, models.len(), |source, lines| {
@@ -51,7 +59,7 @@ pub(super) fn write_read_test(
     );
     write_new(&path, &text)?;
     // The test needs tokio.
-    let manifest = app.join("Cargo.toml");
+    let manifest = dir.join("Cargo.toml");
     let mut document: toml_edit::DocumentMut = std::fs::read_to_string(&manifest)?.parse()?;
     if document.get("dev-dependencies").is_none() {
         document["dev-dependencies"] = toml_edit::table();

@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 use zeste_db::inspect::Inspected;
 
-use super::names::field;
+use super::names::{field, module_of};
 use super::types::{cannot, link_of};
 use super::{Plan, TablePlan};
 use crate::add::rust_files;
@@ -18,17 +18,20 @@ use crate::project::Project;
 /// the order they are said.
 pub(super) fn check(plan: &Plan, inspected: &Inspected, project: Option<&Project>) -> Vec<String> {
     let mut errors = tables(plan, inspected);
+    errors.extend(domain_names(plan));
     let mut structs: BTreeMap<(&str, &str), &str> = BTreeMap::new();
     for (table, entry) in &plan.tables {
         errors.extend(entry_errors(plan, inspected, table, entry, &mut structs));
     }
     errors.extend(domains(plan));
+    errors.extend(super::databases::check(plan, inspected));
     errors.extend(objects(plan, inspected));
     if let Some(api) = &plan.api {
         errors.extend(api.check(plan, inspected));
     }
     if let Some(project) = project {
         errors.extend(modelled_elsewhere(plan, project));
+        errors.extend(files_there(plan, project));
     }
     errors
 }
@@ -69,7 +72,23 @@ fn tables(plan: &Plan, inspected: &Inspected) -> Vec<String> {
     errors
 }
 
-/// A table of `[tables]`: its domain's and its model's names, a struct
+/// A domain's name refused: said once, with how many tables have it.
+fn domain_names(plan: &Plan) -> Vec<String> {
+    let mut domains: BTreeMap<&str, usize> = BTreeMap::new();
+    for table in plan.tables.keys() {
+        *domains.entry(plan.domain_of(table)).or_default() += 1;
+    }
+    domains
+        .into_iter()
+        .filter_map(|(domain, tables)| {
+            let refused = check_domain(domain).err()?;
+            let s = if tables == 1 { "" } else { "s" };
+            Some(format!("{refused} (the domain of {tables} table{s})"))
+        })
+        .collect()
+}
+
+/// A table of `[tables]`: its model's name, a struct
 /// named twice in a domain (`structs`, filled as the tables are seen), a
 /// table that cannot be modelled, its `m2m`.
 fn entry_errors<'a>(
@@ -81,9 +100,6 @@ fn entry_errors<'a>(
 ) -> Vec<String> {
     let mut errors = Vec::new();
     let domain = plan.domain_of(table);
-    if let Err(e) = check_domain(domain) {
-        errors.push(format!("{table}: {e}"));
-    }
     if let Err(e) = check_model(&entry.model) {
         errors.push(format!("{table}: {e}"));
     }
@@ -191,7 +207,7 @@ fn objects(plan: &Plan, inspected: &Inspected) -> Vec<String> {
 /// contradiction.
 fn modelled_elsewhere(plan: &Plan, project: &Project) -> Vec<String> {
     let mut errors = Vec::new();
-    for (table, file) in modelled_tables(project) {
+    for (table, file) in modelled_tables(project, plan) {
         if !plan.tables.contains_key(&table) {
             continue;
         }
@@ -206,36 +222,77 @@ fn modelled_elsewhere(plan: &Plan, project: &Project) -> Vec<String> {
     errors
 }
 
-/// The tables the project's models already describe: `table = "…"` in a
-/// `#[model(…)]`.
-pub(super) fn modelled_tables(project: &Project) -> BTreeMap<String, PathBuf> {
+/// The files of the models to write that are there already, without the
+/// table's model: said before anything is written, since a file is never
+/// overwritten.
+fn files_there(plan: &Plan, project: &Project) -> Vec<String> {
+    let have = modelled_tables(project, plan);
+    plan.tables
+        .keys()
+        .filter(|table| !have.contains_key(*table))
+        .filter_map(|table| {
+            let src = project
+                .layer_dir(plan.domain_of(table), "models")
+                .join("src");
+            let file = src.join(format!("{}.rs", module_of(plan, table)));
+            file.exists().then(|| {
+                format!(
+                    "{table}: its model's file, {}, exists without a model of this table: \
+                     rename that file, or give the table another domain",
+                    file.display()
+                )
+            })
+        })
+        .collect()
+}
+
+/// The tables the project's models already describe, in the database the
+/// plan gives each: `table = "…"` in a `#[model(…)]`. The table of that
+/// name in another database (`database = "…"`) is another table.
+pub(super) fn modelled_tables(project: &Project, plan: &Plan) -> BTreeMap<String, PathBuf> {
     let mut out = BTreeMap::new();
     for domain in project.domains() {
         let src = project.layer_dir(&domain, "models").join("src");
         for file in rust_files(&src) {
-            let Ok(text) = std::fs::read_to_string(&file) else {
-                continue;
-            };
-            let Ok(syntax) = syn::parse_file(&text) else {
-                continue;
-            };
-            for item in syntax.items {
-                let syn::Item::Struct(item) = item else {
-                    continue;
-                };
-                for attr in item.attrs.iter().filter(|a| a.path().is_ident("model")) {
-                    let _ = attr.parse_nested_meta(|meta| {
-                        if meta.path.is_ident("table") {
-                            let table: syn::LitStr = meta.value()?.parse()?;
-                            out.insert(table.value(), file.clone());
-                        } else if meta.input.peek(syn::Token![=]) {
-                            let _: syn::Expr = meta.value()?.parse()?;
-                        }
-                        Ok(())
-                    });
+            let text = std::fs::read_to_string(&file).unwrap_or_default();
+            for (table, database) in models_of(&text) {
+                if database == plan.database_of(plan.domain_of(&table)) {
+                    out.insert(table, file.clone());
                 }
             }
         }
+    }
+    out
+}
+
+/// The tables of a file's models, each with its database.
+pub(super) fn models_of(source: &str) -> Vec<(String, String)> {
+    let Ok(syntax) = syn::parse_file(source) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for item in syntax.items {
+        let syn::Item::Struct(item) = item else {
+            continue;
+        };
+        let (mut table, mut database) = (None, super::databases::DEFAULT.to_owned());
+        for attr in item.attrs.iter().filter(|a| a.path().is_ident("model")) {
+            let _ = attr.parse_nested_meta(|meta| {
+                if meta.path.is_ident("table") {
+                    table = Some(meta.value()?.parse::<syn::LitStr>()?.value());
+                } else if meta.path.is_ident("database") {
+                    database = meta.value()?.parse::<syn::LitStr>()?.value();
+                } else if meta.input.peek(syn::Token![=]) {
+                    let _: syn::Expr = meta.value()?.parse()?;
+                } else if meta.input.peek(syn::token::Paren) {
+                    let content;
+                    syn::parenthesized!(content in meta.input);
+                    let _: proc_macro2::TokenStream = content.parse()?;
+                }
+                Ok(())
+            });
+        }
+        out.extend(table.map(|table| (table, database)));
     }
     out
 }

@@ -109,6 +109,10 @@ impl Writing<'_> {
         if key.name != "id" {
             let _ = write!(model, ", pk = {:?}", key.name);
         }
+        let database = self.plan.database_of(self.domain);
+        if database != super::databases::DEFAULT {
+            let _ = write!(model, ", database = {database:?}");
+        }
         if key.manual_key {
             model.push_str(", manual_key");
         }

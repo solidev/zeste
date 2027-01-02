@@ -5,11 +5,13 @@
 //! the tests that read and copy the rows (`written_tests.rs`), the API
 //! (`api.rs`); last, `cargo fmt` on what was written.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use zeste_db::inspect::Inspected;
 
 use super::check::{check, modelled_tables};
+use super::databases::DEFAULT;
 use super::foreign::write_foreign;
 use super::rules::Rules;
 use super::rules::rules_on_kept;
@@ -47,7 +49,7 @@ pub(super) fn apply(args: &InspectArgs, file: &Path, inspected: &Inspected) -> R
         Some(project) => project,
         None => new_project(args)?,
     };
-    let have = modelled_tables(&project);
+    let have = modelled_tables(&project, &plan);
     if !have.is_empty() {
         println!(
             "{} tables of the plan have their model already: kept as they are.",
@@ -110,14 +112,24 @@ fn new_project(args: &InspectArgs) -> Result<Project> {
 /// The tests of the rows (`written_tests.rs`), for the models this apply
 /// wrote.
 fn write_tests(project: &Project, plan: &Plan, inspected: &Inspected, written: &Written) -> Result {
-    let models: Vec<(String, String)> = written
+    let (here, elsewhere): (Vec<_>, Vec<_>) = written
         .models
         .iter()
-        .map(|(krate, model, _)| (krate.clone(), model.clone()))
-        .collect();
-    if !models.is_empty() {
-        write_read_test(project, plan, &models)?;
-        write_copy_test(project, inspected, &written.models)?;
+        .cloned()
+        .partition(|(_, _, table)| plan.is_default(table));
+    if !here.is_empty() {
+        write_read_test(&project.app_dir()?, DEFAULT, &here)?;
+        write_copy_test(project, inspected, &here)?;
+    }
+    // Those of another database: each domain's, in its crate.
+    let mut domains: BTreeMap<&str, Vec<(String, String, String)>> = BTreeMap::new();
+    for model in &elsewhere {
+        let domain = plan.domain_of(&model.2);
+        domains.entry(domain).or_default().push(model.clone());
+    }
+    for (domain, models) in domains {
+        let dir = project.layer_dir(domain, "models");
+        write_read_test(&dir, plan.database_of(domain), &models)?;
     }
     Ok(())
 }
@@ -134,24 +146,7 @@ struct Written {
 
 /// The workspace's `zeste` gets a feature.
 fn enable_feature(project: &Project, feature: &str) -> Result {
-    let manifest = project.root.join("Cargo.toml");
-    let mut document: toml_edit::DocumentMut = std::fs::read_to_string(&manifest)?.parse()?;
-    let zeste = &mut document["workspace"]["dependencies"]["zeste"];
-    let table = zeste
-        .as_inline_table_mut()
-        .ok_or("[workspace.dependencies] zeste is not an inline table")?;
-    let mut features = toml_edit::Array::new();
-    if let Some(existing) = table.get("features").and_then(|f| f.as_array()) {
-        for f in existing {
-            features.push(f.as_str().unwrap_or_default());
-        }
-    }
-    if !features.iter().any(|f| f.as_str() == Some(feature)) {
-        features.push(feature);
-    }
-    table.insert("features", toml_edit::Value::Array(features));
-    table.fmt();
-    std::fs::write(&manifest, document.to_string())?;
+    crate::edit::add_workspace_feature(&project.root.join("Cargo.toml"), "zeste", feature)?;
     println!("  edited Cargo.toml (zeste's feature {feature})");
     Ok(())
 }

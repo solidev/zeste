@@ -66,7 +66,7 @@ fn crate_problems(package: &Value) -> Vec<String> {
         if !dir.join("migrations/embedded.rs").is_file() {
             problems.push(format!(
                 "{name} has no migrations/embedded.rs: it does not compile without it \
-                 (`(&[], \"\")` for a crate without migrations)"
+                 (`zeste check` writes it)"
             ));
         }
         problems.extend(unlisted_models(name, &dir.join("src")));
@@ -121,42 +121,51 @@ fn split(name: &str) -> Option<(&str, &str)> {
 }
 
 /// The models of a crate that its `schema()` does not list: they would
-/// have no table, and no migration.
+/// have no table, and no migration. And those of another crate's table
+/// (`elsewhere`) that its domain is not given: nothing would compare them.
 fn unlisted_models(name: &str, src: &std::path::Path) -> Vec<String> {
-    let Some(listed) = std::fs::read_to_string(src.join("lib.rs"))
-        .ok()
-        .and_then(|lib| edit::schema_models(&lib))
-    else {
+    let lib = std::fs::read_to_string(src.join("lib.rs")).unwrap_or_default();
+    let Some(listed) = edit::schema_models(&lib) else {
         return Vec::new();
     };
-    let mut files = vec![src.to_path_buf()];
-    let mut models = Vec::new();
-    while let Some(path) = files.pop() {
-        if path.is_dir() {
-            files.extend(
-                std::fs::read_dir(&path)
-                    .into_iter()
-                    .flatten()
-                    .flatten()
-                    .map(|e| e.path()),
-            );
-        } else if path.extension().is_some_and(|e| e == "rs") {
-            models.extend(edit::models(
-                &std::fs::read_to_string(&path).unwrap_or_default(),
-            ));
-        }
-    }
-    models.sort();
-    models
+    let given = edit::elsewhere_given(&lib);
+    let sources = sources(src);
+    let models = |find: fn(&str) -> Vec<String>, known: &[String]| -> Vec<String> {
+        let mut models: Vec<String> = sources.iter().flat_map(|text| find(text)).collect();
+        models.retain(|model| !known.contains(model));
+        models.sort();
+        models
+    };
+    let without_table = models(edit::models, &listed).into_iter().map(|model| {
+        format!(
+            "{name}: `{model}` derives Model and is not in schema(): it has no table \
+             (`zeste::schema::Table::of::<{model}>()`)"
+        )
+    });
+    let not_compared = models(edit::elsewhere_models, &given)
         .into_iter()
-        .filter(|model| !listed.contains(model))
         .map(|model| {
             format!(
-                "{name}: `{model}` derives Model and is not in schema(): it has no table \
-                 (`zeste::schema::Table::of::<{model}>()`)"
+                "{name}: `{model}` is another crate's table and is not given to the domain: \
+                 `zeste check` does not compare it (`domain!(..).elsewhere::<{model}>()`)"
             )
-        })
-        .collect()
+        });
+    without_table.chain(not_compared).collect()
+}
+
+/// The text of every Rust file below a folder.
+fn sources(src: &std::path::Path) -> Vec<String> {
+    let mut files = vec![src.to_path_buf()];
+    let mut out = Vec::new();
+    while let Some(path) = files.pop() {
+        if path.is_dir() {
+            let entries = std::fs::read_dir(&path).into_iter().flatten().flatten();
+            files.extend(entries.map(|e| e.path()));
+        } else if path.extension().is_some_and(|e| e == "rs") {
+            out.extend(std::fs::read_to_string(&path));
+        }
+    }
+    out
 }
 
 /// What `app()` does not mount: a models crate not given (its tables never
@@ -181,11 +190,16 @@ fn mount_problems(project: &Project, packages: &[&Value]) -> Result<Vec<String>>
     };
     let mut problems = Vec::new();
     for package in packages {
+        // Out on purpose, said by its manifest.
+        if package["metadata"]["zeste"]["mounted"] == false {
+            continue;
+        }
         let name = package["name"].as_str().unwrap_or_default();
         match split(name) {
             Some((_, "models")) if !models.contains(&ident(name)) => problems.push(format!(
                 "{name} is not in app(): its tables are never migrated \
-                 (`.models({}::migrations())`)",
+                 (`.models({}::migrations())`; out on purpose, `mounted = false` in its \
+                 manifest's [package.metadata.zeste])",
                 ident(name)
             )),
             Some((_, "api")) if !apis.contains(&ident(name)) => problems.push(format!(

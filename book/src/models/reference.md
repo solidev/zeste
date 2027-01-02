@@ -51,6 +51,7 @@ this chapter explain them with examples; the links lead there.
 | `tree = "…"` | the column of the parent: the model is a [tree](trees.md) |
 | `scoped` | no default query: [`Query::new()`](api:zeste::query::Query::new) does not compile ([Scopes](scopes.md)) |
 | `database = "…"` | the database the table is in, by the name the application gives it |
+| `elsewhere` | the table is another crate's, which this one cannot name: not in `schema()`, given to the domain with `.elsewhere::<M>()`, compared by `zeste check` ([Foreign keys](foreign-keys.md#elsewhere)) |
 | `behaviours(A, B)` | what every write of the model runs on its statement |
 | `hooks(A, B)` | what every write of an object runs after it (or before a deletion), in this order |
 | `grants(target = M, levels = L, ..)` | the model is a table of grants on `M`'s objects: `M::granted(user, level)`; `key = …`, `user = …`, `group = …` name its columns when they are not found; `inherits(parent = P, by = column, [A, B] => C, ..)`; `down`, `down(cut = column, keeps = [A])`: the grants walk `M`'s tree ([Per object](../permissions-objects.md#down-a-tree)) |
@@ -106,7 +107,7 @@ this chapter explain them with examples; the links lead there.
 | `Target` (first) | the model the key points to; the field is its typed key (`StationId`) or a raw one ([Foreign keys](foreign-keys.md#typed-and-raw-keys)) |
 | `name = relation` | the relation's name, when it is not the field without `_id` |
 | `reverse = relation` | the relation the target gets back, as a trait to import ([Relations](relations.md#on-the-key-reverse--)) |
-| `on_delete = …` | `cascade`, `set_null` or `restrict`; without it, the deletion is refused while the row points to it |
+| `on_delete = …` | `cascade`, `set_null` or `restrict`; `no_action`, or without it, the deletion is refused while the row points to it |
 | `in_code` | the rule is applied by zeste's deletions, not by the database |
 | `deferred` | the key is checked at commit (`DEFERRABLE INITIALLY DEFERRED`) |
 | `unindexed` | no index for the key |

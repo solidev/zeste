@@ -258,14 +258,7 @@ async fn files_in_s3(t: Test) {
         return;
     };
     let db = t.db.clone();
-    // SAFETY: set before the store reads them, in this test only.
-    unsafe {
-        std::env::set_var("AWS_ENDPOINT", &endpoint);
-        std::env::set_var("AWS_ALLOW_HTTP", "true");
-        std::env::set_var("AWS_ACCESS_KEY_ID", "zeste");
-        std::env::set_var("AWS_SECRET_ACCESS_KEY", "zestezeste");
-        std::env::set_var("AWS_REGION", "us-east-1");
-    }
+    s3_variables(&endpoint);
     let prefix = format!("run-{}", std::process::id());
     let storage = zeste::storage::Storage::s3("zeste-test", &prefix).unwrap();
     let app = sample::bare_app().with(storage);
@@ -298,6 +291,45 @@ async fn files_in_s3(t: Test) {
     );
     for key in keys {
         storage.delete(&key).await.unwrap();
+    }
+}
+
+/// A new bucket is made once; run again, it is found.
+#[tokio::test]
+async fn a_bucket_made() {
+    let Ok(endpoint) = std::env::var("ZESTE_TEST_S3_URL") else {
+        return;
+    };
+    s3_variables(&endpoint);
+    let name = format!("zeste-init-{}", std::process::id());
+    let storage = zeste::storage::Storage::s3(&name, "files").unwrap();
+    assert!(storage.put("a.txt", b"a").await.is_err());
+    use zeste::storage::Place;
+    assert_eq!(storage.init().await, Ok(Place::BucketMade(name.clone())));
+    assert_eq!(storage.init().await, Ok(Place::Bucket(name.clone())));
+    storage.put("a.txt", b"a").await.unwrap();
+    assert_eq!(storage.init().await, Ok(Place::Bucket(name)));
+    storage.delete("a.txt").await.unwrap();
+
+    // A name S3 refuses: the server's reason, not "there already".
+    let refused = zeste::storage::Storage::s3("No_Such!Name", "").unwrap();
+    let refused = refused.init().await.unwrap_err();
+    assert!(
+        refused.starts_with("making the bucket `No_Such!Name`: the server answered 4"),
+        "{refused}"
+    );
+}
+
+/// The variables of the test server.
+fn s3_variables(endpoint: &str) {
+    // SAFETY: the same values in every test that sets them, before the
+    // store reads them.
+    unsafe {
+        std::env::set_var("AWS_ENDPOINT", endpoint);
+        std::env::set_var("AWS_ALLOW_HTTP", "true");
+        std::env::set_var("AWS_ACCESS_KEY_ID", "zeste");
+        std::env::set_var("AWS_SECRET_ACCESS_KEY", "zestezeste");
+        std::env::set_var("AWS_REGION", "us-east-1");
     }
 }
 

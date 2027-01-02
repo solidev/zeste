@@ -72,7 +72,9 @@ pub use test::{__pinned, __run, __schema, CommandBuilder, Queries, Test, User, U
 
 use zeste_api::Application;
 use zeste_db::Db;
-use zeste_db::migrations::{NoRename, clashes, pending_changes, stale_indexes, unmigrated};
+use zeste_db::migrations::{
+    NoRename, clashes, misplaced, pending_changes, stale_indexes, unmigrated,
+};
 
 pub use zeste_db::testing::{DATABASE_URL, SKIP_DATABASE};
 
@@ -87,6 +89,7 @@ pub fn problems(app: &Application) -> Vec<String> {
             .map(ToString::to_string)
             .collect();
     problems.extend(clashes(domains));
+    problems.extend(misplaced(domains));
     problems.extend(app.missing_extensions());
     problems.extend(app.option_problems());
     problems.extend(app.route_problems());

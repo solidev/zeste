@@ -162,6 +162,9 @@ impl Plan {
 const DOMAINS_COMMENT: &str = "# A domain per prefix of the tables' names: change a name, or give two\n\
      # prefixes the same domain.\n";
 
+const DATABASES_COMMENT: &str = "\n# The domains whose tables are in another database than the application's\n\
+     # default one: domain = \"its name\". Only read: never migrated, no API.\n";
+
 const EXTENSIONS_COMMENT: &str = "\n# The extensions the tables need, with the domains whose first migration\n\
      # creates them.\n";
 

@@ -6,7 +6,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
-use super::{DOMAINS_COMMENT, EXTENSIONS_COMMENT, OBJECTS_COMMENT, SKIP_COMMENT, TABLES_COMMENT};
+use super::{
+    DATABASES_COMMENT, DOMAINS_COMMENT, EXTENSIONS_COMMENT, OBJECTS_COMMENT, SKIP_COMMENT,
+    TABLES_COMMENT,
+};
 use crate::Result;
 use crate::inspect::api::ApiPlan;
 use crate::inspect::text::{key, quoted};
@@ -50,6 +53,11 @@ impl Plan {
         out.push_str("[domains]\n");
         for (prefix, domain) in &self.domains {
             let _ = writeln!(out, "{} = {}", key(prefix), quoted(domain));
+        }
+        out.push_str(DATABASES_COMMENT);
+        out.push_str("[databases]\n");
+        for (domain, database) in &self.databases {
+            let _ = writeln!(out, "{} = {}", key(domain), quoted(database));
         }
         out.push_str(EXTENSIONS_COMMENT);
         out.push_str("[extensions]\n");
@@ -108,6 +116,9 @@ impl Plan {
         let mut plan = Plan::default();
         if let Some(domains) = section(&document, "domains")? {
             plan.domains = texts(domains)?;
+        }
+        if let Some(databases) = section(&document, "databases")? {
+            plan.databases = texts(databases)?;
         }
         if let Some(extensions) = section(&document, "extensions")? {
             for (name, domains) in extensions.iter() {

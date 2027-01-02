@@ -101,6 +101,53 @@ fn site() -> Pages<Lang> {
   says another (`""` puts a language at the root, for a site whose
   master is elsewhere).
 
+### When every language has a prefix {#root}
+
+```rust
+// crates/zeste/tests/pages_root.rs
+fn site() -> Pages<Lang> {
+    pages().prefix(Lang::Fr, "/fr")
+}
+```
+
+No page is at `/` then: zeste sends each visitor from there to the home
+(the page of path `""`) of their language, with a 302:
+
+1. the one they chose on the site ([below](#menu));
+2. the user's, when they are signed in and the application has a
+   [`user_language`](api:zeste::Application::user_language);
+3. the browser's (`Accept-Language`);
+4. the master: what a search engine gets, as most send no header.
+
+A language without a home is passed over. Only `/` does this: the URL of
+any other page says its language, whoever asks. The answer is never kept
+by a shared cache. A route of the application at `/` comes first, for a
+rule of your own; without any home, `zeste check` warns that nothing
+answers `/`.
+
+### A language menu {#menu}
+
+```html
+<a href="{{ page.switch_url(lang) }}" rel="nofollow">Français</a>
+```
+
+[`switch_url`](api:zeste::pages::PageCall::switch_url) is this page in
+another language. When `/` sends to a language, following the link is a
+choice that `/` remembers: the URL ends with `?set-lang`
+(`/fr/i/talc?set-lang`), zeste answers a cookie (`zeste_lang`, for a
+year) and sends to the page itself. It works without JavaScript, and a
+kept page never carries a cookie. On a site with a language at the root,
+`switch_url` is the page's plain URL.
+
+- For a page with a slug per language, add `?set-lang` to the URL you
+  write with `url_in`.
+- On an error page, it is the home in that language.
+- The `hreflang` links stay the plain URLs of `alternates()`.
+
+> **Behind a cache.** The browser sends the cookie with every page. Some
+> caches, Varnish by default, keep nothing for a request that has one:
+> have it ignore `zeste_lang` but for `/`.
+
 ## In the handler {#handler}
 
 ```rust
@@ -124,7 +171,8 @@ async fn ingredient(page: PageCall<Lang>) -> Result<Html, PageError> {
 | --- | --- |
 | `page.lang()` | the page's language (`Lang::En`); `.code()` is `"en"` (the template's `<html lang>`) |
 | `page.url("home", &[])` | a page's URL **in this page's language** (`/en`) |
-| `page.url_in(Lang::Fr, "ingredient", &[("slug", &"talc")])` | in another language (a language menu) |
+| `page.url_in(Lang::Fr, "ingredient", &[("slug", &"talc")])` | in another language |
+| `page.switch_url(Lang::Fr)` | this page in another language, for a [language menu](#menu) |
 | `page.alternates()` | `(code, URL)` of this page in every language, its segments as they are |
 | `page.ctx.langs::<Lang>()` | the page's language, then the master: what translated fields read |
 

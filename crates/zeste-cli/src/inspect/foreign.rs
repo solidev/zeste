@@ -73,7 +73,13 @@ pub(super) fn write_foreign(
     // table of `[skip]` with a model of its own). Neither is foreign; both
     // are where deletions start, so the tables pointing at either are
     // found.
-    let modelled: BTreeSet<String> = plan.tables.keys().chain(have.keys()).cloned().collect();
+    // Not those of another database: the application deletes nothing there.
+    let default = |table: &&String| plan.is_default(table);
+    if !plan.tables.is_empty() && !plan.tables.keys().any(|table| default(&table)) {
+        return Ok(());
+    }
+    let tables = plan.tables.keys().chain(have.keys());
+    let modelled: BTreeSet<String> = tables.filter(default).cloned().collect();
     let (tables, cannot) = closure(&inspected.state, &modelled, &plan.rules);
     for why in &cannot {
         println!("  note: {why}");

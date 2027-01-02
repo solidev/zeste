@@ -11,7 +11,7 @@ impl<L: SiteLanguage> Pages<L> {
     /// Each page in each language: its method, its path as the site
     /// writes it, its name and how it is kept.
     pub(super) fn listed(&self) -> Vec<ListedRoute> {
-        let mut out = Vec::new();
+        let mut out: Vec<ListedRoute> = self.root_listed().into_iter().collect();
         for page in &self.pages {
             for (at, written) in page.paths.iter().enumerate() {
                 let Some(written) = written else { continue };

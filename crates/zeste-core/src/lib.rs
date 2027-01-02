@@ -188,6 +188,9 @@ pub use zeste_db::migrations;
 
 #[cfg(feature = "behaviours")]
 pub mod behaviours;
+#[cfg(not(feature = "behaviours"))]
+#[path = "behaviours_off.rs"]
+pub mod behaviours;
 #[cfg(feature = "cli")]
 pub mod cli;
 #[cfg(feature = "xlsx")]

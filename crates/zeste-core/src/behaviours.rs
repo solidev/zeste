@@ -52,6 +52,7 @@
 //! A resource whose model lacks a behaviour's columns does not compile:
 //!
 //! ```compile_fail
+//! # // features: behaviours
 //! use zeste::behaviours::Flags;
 //! use zeste::prelude::*;
 //! use zeste::{Resource, Serializer};
@@ -93,39 +94,13 @@ use crate::query::{Insert, Model, Prefix, Update};
 
 mod compiled;
 mod flagging;
+mod groups;
 
 pub use compiled::{Compile, Compiled};
 #[cfg(feature = "markdown")]
 pub use compiled::{Content, Markdown};
 pub use flagging::{AllFlags, Flags, FlagsParams, HiddenFlags};
-
-// `created` and `updated`, for [`Tracking`]. (`#[with_fields(zeste::behaviours::tracking)]`)
-crate::field_group!(
-    pub tracking {
-        #[column(db_default = "now()")]
-        pub created: ::zeste::db::jiff::Timestamp,
-        #[column(db_default = "now()")]
-        pub updated: ::zeste::db::jiff::Timestamp,
-    }
-);
-
-// `flags`, for [`Flags`]. (`#[with_fields(zeste::behaviours::flags)]`)
-crate::field_group!(
-    pub flags {
-        #[column(max_length = 30, db_default = "'{}'")]
-        pub flags: Vec<String>,
-    }
-);
-
-// `content_src` and `content_html`, for [`Content`]. (`#[with_fields(zeste::behaviours::content)]`)
-crate::field_group!(
-    pub content {
-        #[column(db_default = "''")]
-        pub content_src: String,
-        #[column(db_default = "''")]
-        pub content_html: String,
-    }
-);
+pub use groups::{content, flags, tracking};
 
 /// `created` and `updated`, set by the writes.
 pub struct Tracking;

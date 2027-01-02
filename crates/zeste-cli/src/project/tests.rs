@@ -30,3 +30,47 @@ fn relative_paths() {
         PathBuf::from("../a-models")
     );
 }
+
+/// A models crate that calls `domain!` without its index gets it, with the
+/// migrations its folder has; another crate is left alone.
+#[test]
+fn missing_indexes_are_written() {
+    let root = std::env::temp_dir().join(format!("zeste-indexes-{}", std::process::id()));
+    let project = Project {
+        root: root.clone(),
+        app: "app".into(),
+        crates: root.join("crates"),
+    };
+    for (domain, lib) in [
+        ("shop", "zeste::migrations::domain!(\"shop\", schema())"),
+        (
+            "library",
+            "zeste::migrations::domain!(\"library\", schema())",
+        ),
+        ("plain", "pub struct Plain;"),
+    ] {
+        let dir = project.layer_dir(domain, "models");
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::write(dir.join("Cargo.toml"), "").unwrap();
+        std::fs::write(dir.join("src/lib.rs"), lib).unwrap();
+    }
+    let library = project.layer_dir("library", "models").join("migrations");
+    std::fs::create_dir_all(&library).unwrap();
+    std::fs::write(library.join("0001_initial.sql"), "SELECT 1;\n").unwrap();
+
+    let index = |domain: &str| format!("crates/{domain}/{domain}-models/migrations/embedded.rs");
+    let written = project.write_missing_indexes().unwrap();
+    assert_eq!(
+        written,
+        [index("library"), index("shop")].map(PathBuf::from)
+    );
+    let text = |domain: &str| std::fs::read_to_string(root.join(index(domain))).unwrap();
+    assert!(
+        text("library").contains("0001_initial"),
+        "{}",
+        text("library")
+    );
+    assert_eq!(text("shop"), crate::templates::EMPTY_INDEX);
+    assert!(project.write_missing_indexes().unwrap().is_empty());
+    std::fs::remove_dir_all(&root).unwrap();
+}

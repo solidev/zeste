@@ -177,3 +177,21 @@ headline!(Typed);
 /// `#[search(Model::search(), stored("french"))]` checks.
 #[doc(hidden)]
 pub fn stored_column<V: TsVectorType, N>(_: &Path<V, N>) {}
+
+/// A type held in a text column, which the search modes but `stored` read:
+/// `String`, a file's key, a text key, an enum of choices
+/// (`#[derive(TextChoices)]` writes it).
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` is not a text: `#[search(..)]` looks into a text column",
+    label = "`?search=` compares a text, and this column is not one",
+    note = "search it as text with `Model::column().expr().wrap::<String>(\"CAST({{}} AS text)\")`, or filter on it: a `#[derive(FilterSet)]`"
+)]
+pub trait SearchedText {}
+
+impl SearchedText for String {}
+
+/// A search field's expression, its type checked.
+#[doc(hidden)]
+pub fn searched<T: SearchedText, N>(field: Typed<T, N>) -> Typed<String> {
+    Typed::new(field.into_expr())
+}

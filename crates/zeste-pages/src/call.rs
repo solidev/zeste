@@ -127,6 +127,30 @@ impl<L: SiteLanguage> PageCall<L> {
         })
     }
 
+    /// This page in `lang`, for the link of a language menu: following it
+    /// is a choice. On a site whose languages all have a prefix, the URL
+    /// ends with `?set-lang`: zeste keeps the language in a cookie, which
+    /// `/` reads ([`Pages::prefix`]), and sends to the page. Elsewhere, the
+    /// page's URL.
+    ///
+    /// The language's home for a page that has no URL there (an error
+    /// page). A page whose segments are translated (a slug per language)
+    /// adds `?set-lang` to its own [`url_in`](PageCall::url_in). The
+    /// `hreflang` links are [`alternates`](PageCall::alternates).
+    pub fn switch_url(&self, lang: L) -> String {
+        let segments: Vec<(&str, String)> = self
+            .segments
+            .iter()
+            .map(|(n, v)| (n.as_str(), v.clone()))
+            .collect();
+        let url = self.site.url(lang, self.name, &segments);
+        let url = url.unwrap_or_else(|| self.site.home(lang));
+        match self.site.sends_from_root() {
+            true => format!("{url}?{}", super::site::CHOOSES),
+            false => url,
+        }
+    }
+
     /// `path` (`/en/ingredient/talc`, what [`url`](PageCall::url) writes)
     /// as an absolute URL: the site's origin ([`Pages::origin`]), else
     /// the request's host.

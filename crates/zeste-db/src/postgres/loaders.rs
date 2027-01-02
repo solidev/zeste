@@ -196,7 +196,7 @@ impl Db {
 
     /// Links `from` to `to` through the m2m relation `hop` (Django's
     /// `.add()`): a row of its link table, unless it is there. Answers
-    /// whether one was added.
+    /// whether one was added. Runs no hook of either model.
     pub fn link<A: Keyed, B: Keyed>(
         &self,
         hop: &'static Link<A, B>,

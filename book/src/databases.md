@@ -113,7 +113,7 @@ let db = ctx.primary()?;
 `ctx.primary()` gives the primary of the default database, whatever the
 request does.
 
-## Several databases
+## Several databases {#several-databases}
 
 A model says which database its table is in. Without it, the table is in
 the database named `default`:
@@ -166,6 +166,9 @@ given only its default database:
 ```
 
 A domain whose models are in two databases is refused by `zeste check`.
+
+`zeste inspect` writes the models of such a database from its tables
+([Another database](inspect.md#another-database)).
 
 > **Coming from Django:** there is no `.using("stats")` on a query. The
 > model knows its database, so the query cannot go to the wrong one; you

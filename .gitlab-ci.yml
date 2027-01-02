@@ -19,6 +19,9 @@ stages:
 
 variables:
   CARGO_HOME: "$CI_PROJECT_DIR/.cargo"
+  # A runner is often a shared machine: rustc on every core, and two
+  # pipelines at once, have run one out of memory.
+  CARGO_BUILD_JOBS: "8"
   # The book's tools, from their GitHub releases, each checked against the
   # sha256 GitHub gives its file. contributing.md names the same versions.
   MDBOOK_VERSION: "0.5.4"
@@ -43,6 +46,9 @@ variables:
 # PostgreSQL without its database fails: nothing here is
 # skipped by a variable left out.
 test:
+  # One build at a time in a project; a newer push stops the older run.
+  resource_group: build
+  interruptible: true
   stage: test
   image: rust:1.98-bookworm
   services:

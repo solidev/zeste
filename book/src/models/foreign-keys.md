@@ -119,7 +119,7 @@ as in Django:
 | `cascade` | this row is deleted too | `ON DELETE CASCADE` | `CASCADE` |
 | `set_null` | this row's key becomes `NULL` | `ON DELETE SET NULL` | `SET_NULL` |
 | `restrict` | the deletion is refused | `ON DELETE RESTRICT` | `PROTECT` |
-| *(none)* | the deletion is refused while this row points to it | *(no clause)* | `DO_NOTHING` with a real constraint |
+| *(none)*, or `no_action` | the deletion is refused while this row points to it | *(no clause)* | `DO_NOTHING` with a real constraint |
 
 Choose by asking what the row *is* without its target:
 
@@ -189,7 +189,8 @@ whose target is never deleted, on a large table where the index costs.
 
 A unique key (`#[column(unique)]`, a one-to-one) has the index of its
 unique constraint, and gets no other, as Django does for a
-`OneToOneField`.
+`OneToOneField`. A database may have both all the same: name the key's
+own (`index = "…"`), as `zeste inspect` does, and the model has it.
 
 ## Rules kept in code: `in_code`
 
@@ -369,13 +370,46 @@ $ zeste check
 Where the key is also used with its right type, in a serializer or a
 query, the compiler stops first: the two types differ.
 
+### Reading that table {#elsewhere}
+
+A crate that holds a key to a table it cannot name cannot query it: a
+query needs a model. When it must (which of these articles still exist?),
+write a model of the table with the columns you need, often the key alone,
+and say that the table is another crate's, `elsewhere`:
+
+```rust
+/// The articles' keys: their crate depends on this one.
+#[derive(Debug, Clone, Model)]
+#[model(table = "article_article", elsewhere)]
+pub(crate) struct ArticleKey {
+    pub id: ArticleKeyId,
+}
+```
+
+`ArticleKeyId` is the articles' key, the same type as
+`zeste::table_key!("article_article")`. The model is not in `schema()`
+(the compiler refuses it there: the table would be created twice). You
+give it to the crate's domain instead:
+
+```rust
+pub fn migrations() -> zeste::migrations::Domain {
+    zeste::migrations::domain!("tag", schema()).elsewhere::<links::ArticleKey>()
+}
+```
+
+So `zeste check` compares it with the model that has the table: the table
+is there, in the same database, with each of these columns, of the same
+type, and an `Option` where it can be null. When the articles' crate
+changes, the difference is reported, not met by a query. `zeste doctor`
+reports a model `elsewhere` that is not given to the domain.
+
 ## Summary
 
 | Key | What it does |
 | --- | --- |
 | `Target` (first) | the model the key points to; the field is its key (`TrainId`, or a raw `i64`) |
 | `name = relation` | the relation's name, when it is not the field without `_id` |
-| `on_delete = cascade \| set_null \| restrict` | what a deletion of the target does to this row |
+| `on_delete = cascade \| set_null \| restrict \| no_action` | what a deletion of the target does to this row |
 | `reverse = relation` | the relation the target gets back ([Reverse relations](relations.md)) |
 | `deferred` | checked at commit: `DEFERRABLE INITIALLY DEFERRED` |
 | `unindexed` | no index |

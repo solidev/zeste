@@ -34,8 +34,11 @@ mod tests;
 pub use chain::{chain_args, chain_insert};
 pub use insert::{add_derive, insert_before_fn, mod_insert, vec_insert};
 pub use lines::{after_last, below_doc, module_insert};
-pub use manifest::{add_path_dependency, add_workspace_dependency, copy_dependency, manifest};
-pub use models::{has_model, models, schema_models};
+pub use manifest::{
+    add_path_dependency, add_workspace_dependency, add_workspace_feature, copy_dependency,
+    manifest, share_dependency,
+};
+pub use models::{elsewhere_given, elsewhere_models, has_model, models, schema_models};
 pub use read::{behaviour_columns, declared_types, imports, struct_fields, type_roots};
 
 /// Why a list could not be edited: said to the user with the line to add.

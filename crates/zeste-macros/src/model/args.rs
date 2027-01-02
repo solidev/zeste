@@ -133,6 +133,10 @@ pub(super) fn parse_model_args(input: &DeriveInput) -> Result<ModelArgs> {
                 args.manual_key = true;
                 return Ok(());
             }
+            if meta.path.is_ident("elsewhere") {
+                args.elsewhere = true;
+                return Ok(());
+            }
             if meta.path.is_ident("behaviours") {
                 let content;
                 syn::parenthesized!(content in meta.input);
@@ -170,7 +174,7 @@ pub(super) fn parse_model_args(input: &DeriveInput) -> Result<ModelArgs> {
             } else {
                 return Err(meta.error(
                     "unknown key: expected `table`, `pk`, `tree`, `database`, `scoped`, \
-                     `manual_key`, `key_name`, `prefix`, `key`, `behaviours`, `hooks` or \
+                     `manual_key`, `elsewhere`, `key_name`, `prefix`, `key`, `behaviours`, `hooks` or \
                      `grants(..)`",
                 ));
             };

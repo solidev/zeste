@@ -20,6 +20,7 @@ impl Storage {
     /// cannot name a file not yet read). An error of the pieces (a body
     /// past its limit: its `413`) leaves nothing stored.
     pub async fn put_stream(&self, key: &str, mut pieces: Pieces) -> Result<Saved, ApiError> {
+        self.say_where();
         let failed = |e: object_store::Error| ApiError::Internal(format!("storing {key}: {e}"));
         let upload = self
             .inner

@@ -18,9 +18,11 @@
 //! there updated, the identities set past the keys loaded.
 
 mod dump;
+mod identity;
 mod load;
 
 pub use dump::dump;
+pub(crate) use identity::identity_past;
 pub use load::{Loaded, load};
 
 use zeste_query::Table;

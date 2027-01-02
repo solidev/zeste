@@ -12,6 +12,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SOURCE: &str = "zeste_cli_inspect";
+/// An old application's database, read beside the application's own.
+const OLD: &str = "zeste_cli_inspect_old";
 
 fn checkout() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -266,4 +268,50 @@ async fn a_database_to_a_project_and_back() {
         copied.contains("rows created, changed and deleted through 21 resources"),
         "{copied}"
     );
+
+    // 8. Another database, beside the application's own.
+    another_database(&url, &project).await;
+}
+
+/// The models of an old application's database, in the project: read by
+/// name, never migrated, without an API; a table named as one of the
+/// application's is another table.
+async fn another_database(url: &str, project: &Path) {
+    let db = zeste_db::Db::connect_fresh_schema(url, OLD)
+        .await
+        .expect("a schema of its own");
+    db.batch_execute(
+        "CREATE TABLE old_article (id bigserial PRIMARY KEY, title text NOT NULL);
+         CREATE TABLE fleet_train (id bigserial PRIMARY KEY, name text NOT NULL,
+             article_id bigint REFERENCES old_article (id));
+         INSERT INTO old_article (title) VALUES ('one'), ('two');
+         INSERT INTO fleet_train (name, article_id) VALUES ('three', 1);",
+    )
+    .await
+    .unwrap();
+    let source = in_schema(url, OLD);
+    let plan = run(zeste(project).args(["inspect", &source, "--schema", OLD]))
+        .replace("\"fleet\"", "\"old\"")
+        .replace("[databases]\n", "[databases]\nold = \"old-site\"\n");
+    std::fs::write(project.join("old.toml"), &plan).unwrap();
+    let app_lib = project.join("app/src/lib.rs");
+    let before = std::fs::read_to_string(&app_lib).unwrap();
+    run(zeste(project).args(["inspect", &source, "--schema", OLD, "--apply", "old.toml"]));
+    assert_eq!(std::fs::read_to_string(&app_lib).unwrap(), before);
+    let krate = project.join("crates/old/old-models");
+    let train = std::fs::read_to_string(krate.join("src/train.rs")).unwrap();
+    assert!(
+        train.contains("#[model(table = \"fleet_train\", database = \"old-site\""),
+        "{train}"
+    );
+    assert!(!project.join("crates/old/old-api").exists());
+
+    assert!(run(zeste(project).arg("doctor")).contains("Nothing to report."));
+    assert!(run(zeste(project).arg("check")).contains("Every model has its migration."));
+    let read = run(Command::new(env!("CARGO"))
+        .args(["test", "-q", "-p", "old-models", "--", "--nocapture"])
+        .current_dir(project)
+        .env("CARGO_TARGET_DIR", checkout().join("target/e2e"))
+        .env("ZESTE_INSPECT_SOURCE_OLD_SITE", &source));
+    assert!(read.contains("3 rows read from 2 tables"), "{read}");
 }

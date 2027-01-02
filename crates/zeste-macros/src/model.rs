@@ -131,6 +131,8 @@ struct ModelArgs {
     scoped: bool,
     /// The inserts give the key: no identity.
     manual_key: bool,
+    /// The table is another crate's: not in `schema()`.
+    elsewhere: bool,
     /// The name of the primary key's constraint.
     key_name: Option<LitStr>,
     /// `behaviours(Tracking, Content)`: what the model's writes run.

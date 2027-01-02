@@ -1,11 +1,13 @@
 //! Resized copies of images, made when first asked for, then kept.
 //!
 //! This file holds [`Sizes`] and the types of a copy asked for (`Asked`,
-//! `Operation`, `Kind`), read by both children: `name.rs` reads a copy's
-//! name, `make.rs` makes the copy.
+//! `Operation`, `Kind`), read by the children: `name.rs` reads a copy's
+//! name, `make.rs` makes the copy, `offered.rs` names those of a page's
+//! `srcset`.
 
 mod make;
 mod name;
+mod offered;
 #[cfg(test)]
 mod tests;
 
@@ -201,6 +203,10 @@ impl Sizes {
 impl zeste_storage::Copies for Sizes {
     fn alongside(&self) -> Option<&'static str> {
         self.copies_alongside().then_some(COPIES)
+    }
+
+    fn offered(&self, key: &str, width: u32) -> Vec<(u32, String)> {
+        self.offered_of(key, width)
     }
 
     fn copy<'a>(

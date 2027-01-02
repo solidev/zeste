@@ -165,6 +165,8 @@ impl<'de> Deserialize<'de> for File {
 /// A bulk write sends an array of files as their keys' text.
 impl zeste_query::ArrayText for File {}
 
+impl zeste_query::text_search::SearchedText for File {}
+
 impl ToValue for File {
     fn to_value(self) -> Value {
         Value::Text(self.0)

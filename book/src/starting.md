@@ -105,7 +105,7 @@ zeste migrate              # creates the tables
 zeste serve                # http://127.0.0.1:8080
 ```
 
-`docker-compose.yml` starts a PostgreSQL 17 on port 5432, with a user, a
+`docker-compose.yml` starts a PostgreSQL 18 on port 5432, with a user, a
 password and a database named after the project. Its data is kept in
 memory: it is lost when the container stops. If a PostgreSQL already
 runs on port 5432 on your machine, change the port in
@@ -498,11 +498,16 @@ so it is fast. It reports:
   a `shared`, `ops` or `api` crate, a `shared` crate on an `ops` crate,
   and so on;
 - a models crate that `app()` does not list (its tables would never be
-  migrated), and an api crate that `app()` does not mount;
+  migrated), and an api crate that `app()` does not mount; one that is
+  out on purpose says it in its manifest, `mounted = false` below
+  `[package.metadata.zeste]`;
 - a models crate without its `migrations/embedded.rs` (it does not
-  compile without it);
+  compile without it; `zeste make` or `zeste check` writes it);
 - a struct that derives [`Model`](api:derive@zeste::Model) and that its crate's `schema()` does not
   list (`Table::of::<…>()`): it would have no table, and no migration;
+- a model of another crate's table
+  ([`elsewhere`](models/foreign-keys.md#elsewhere)) that the crate's
+  domain is not given: nothing would compare it with that table;
 - a `zeste` tool and a zeste library of different versions.
 
 It prints `Nothing to report.` and succeeds when all is well, and fails

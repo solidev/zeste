@@ -38,7 +38,7 @@ fn the_struct() {
                 id: i64,
             }
         )),
-        "unknown key: expected `table`, `pk`, `tree`, `database`, `scoped`, `manual_key`, `key_name`, `prefix`, `key`, `behaviours`, `hooks` or `grants(..)`",
+        "unknown key: expected `table`, `pk`, `tree`, `database`, `scoped`, `manual_key`, `elsewhere`, `key_name`, `prefix`, `key`, `behaviours`, `hooks` or `grants(..)`",
     );
     says(
         expand(parse_quote!(
@@ -94,7 +94,7 @@ fn fields() {
                 author_id: i64,
             }
         )),
-        "unknown action `forget`: expected cascade, set_null or restrict",
+        "unknown action `forget`: expected cascade, set_null, restrict or no_action",
     );
     says(
         expand(parse_quote!(

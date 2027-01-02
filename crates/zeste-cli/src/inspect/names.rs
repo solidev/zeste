@@ -5,6 +5,8 @@
 //! Read by the plan (`plan.rs`) when it proposes, by the checks of an apply
 //! and by what writes the models and their resources.
 
+use super::Plan;
+
 /// The prefix of a table: what comes before its first `_` (a leading `_`
 /// is part of it), and the rest.
 pub fn prefix(table: &str) -> (&str, &str) {
@@ -82,4 +84,20 @@ pub(super) fn module_name(rest: &str) -> String {
         out.push('_');
     }
     out
+}
+
+/// The file (or the folder, for a resource) of a table of the plan: its
+/// name after its prefix, or its whole name when another table of its
+/// domain would have the same (`bank_source` and `newsfeed_source`, both
+/// `source`).
+pub(super) fn module_of(plan: &Plan, table: &str) -> String {
+    let short = module_name(prefix(table).1);
+    let domain = plan.domain_of(table);
+    let shared = plan.tables.keys().any(|other| {
+        other != table && plan.domain_of(other) == domain && module_name(prefix(other).1) == short
+    });
+    match shared {
+        true => module_name(table),
+        false => short,
+    }
 }

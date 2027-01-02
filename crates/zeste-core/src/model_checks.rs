@@ -812,3 +812,35 @@
 //! }
 //! // error: `spatial_index` is for a geographic column (`sql = "geography(…)"` or `geometry(…)`): `code` is `character varying(10)`
 //! ```
+//!
+//! A model of another crate's table (`elsewhere`), listed in `schema()`:
+//! its migrations would create the table twice.
+//!
+//! ```compile_fail
+//! # use zeste::prelude::*;
+//! use zeste::schema::Table;
+//! #[derive(Debug, Clone, Model)]
+//! #[model(table = "t_article", elsewhere)]
+//! pub struct ArticleKey {
+//!     pub id: ArticleKeyId,
+//! }
+//! pub fn schema() -> Vec<Table> {
+//!     vec![Table::of::<ArticleKey>()]
+//! }
+//! // error: the table of `ArticleKey` is another crate's (`elsewhere`): it is not in this crate's `schema()`
+//! ```
+//!
+//! And a crate's own model, given as another's:
+//!
+//! ```compile_fail
+//! # use zeste::prelude::*;
+//! #[derive(Debug, Clone, Model)]
+//! #[model(table = "t_article")]
+//! pub struct Article {
+//!     pub id: ArticleId,
+//! }
+//! pub fn migrations() -> zeste::migrations::Domain {
+//!     zeste::migrations::Domain::new("t", "migrations", vec![]).elsewhere::<Article>()
+//! }
+//! // error: `Article` does not say that its table is another crate's
+//! ```

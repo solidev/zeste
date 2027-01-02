@@ -188,3 +188,20 @@ impl From<tokio_postgres::Error> for Error {
         Error::Database(e)
     }
 }
+
+/// An error and what caused it, down to the last: the driver says "db
+/// error" and keeps PostgreSQL's own sentence for its source. A cause the
+/// text already holds is not said twice.
+#[cfg(feature = "postgres")]
+pub(crate) fn with_sources(error: &dyn std::error::Error) -> String {
+    let mut text = error.to_string();
+    let mut source = error.source();
+    while let Some(cause) = source {
+        let said = cause.to_string();
+        if !text.contains(&said) {
+            text = format!("{text}: {said}");
+        }
+        source = cause.source();
+    }
+    text
+}

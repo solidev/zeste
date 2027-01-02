@@ -26,7 +26,8 @@ impl Db {
     }
 
     /// Inserts a row; returns it as stored, defaults and generated key
-    /// included.
+    /// included. A key the database gives (an identity) is never sent:
+    /// [`Db::bulk_restore`] writes rows with theirs.
     pub async fn insert<M: Model + FromRow>(&self, insert: &Insert<M>) -> Result<M, Error> {
         self.writes::<M>()?;
         // A uuid key that zeste makes is given here.

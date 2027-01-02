@@ -5356,6 +5356,7 @@ dependencies = [
 name = "zeste-storage"
 version = "0.0.1"
 dependencies = [
+ "askama",
  "futures-util",
  "hmac",
  "jiff",
@@ -5364,6 +5365,7 @@ dependencies = [
  "sha2",
  "tokio",
  "tracing",
+ "tracing-subscriber",
  "zeste-core",
 ]
 

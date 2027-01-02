@@ -75,7 +75,7 @@ section lists the main differences of spirit.
 | `StringAgg("name", ",")`, `ArrayAgg("name")` | `func::string_agg(Book::name(), ",")`, `Book::name().array_agg()`, both sorted by the value | [Aggregates](queries/aggregates.md#joining-the-texts-of-a-group-string_agg) |
 | `Case(When(…, then=…), default=…)` | `func::case().when(cond, value).default(value)` | [Expressions](queries/expressions.md#conditional-values-case) |
 | `Count("id", filter=Q(…))` | `func::count().filter(cond)`, or on a relation `Book::reviews().filter(\|r\| …).count()` | [Aggregates](queries/aggregates.md) |
-| `date__year=2026`, `ExtractMonth`, `TruncMonth`, `tzinfo=` | `.year().eq(2026)`, `.month()`, `.trunc(Unit::Month)`, `.in_zone(jiff::tz::get!("Europe/Paris"))` | [Dates and times](queries/dates.md) |
+| `date__year=2026`, `ExtractMonth`, `TruncMonth`, `tzinfo=` | `.year().eq(2026)`, `.month()`, `.trunc(Unit::Month)`, `.in_zone(jiff::tz::get!("Europe/Paris"))` (with `use zeste::query::jiff;`) | [Dates and times](queries/dates.md) |
 | `.values_list("title", "author__name")` | `.select((Book::title(), Book::author().name()))`, read with `db.rows`: typed tuples | [Choosing the columns](queries/selecting.md) |
 | `.values(…)` | a struct that derives [`Row`](api:zeste::Row), `.select(BookSheet::columns())` | [Rows of your own](queries/rows.md) |
 | `.union()`, `django-cte` | `union`, `Cte::of`, `Cte::recursive_of` | [CTEs and unions](queries/ctes-and-unions.md) |
@@ -89,6 +89,7 @@ section lists the main differences of spirit.
 | `first()`, `last()`, `latest("d")`, `earliest("d")` | `db.first(&q)`, `db.last(&q)` (by the key when the query has no order), `db.latest(&q, \|b\| b.d())`, `db.earliest(…)`: an `Option` | [Running a query](queries/running.md) |
 | `get_or_create`, `update_or_create` | `db.get_or_create(&book, BookUnique::Isbn)`, `db.update_or_create(&book, by, &[BookColumn::Title])`: one `INSERT … ON CONFLICT` | [Writing rows](queries/writing.md#creating-or-updating-one-object) |
 | `bulk_create`, `bulk_update` | `db.bulk_create(&books)`, `db.bulk_create_with(&books, Conflicts::…)`, `db.bulk_update(&books, &columns)` | [Writing rows](queries/writing.md#writing-many-rows) |
+| `bulk_create` of objects with their `pk`, `auto_now_add` worked around (an import) | `db.bulk_restore(&books)`: keys and dates as the objects hold them | [Writing rows](queries/writing.md#rows-as-they-are) |
 | `transaction.atomic()` | `db.begin()`; every write of a resource is already a transaction | [Queries](queries/index.md), [Inputs](inputs.md) |
 | `makemigrations` / `migrate` / `showmigrations` | `zeste make` / `zeste migrate` / `zeste status` | [Migrations](migrations.md) |
 | `makemigrations --check` | `zeste check` (and the test `zeste new` writes) | [Migrations](migrations.md) |

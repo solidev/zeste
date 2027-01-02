@@ -148,6 +148,7 @@
 //! An action no one has (`remove_logo` for `unset_logo`):
 //!
 //! ```compile_fail
+//! # // features: behaviours
 //! # use zeste::prelude::*;
 //! # use zeste::{Resource, Serializer};
 //! # #[derive(Debug, Clone, Model)]

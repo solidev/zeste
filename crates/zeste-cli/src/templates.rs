@@ -25,7 +25,10 @@ mod domain;
 mod new;
 mod resource;
 
-pub use domain::{BASE_HTML, EMPTY_INDEX, SITE_FN, app_line, layer_lib, layer_manifest, model};
+pub use domain::{
+    BASE_HTML, EMPTY_INDEX, SITE_FN, UNMOUNTED, app_line, layer_lib, layer_manifest, model,
+    shared_dependencies,
+};
 pub use new::{
     APP_TEST, GITIGNORE, app_lib, app_main, app_manifest, app_serve, docker_compose, env, readme,
     workspace,

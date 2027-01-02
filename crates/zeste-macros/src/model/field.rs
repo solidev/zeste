@@ -211,8 +211,9 @@ impl ModelDef {
             optional(fk.index.as_ref()),
         );
         // A unique key (or the primary key) has the index of its
-        // constraint: none more, as Django does for a one-to-one.
-        let already = unique || name == self.pk.value();
+        // constraint: none more, as Django does for a one-to-one, unless
+        // the key names one (a database that has both).
+        let already = (unique || name == self.pk.value()) && fk.index.is_none();
         let (deferred, unindexed, in_code) = (fk.deferred, fk.unindexed || already, fk.in_code);
         let names = quote!(
             name: #constraint, index: #index, deferred: #deferred, unindexed: #unindexed,
@@ -321,10 +322,13 @@ fn on_delete(fk: &FkArgs, field: &syn::Field) -> Result<TokenStream> {
         Some("cascade") => quote!(Cascade),
         Some("set_null") => quote!(SetNull),
         Some("restrict") => quote!(Restrict),
+        Some("no_action") => quote!(NoAction),
         Some(other) => {
             return Err(Error::new(
                 fk.on_delete.span(),
-                format!("unknown action `{other}`: expected cascade, set_null or restrict"),
+                format!(
+                    "unknown action `{other}`: expected cascade, set_null, restrict or no_action"
+                ),
             ));
         }
     };

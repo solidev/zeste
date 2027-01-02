@@ -190,7 +190,7 @@ fn write_project(manifest: &Path, project: &Path, cases: &[&Case], set: &Set) {
         format!(
             "[package]\nname = \"zeste-errors\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\
              publish = false\n\n[dependencies]\n\
-             zeste = {{ path = {:?}, features = [\"behaviours\", \"testing\"{}] }}\n\
+             zeste = {{ path = {:?}, features = [\"testing\"{}] }}\n\
              zeste-auth = {{ path = {:?} }}\n\
              serde = {{ version = \"1\", features = [\"derive\"] }}\n\n[workspace]\n{}",
             manifest.display().to_string(),

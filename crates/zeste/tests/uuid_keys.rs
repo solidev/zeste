@@ -238,3 +238,27 @@ fn a_user_key_and_a_feature() {
     let feature = zeste::db::geo::Feature::new(folder(7), None::<zeste::db::geo::Geometry>);
     assert_eq!(feature.id, Some(serde_json::json!(u(7).to_string())));
 }
+
+/// `bulk_restore` keeps the uuids given: no version 7 made in their place.
+#[tokio::test]
+async fn uuids_are_restored() {
+    let Some(db) = schema("zeste_uk_restore").await else {
+        return;
+    };
+    let tag = |n: u128, name: &str| Tag {
+        id: TagId::new(u(n)),
+        name: name.into(),
+    };
+    let tags = [tag(101, "crimson"), tag(103, "green")];
+    assert_eq!(db.bulk_restore(&tags).await.unwrap(), 2);
+    let stored = Query::<Tag>::new().order_by([Tag::id().asc()]);
+    let stored: Vec<(TagId, String)> = db
+        .all(&stored)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|t| (t.id, t.name))
+        .collect();
+    let expected = [(101, "crimson"), (102, "blue"), (103, "green")];
+    assert_eq!(stored, expected.map(|(n, s)| (TagId::new(u(n)), s.into())));
+}

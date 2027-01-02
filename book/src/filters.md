@@ -354,6 +354,10 @@ it `#[index(gin(..))]`, and search it with `stored`:
 
 `stored` on a column that is not a `TsVector` does not compile: "`String`
 is not a `tsvector`: a stored search mode reads a `TsVector` column".
+The other modes read a text (a `String`, an enum of `TextChoices`, a
+`File`, a text key): on another column, "`i32` is not a text:
+`#[search(..)]` looks into a text column". Search such a column as text:
+`#[search(Model::tags().expr().wrap::<String>("CAST({} AS text)"))]`.
 
 The prefixes `^`, `=`, `@` and `$` are DRF's own. `&` and `#` come from a
 real Django application that extended DRF's search filter; zeste keeps

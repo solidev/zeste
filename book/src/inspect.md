@@ -47,6 +47,10 @@ from the database. A plan looks like this:
 catalog = "catalog"
 _legacy = "legacy"
 
+# The domains whose tables are in another database than the application's
+# default one.
+[databases]
+
 # The extensions the tables need, with the domains whose first migration
 # creates them.
 [extensions]
@@ -142,6 +146,44 @@ you wrote them.
   database has it.
 
 Updating a plan that is already up to date changes nothing.
+
+### Another database {#another-database}
+
+An application may read a second database, beside its own: that of an old
+application, for an import. Inspect it as the first one, and say in
+`[databases]` that its domains are there, by the name your application
+gives that database:
+
+```toml
+[domains]
+article = "legacy"
+auth = "legacy"
+
+[databases]
+legacy = "legacy"
+```
+
+Its models are then written for a database that is only read
+([Several databases](databases.md#several-databases)):
+
+- each says it, `#[model(table = "…", database = "legacy")]`. A table named
+  as one of your own is not mistaken for it;
+- the crate is **not given to `app()`**, whose migrations would create its
+  tables. Its manifest says that this is on purpose, so `zeste doctor` does
+  not ask for it:
+
+  ```toml
+  [package.metadata.zeste]
+  mounted = false
+  ```
+
+  You can write these lines in any models or api crate;
+- it has no resource, no foreign table and no test that copies its rows.
+  The test that reads them is in the crate itself
+  (`legacy-models/tests/read.rs`), and runs when
+  `ZESTE_INSPECT_SOURCE_LEGACY` names the database.
+
+A key from a table of one database to a table of another is refused.
 
 ## Applying the plan {#applying-it}
 
@@ -470,6 +512,7 @@ zeste inspect json TABLE.COLUMN [--sample N]        # a draft of a JSON column's
 | Section | Entry | Means |
 | --- | --- | --- |
 | `[domains]` | `prefix = "domain"` | the domain of the tables with this prefix |
+| `[databases]` | `domain = "name"` | the domain's tables are in this database, only read ([Another database](#another-database)) |
 | `[extensions]` | `name = ["domain", …]` | the domains whose first migration creates the extension |
 | `[objects]` | `"name(args)" = "domain"` | the domain that creates this type, function or configuration |
 | `[tables]` | `table = "Struct"` | the table is modelled as `Struct`, in its prefix's domain |
@@ -483,4 +526,5 @@ zeste inspect json TABLE.COLUMN [--sample N]        # a draft of a JSON column's
 | Variable | Used by | Is |
 | --- | --- | --- |
 | `ZESTE_INSPECT_SOURCE` | `read.rs`, `copy.rs`, `api.rs` | the database the models were written from |
+| `ZESTE_INSPECT_SOURCE_LEGACY` | `legacy-models/tests/read.rs` | the same, for the models of the database `legacy` (`[databases]`) |
 | `ZESTE_INSPECT_REBUILD` | `copy.rs`, `api.rs` | a server where a schema is migrated from nothing; `copy.rs` needs a superuser there |

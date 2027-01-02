@@ -131,6 +131,8 @@ where
     }
 }
 
+impl<T: KeyTag<Raw = String>> zeste_query::text_search::SearchedText for Id<T> {}
+
 impl<T: KeyTag> ToValue for Id<T> {
     fn to_value(self) -> Value {
         self.0.value()

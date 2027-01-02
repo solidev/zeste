@@ -4,7 +4,7 @@
 //! `Ordering` and the `SearchField`s of `zeste::api`.
 
 use proc_macro2::TokenStream;
-use quote::quote;
+use quote::{quote, quote_spanned};
 use syn::ext::IdentExt;
 use syn::meta::ParseNestedMeta;
 use syn::parse::{Parse, ParseStream};
@@ -392,7 +392,12 @@ pub fn search_tokens(api: &TokenStream, searches: &[Search]) -> Result<Vec<Token
             let stored = (name.as_deref() == Some("stored")).then(|| {
                 quote!(::zeste::query::text_search::stored_column(&(#expr));)
             });
-            Ok(quote!(#api::SearchField { expr: ::std::sync::Arc::new(|| { #stored ::zeste::query::Typed::new((#expr).expr().into_expr()) }), mode: #api::Match::#mode, tree: #tree }))
+            // The other modes read a text: checked here too.
+            let read = match &stored {
+                Some(_) => quote!(::zeste::query::Typed::new((#expr).expr().into_expr())),
+                None => quote_spanned!(expr.span()=> ::zeste::query::text_search::searched((#expr).expr())),
+            };
+            Ok(quote!(#api::SearchField { expr: ::std::sync::Arc::new(|| { #stored #read }), mode: #api::Match::#mode, tree: #tree }))
         })
         .collect()
 }

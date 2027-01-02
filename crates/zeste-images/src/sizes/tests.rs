@@ -92,3 +92,32 @@ fn made_to_size() {
     assert!(make(b"not an image", &[Operation::Cover(1, 1)], Kind::Png, 70.0).is_err());
     assert!(super::super::probe(b"%PDF-1.4").is_none());
 }
+
+/// The copies a page offers: none wider than the image, each a name the
+/// storage answers.
+#[test]
+fn copies_offered_in_a_page() {
+    let widths = |sizes: &Sizes, key: &str, width: u32| -> Vec<u32> {
+        let offered = sizes.offered_of(key, width);
+        offered.into_iter().map(|(width, _)| width).collect()
+    };
+    let any = Sizes::new();
+    assert_eq!(widths(&any, "a/b.jpg", 1000), [160, 320, 480, 640, 960]);
+    // A light image is offered too, after its copies.
+    assert_eq!(widths(&any, "a/b.jpg", 500), [160, 320, 480, 500]);
+    assert_eq!(any.offered_of("a/b.jpg", 500)[3].1, "a/b.jpg");
+    assert_eq!(widths(&any, "a/b.jpg", 480), [160, 320, 480]);
+    // No copy: too small, moving, drawn, without a type.
+    assert!(widths(&any, "a/b.PNG", 110).is_empty());
+    for key in ["a/b.gif", "a/b.svg", "a/b"] {
+        assert!(widths(&any, key, 900).is_empty());
+    }
+
+    let some = Sizes::new().only(&[512, 48, 4000]).max(1000);
+    assert_eq!(widths(&some, "a/b.webp", 5000), [48, 512]);
+    for (width, key) in some.offered_of("a/b.webp", 5000) {
+        let asked = parse(&key).unwrap();
+        assert!(some.allowed(&asked));
+        assert_eq!(asked.operations, [Operation::Resize(width, 0)]);
+    }
+}

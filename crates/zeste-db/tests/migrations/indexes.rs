@@ -155,6 +155,32 @@ fn a_partial_unique_index_keeps_its_condition() {
     );
 }
 
+/// A key's index made or dropped (`unindexed`, a key that is unique and
+/// names an index of its own): the key itself stays.
+#[test]
+fn a_key_gains_or_loses_its_index_alone() {
+    let with = |unindexed, name| {
+        let mut reference = Reference::new("room", "id", OnDelete::SetNull);
+        (reference.unindexed, reference.index) = (unindexed, name);
+        let room_id = ColumnDef {
+            references: Some(reference),
+            ..nullable(column("room_id", "bigint"))
+        };
+        State::of(&[table("shelf", vec![column("id", "bigint"), room_id])])
+    };
+    let (without, own) = (with(true, None), with(false, Some("shelf_room")));
+    assert_eq!(
+        statements(&diff(&without, &own, &mut NoRename)),
+        ["CREATE INDEX \"shelf_room\" ON \"shelf\" (\"room_id\");"]
+    );
+    assert_eq!(
+        statements(&diff(&own, &without, &mut NoRename)),
+        ["DROP INDEX \"shelf_room\";"]
+    );
+    // Without an index, the name it would have is nothing to rename.
+    assert!(diff(&without, &with(true, Some("shelf_room")), &mut NoRename).is_empty());
+}
+
 #[test]
 fn an_index_follows_a_renamed_column() {
     let before = State::of(&[with_extras(

@@ -40,18 +40,21 @@ pub(crate) fn render_insert_many(
         Some(conflict) => format!("\n{}", r.on_conflict(table, conflict)?),
         None => String::new(),
     };
-    let returned = super::Returned {
-        columns: returning,
-        created: false,
+    let returning = match returning {
+        [] => String::new(),
+        columns => {
+            let created = false;
+            let returned = super::Returned { columns, created };
+            format!("\nRETURNING {}", r.returning(returned))
+        }
     };
     let text = format!(
         "INSERT INTO {table} ({names})\nSELECT {selected}\nFROM {unnest} WITH ORDINALITY AS u({names}, {rank})\n\
-         ORDER BY u.{rank}{conflict}\nRETURNING {returning}",
+         ORDER BY u.{rank}{conflict}{returning}",
         table = r.q(table),
         names = names.join(", "),
         selected = selected.join(", "),
         rank = r.q(RANK),
-        returning = r.returning(returned),
     );
     Ok(Sql {
         text,

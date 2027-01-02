@@ -54,6 +54,26 @@ pub fn domain(project: &Project, name: &str, layers: &[String]) -> Result {
 /// and it as a dependency of the layers above it; in `app()` for models and
 /// api.
 pub fn layer(project: &Project, domain: &str, layer: &str) -> Result {
+    write_layer(project, domain, layer)?;
+    if let Some(line) = templates::app_line(domain, layer) {
+        mount(project, domain, layer, &line)?;
+    }
+    Ok(())
+}
+
+/// A layer that `app()` is not given, said in its manifest: `doctor` does
+/// not ask for it. For the models of a database the application does not
+/// migrate.
+pub fn unmounted_layer(project: &Project, domain: &str, layer: &str) -> Result {
+    write_layer(project, domain, layer)?;
+    let manifest = project.layer_dir(domain, layer).join("Cargo.toml");
+    let text = std::fs::read_to_string(&manifest)?;
+    std::fs::write(&manifest, text + templates::UNMOUNTED)?;
+    Ok(())
+}
+
+/// The crate of a layer, its dependencies and those of the layers above.
+fn write_layer(project: &Project, domain: &str, layer: &str) -> Result {
     check_domain(domain)?;
     let rank = layer_rank(layer)
         .ok_or_else(|| format!("`{layer}` is not a layer: {}", LAYERS.join(", ")))?;
@@ -80,6 +100,11 @@ pub fn layer(project: &Project, domain: &str, layer: &str) -> Result {
         &dir.join("Cargo.toml"),
         &templates::layer_manifest(domain, layer, &below),
     )?;
+    for name in templates::shared_dependencies(layer) {
+        if edit::share_dependency(&project.root.join("Cargo.toml"), name)? {
+            println!("  edited Cargo.toml ({name})");
+        }
+    }
     write_new(
         &dir.join("src/lib.rs"),
         &templates::layer_lib(domain, layer),
@@ -96,11 +121,7 @@ pub fn layer(project: &Project, domain: &str, layer: &str) -> Result {
             templates::BASE_HTML,
         )?;
     }
-    depend_above(project, domain, layer, &existing)?;
-    if let Some(line) = templates::app_line(domain, layer) {
-        mount(project, domain, layer, &line)?;
-    }
-    Ok(())
+    depend_above(project, domain, layer, &existing)
 }
 
 /// The layers of the domain above `layer` depend on it.

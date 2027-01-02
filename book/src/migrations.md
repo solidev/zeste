@@ -159,7 +159,10 @@ zeste::Application::new("The railway", env!("CARGO_PKG_VERSION"))
 
 `zeste add domain` creates a new models crate with an empty index,
 `migrations/embedded.rs`, so that the crate builds before its first
-migration exists.
+migration exists. A crate you write by hand, or whose folder you emptied,
+has none, and does not compile (`couldn't read …/migrations/embedded.rs`):
+any command of the tool that builds the application (`zeste make`,
+`zeste check`…) writes it first, and says so.
 
 ### Extensions, types and functions the tables need
 
@@ -408,8 +411,8 @@ have yet.
   `migrate`; `status` only reads it, and changes nothing in the database.
 - **`zeste status` shows an edited migration.** A migration whose file
   changed after it was applied is marked `[!] edited since it was
-  applied`. Editing it does not apply the change: write a new migration
-  instead.
+  applied`, and `migrate` warns of it. Editing it does not apply the
+  change: write a new migration instead.
 - **`migrate` warns about forgotten migrations.** If the binary's models
   have changes that no migration has, it says so before it applies the
   others.
@@ -460,6 +463,12 @@ accounts 0001_initial      the users, without their key to the stations
 network  0002_keys
 accounts 0002_keys
 ```
+
+Deleting the migrations of only one of the two, to make them again, would
+put them in a circle: the new first migration would come after the other
+domain's last one, which comes after it. `make` refuses it, names the
+circle, and writes nothing. Delete those of both domains (when no database
+has them yet), and make them together.
 
 ## Naming constraints and indexes {#names}
 
@@ -597,7 +606,7 @@ order; a nullable key to a row of its own table (a tree's parent) or of a
 table loaded after (two tables pointing to each other) is set once every
 row is in. A row whose key is there is **updated**, not doubled (a
 fixture loaded twice changes nothing). A many-to-many list replaces the
-row's links. The identities are set past the keys loaded: the next row
+row's links (it runs no hook). The identities are set past the keys loaded: the next row
 the application makes gets a key of its own.
 
 In code (a test's data, a command of the application's):
@@ -632,7 +641,7 @@ zeste verify --against URL [--schema S]   # … and with that database
 | `make --name NAME` | names the new migrations `NNNN_<name>` |
 | `make --rename old=new` | a table renamed, answered beforehand |
 | `make --rename table.old=new` | a column renamed, answered beforehand (`table` is the new table name) |
-| `check` | fails if the models do not hold together, if a change has no migration, or if an `embedded.rs` is stale |
+| `check` | fails if the models do not hold together, if a change has no migration, or if an `embedded.rs` is stale; without the source tree (in an image), compares the models with the migrations compiled in, and says so |
 | `status` | every migration in order: `[x]` applied, `[ ]` not, `[!]` edited since it was applied |
 | `migrate` | applies what the database does not have, each migration in a transaction |
 | `migrate --fake` | records the migrations without running them |

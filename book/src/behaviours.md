@@ -17,6 +17,9 @@ you list on a model or on a resource, and that adds to it:
 
 Its columns come separately, from a *field group* that you add to the
 model. The feature is `behaviours` (and `markdown` for [`Content`](api:zeste::behaviours::Content)).
+Each crate that uses them names it in its own `Cargo.toml`, `zeste = {
+workspace = true, features = ["behaviours"] }`; one that does not is told
+so when it is built alone.
 
 > **Coming from Django:** a behaviour does what an abstract model and its
 > view mixin did together. It also does what you may have done with a

@@ -136,9 +136,9 @@ pages under `prefix` in their paths and in their names
 [`include_as(name, path, pages)`](api:zeste::pages::Pages::include_as)
 gives each its own (`include_as("blog", "journal", ..)`:
 `/journal/{slug}`, named `blog:post`; `""` for the root). Only the pages
-are taken: the error pages, the languages' prefixes and the origin are
-the site's, and `zeste check` says so of included pages that bring their
-own.
+are taken: the error pages, the languages' prefixes, the origin, the
+sign-in page and the other settings are the site's, and `zeste check`
+says so of included or merged pages that bring their own.
 
 ## Coming from Django
 

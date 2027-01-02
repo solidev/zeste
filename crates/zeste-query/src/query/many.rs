@@ -67,6 +67,17 @@ impl<M: Schema> InsertMany<M> {
             dialect,
         )
     }
+
+    /// Its SQL without `RETURNING`: only the count of its rows is asked.
+    pub fn render_counted(&self, dialect: &dyn Dialect) -> Result<Sql, Error> {
+        render::render_insert_many(
+            M::TABLE,
+            &self.columns,
+            self.conflict.as_ref(),
+            &[],
+            dialect,
+        )
+    }
 }
 
 /// An `UPDATE` of many rows of `M`, each by its key.

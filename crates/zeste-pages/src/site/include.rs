@@ -11,8 +11,8 @@ impl<L: SiteLanguage> Pages<L> {
     /// paths and in their names: `include("blog", blog())` serves the
     /// page `post` of `blog()` (`{slug}`) at `/blog/{slug}`, named
     /// `blog:post` (`page.url("blog:post", ..)`). Only its pages are
-    /// taken: its error pages, prefixes and origin are the site's
-    /// (`zeste check` says so when it has its own).
+    /// taken: its error pages, its origin, its sign-in page and its other
+    /// settings are the site's (`zeste check` says so when it has its own).
     pub fn include(self, prefix: &str, pages: Pages<L>) -> Pages<L> {
         self.include_as(prefix, prefix, pages)
     }
@@ -30,10 +30,22 @@ impl<L: SiteLanguage> Pages<L> {
     pub fn include_as(mut self, name: &str, path: &str, pages: Pages<L>) -> Pages<L> {
         let name = name.trim_matches(':');
         let path = path.trim_matches('/');
+        let which = match name.is_empty() {
+            true => "the pages merged".to_owned(),
+            false => format!("the pages included as `{name}`"),
+        };
         if !pages.status_pages.is_empty() || pages.error.is_some() {
             self.included.push(format!(
-                "the pages included as `{name}` have error pages of their own: the site's are \
+                "{which} have error pages of their own: the site's are \
                  answered; give them to the site (`Pages::not_found`, `Pages::error`)"
+            ));
+        }
+        let own = pages.own_settings();
+        if !own.is_empty() {
+            self.included.push(format!(
+                "{which} have settings of their own ({}): the site's are followed; give them \
+                 to the site",
+                own.join(", ")
             ));
         }
         for mut page in pages.pages {
@@ -48,6 +60,23 @@ impl<L: SiteLanguage> Pages<L> {
         self.included.extend(pages.included);
         self.warned.extend(pages.warned);
         self
+    }
+
+    /// What was said of these pages that only a site says: the methods
+    /// called, `origin` or `sign_in`.
+    fn own_settings(&self) -> Vec<&'static str> {
+        let new = Pages::<L>::new();
+        [
+            (self.origin.is_some(), "`Pages::origin`"),
+            (self.sign_in.is_some(), "`Pages::sign_in`"),
+            (self.prefixes != new.prefixes, "`Pages::prefix`"),
+            (self.slash != new.slash, "`Pages::trailing_slash`"),
+            (!self.json_under.is_empty(), "`Pages::json_under`"),
+            (self.json_detail.is_some(), "`Pages::json_detail`"),
+        ]
+        .into_iter()
+        .filter_map(|(said, method)| said.then_some(method))
+        .collect()
     }
 }
 

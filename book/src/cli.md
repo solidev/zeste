@@ -406,7 +406,7 @@ tests reach it ([Testing](testing.md#what-a-test-reads-besides-the-answer)).
 When a command of yours has the name of one of zeste's, yours runs.
 
 [Plugins](plugins.md) add commands too: `cache-clear`, `audit-prune`,
-`storage-orphans`, `mail-prune`, `auth-clean`, and the `jobs-…` commands
+`storage-init`, `storage-orphans`, `mail-prune`, `auth-clean`, and the `jobs-…` commands
 of [Jobs](jobs.md). A plugin's command is given the application and its
 database (`--database`, or `DATABASE_URL`).
 

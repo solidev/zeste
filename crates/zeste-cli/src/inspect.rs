@@ -17,6 +17,7 @@
 //!   the Rust type of a column (whether a table can be modelled at all);
 //! - `plan.rs`: the proposal; `plan/text.rs` the file and its reading,
 //!   `plan/update.rs` `--update`; `api.rs` the plan's `[api]`;
+//! - `databases.rs`: the domains of another database (`[databases]`);
 //! - `check.rs`: what `--apply` refuses; `apply.rs`: the apply itself,
 //!   writing with `model_source.rs` (a model), `lib_file.rs` (a domain's
 //!   `lib.rs`), `written_tests.rs` (the tests of the rows), `foreign.rs`
@@ -40,6 +41,7 @@ use crate::{InspectArgs, Result};
 mod api;
 mod apply;
 mod check;
+mod databases;
 mod enum_source;
 mod foreign;
 mod i18n;
@@ -80,6 +82,10 @@ pub struct TablePlan {
 pub struct Plan {
     /// Prefix → domain.
     pub domains: BTreeMap<String, String>,
+    /// Domain → the database its tables are in, by the name the
+    /// application gives it: `[databases]`, those of another database than
+    /// the default one.
+    pub databases: BTreeMap<String, String>,
     /// Extension → the domains whose first migration creates it.
     pub extensions: BTreeMap<String, Vec<String>>,
     /// Object → the domain that creates it.

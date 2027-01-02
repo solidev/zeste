@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use zeste_query::Value;
 
 use super::diff::TO_COMPLETE;
+use super::order::{Step, chained, order};
 use super::{Domain, Key, Migration, failed, migrations_of};
 use crate::Db;
 use crate::Error;
@@ -17,49 +18,28 @@ use crate::Error;
 /// Every migration of every domain, in an order that can be applied: each
 /// after the one before it in its domain and after what it depends on.
 pub fn ordered(domains: &[Domain]) -> Result<Vec<Migration>, Error> {
-    let mut todo = Vec::new();
+    let mut steps = Vec::new();
+    let mut migrations = Vec::new();
     for domain in domains {
-        let mut previous: Option<Key> = None;
-        for mut migration in migrations_of(domain)? {
-            // Its own domain's history, said like any other dependency.
-            migration.depends.extend(previous.clone());
-            previous = Some((migration.domain.clone(), migration.name.clone()));
-            todo.push(migration);
+        let mut own = migrations_of(domain)?;
+        let chain = chained(own.iter().map(step));
+        for (migration, step) in own.iter_mut().zip(&chain) {
+            migration.depends.clone_from(&step.depends);
         }
+        steps.extend(chain);
+        migrations.extend(own.into_iter().map(Some));
     }
-    let known: BTreeSet<Key> = todo
-        .iter()
-        .map(|m| (m.domain.clone(), m.name.clone()))
-        .collect();
-    for migration in &todo {
-        if let Some((domain, name)) = migration.depends.iter().find(|key| !known.contains(key)) {
-            return Err(failed(format!(
-                "{} {} depends on {domain} {name}, which does not exist",
-                migration.domain, migration.name
-            )));
-        }
+    let places = order(&steps).map_err(failed)?;
+    let mut place = |at: usize| migrations[at].take();
+    Ok(places.into_iter().filter_map(&mut place).collect())
+}
+
+/// A migration, as its order sees it.
+pub(super) fn step(migration: &Migration) -> Step {
+    Step {
+        key: (migration.domain.clone(), migration.name.clone()),
+        depends: migration.depends.clone(),
     }
-    let mut placed: BTreeSet<Key> = BTreeSet::new();
-    let mut out = Vec::new();
-    while !todo.is_empty() {
-        let Some(at) = todo
-            .iter()
-            .position(|m| m.depends.iter().all(|key| placed.contains(key)))
-        else {
-            let stuck: Vec<String> = todo
-                .iter()
-                .map(|m| format!("{} {}", m.domain, m.name))
-                .collect();
-            return Err(failed(format!(
-                "these migrations depend on each other in a circle: {}",
-                stuck.join(", ")
-            )));
-        };
-        let migration = todo.remove(at);
-        placed.insert((migration.domain.clone(), migration.name.clone()));
-        out.push(migration);
-    }
-    Ok(out)
 }
 
 /// A short fingerprint of a migration's text, to notice that an applied

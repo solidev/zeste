@@ -16,7 +16,7 @@ use super::test_file::{extend_test, write_test};
 use super::{ApiPlan, Written};
 use crate::add::write_new;
 use crate::inspect::Plan;
-use crate::inspect::names::{module_name, prefix};
+use crate::inspect::names::module_of;
 use crate::inspect::types::enums;
 use crate::names::{ident, krate};
 use crate::project::Project;
@@ -25,7 +25,8 @@ use crate::{Result, RuleArg};
 
 /// The api crates, their resources, and the test of them: the tables the
 /// plan models and gives a resource, by domain, those modelled before this
-/// apply left as the application made them.
+/// apply left as the application made them, and none for those of another
+/// database (`[databases]`).
 pub fn write(
     project: &Project,
     plan: &Plan,
@@ -49,6 +50,7 @@ pub fn write(
         if plan.tables.contains_key(&table.name)
             && !api.skip.contains_key(&table.name)
             && !modelled_before.contains_key(&table.name)
+            && plan.is_default(&table.name)
         {
             by_domain
                 .entry(plan.domain_of(&table.name).to_owned())
@@ -99,7 +101,7 @@ impl Writing<'_> {
         let mut modules = Vec::new();
         for table in tables {
             let model = &self.plan.tables[&table.name].model;
-            let module = module_name(prefix(&table.name).1);
+            let module = module_of(self.plan, &table.name);
             written.push(self.resource(&dir, domain, &models, &module, table)?);
             modules.push((module, model.clone()));
         }

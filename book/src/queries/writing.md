@@ -324,6 +324,11 @@ keys come back in that order. The model's behaviours run for each object
 (`Tracking` stamps them); its hooks do not, as they are about one
 object.
 
+> `insert` and `bulk_create` never send the key of a model whose keys the
+> database gives (an identity): the row gets a new one, whatever the
+> object holds. To bring rows over **with their keys**, write them with
+> [`bulk_restore`](#rows-as-they-are).
+
 The rows are cut into batches of 10,000 rows or 32 MB, and objects
 that give different columns go to different statements. When there is
 more than one statement, they run in one transaction: all the rows are
@@ -370,6 +375,37 @@ its key, and answers the number of rows changed: Django's
 
 changes 3 rows. Two objects with the same key are refused.
 
+### Rows as they are: `bulk_restore` {#rows-as-they-are}
+
+An import from another database, or a copy put back, wants the rows as
+they were: their keys, that other rows point to, and their dates, that
+`Tracking` would set to now. `bulk_restore` writes every column as the
+object holds it, the key included, and answers the number of rows
+written:
+
+```rust
+{{#include ../../queries-project/src/many.rs:bulk-restore}}
+```
+
+```sql
+{{#include ../../queries-project/out/writing-bulk-restore.sql}}
+```
+
+- **No behaviour and no hook runs.** A column a behaviour computes
+  (`content_html`) is the object's too.
+- **A row whose key is there is updated**, every column: an import run
+  again replaces in place. It deletes nothing.
+- **The next key** is past the largest written: the second statement moves
+  the identity, never back.
+- All in one transaction, in batches as `bulk_create`. Two objects of one
+  key are refused.
+- A key to another table asks for its row to be there: restore that table
+  first. A tree's children may come before their parents within a batch of
+  10,000 rows; past that, the parents come first.
+
+For rows that are JSON already, there is
+[`fixtures::load`](../migrations.md#fixtures).
+
 An array column is sent as the text of each row's array, cast back by
 the database. A type zeste cannot write as text (a geometry, a
 PostgreSQL enum) in an array column makes the bulk writes of its model
@@ -390,6 +426,7 @@ error[E0277]: a bulk write sends an array column's elements as text, and `zeste:
 `unlink` removes it (Django's `.remove(group)`). Both answer whether they
 changed something. `USER_GROUPS` is the relation's link, a
 [`Link<User, Group>`](api:zeste::query::Link) ([Loading related rows](loading.md#through-a-link-table-load_m2m)).
+Neither runs a [hook](../models/behaviours-and-hooks.md) of the two models.
 The two keys are a user's and a group's: raw ones, as here, or the
 models' typed keys, a [`UserId`](api:zeste_auth::models::UserId) and a [`GroupId`](api:zeste_auth::models::GroupId) ([Primary
 keys](../models/primary-keys.md#typed-keys)). Typed keys given the wrong
@@ -417,6 +454,7 @@ table's.
 | an object, by a unique or columns | `db.get_or_create(&o, by)`, `db.update_or_create(&o, by, &columns)` | `(M, bool)`, `true` when created |
 | many objects | `db.bulk_create(&objects)`, `db.bulk_create_with(&objects, conflicts)` | `Vec<M>`, as stored |
 | | `db.bulk_update(&objects, &columns)` | `u64`, rows changed |
+| | `db.bulk_restore(&objects)`, keys and dates kept | `u64`, rows written |
 
 Each also has `to_sql()`, to see its SQL without running it.
 

@@ -142,6 +142,7 @@
 //! `flags`, without the field group's default): the input must write it.
 //!
 //! ```compile_fail
+//! # // features: behaviours
 //! # use zeste::prelude::*;
 //! # use zeste::Resource;
 //! # use zeste::behaviours::Flags;
@@ -164,6 +165,7 @@
 //! A column a behaviour writes, offered by a generated input:
 //!
 //! ```compile_fail
+//! # // features: behaviours
 //! # use zeste::prelude::*;
 //! # use zeste::Resource;
 //! # use zeste::behaviours::Tracking;

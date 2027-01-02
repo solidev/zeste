@@ -4,7 +4,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use fleet_models::{Train, TrainColumn, TrainUnique};
+use fleet_models::{Train, TrainColumn, TrainId, TrainUnique};
 use network_models::StationId;
 use zeste::db::Db;
 use zeste::db::observe::{Observe, Statement};
@@ -120,6 +120,23 @@ pub async fn all(db: &Db) -> Result<(), Box<dyn std::error::Error>> {
     // ANCHOR_END: bulk-update
     recorder.show("writing-bulk-update");
     show::value("writing-bulk-update", changed);
+
+    recorder.start();
+    // ANCHOR: bulk-restore
+    let imported = vec![
+        Train {
+            id: TrainId::new(4001),
+            ..new_train("OLD1", "Le Mistral")
+        },
+        Train {
+            id: TrainId::new(4002),
+            ..new_train("OLD2", "Le Capitole")
+        },
+    ];
+    let written: u64 = db.bulk_restore(&imported).await?;
+    // ANCHOR_END: bulk-restore
+    recorder.show("writing-bulk-restore");
+    show::value("writing-bulk-restore", written);
 
     tx.rollback().await?;
     Ok(())

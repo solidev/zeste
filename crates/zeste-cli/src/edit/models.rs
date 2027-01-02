@@ -20,18 +20,71 @@ fn derives_model(attrs: &[syn::Attribute]) -> bool {
     })
 }
 
-/// The structs of the file that derive `Model`.
+/// Does the item say `#[model(.., elsewhere)]`: its table is another
+/// crate's?
+fn is_elsewhere(attrs: &[syn::Attribute]) -> bool {
+    use syn::punctuated::Punctuated;
+    attrs
+        .iter()
+        .filter(|attr| attr.path().is_ident("model"))
+        .filter_map(|attr| {
+            attr.parse_args_with(Punctuated::<syn::Meta, syn::Token![,]>::parse_terminated)
+                .ok()
+        })
+        .flatten()
+        .any(|meta| meta.path().is_ident("elsewhere"))
+}
+
+/// The structs of the file that derive `Model`, whose table is the
+/// crate's (not `elsewhere`).
 pub fn models(source: &str) -> Vec<String> {
+    derived(source, false)
+}
+
+/// The structs of the file that derive `Model` and say `elsewhere`.
+pub fn elsewhere_models(source: &str) -> Vec<String> {
+    derived(source, true)
+}
+
+fn derived(source: &str, elsewhere: bool) -> Vec<String> {
     let Ok(file) = syn::parse_file(source) else {
         return Vec::new();
     };
     file.items
         .iter()
         .filter_map(|item| match item {
-            Item::Struct(s) if derives_model(&s.attrs) => Some(s.ident.to_string()),
+            Item::Struct(s) if derives_model(&s.attrs) && is_elsewhere(&s.attrs) == elsewhere => {
+                Some(s.ident.to_string())
+            }
             _ => None,
         })
         .collect()
+}
+
+/// The models the file gives to its domain as another crate's tables,
+/// `.elsewhere::<Model>()`.
+pub fn elsewhere_given(source: &str) -> Vec<String> {
+    use syn::visit::Visit;
+
+    struct Given(Vec<String>);
+    impl<'ast> Visit<'ast> for Given {
+        fn visit_expr_method_call(&mut self, call: &'ast syn::ExprMethodCall) {
+            if call.method == "elsewhere"
+                && let Some(turbofish) = &call.turbofish
+                && let Some(syn::GenericArgument::Type(syn::Type::Path(ty))) =
+                    turbofish.args.first()
+                && let Some(model) = ty.path.segments.last()
+            {
+                self.0.push(model.ident.to_string());
+            }
+            syn::visit::visit_expr_method_call(self, call);
+        }
+    }
+    let mut given = Given(Vec::new());
+    if let Ok(file) = syn::parse_file(source) {
+        given.visit_file(&file);
+    }
+    given.0
 }
 
 /// The models `schema()` lists, as `Table::of::<Model>()` names them (the

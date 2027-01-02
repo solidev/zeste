@@ -20,6 +20,7 @@ that is not here: <https://github.com/solidev/zeste/issues>.
 - `#[column(..)]` says the SQL type of a crate's own column type on each field: it should be said once, by the type.
 - `distinct()`, `COUNT(DISTINCT ..)`, `string_agg(DISTINCT ..)` and another order than the value's.
 - `array_append` and `array_remove` in an update; setting one key of a JSON column (`jsonb_set`).
+- Hooks on the links of a many-to-many relation (`linked`, `unlinked`): `db.link` and `db.unlink` run none.
 - Trigram's operator `%` and its threshold; a lookup whose term is an expression.
 - On geometries: `overlaps`, `touches`, `crosses`, `disjoint`.
 - Vectors: `sparsevec`, `bit`.
@@ -39,7 +40,6 @@ that is not here: <https://github.com/solidev/zeste/issues>.
 ## Resources, inputs, filters
 
 - Prefixed keys for many-to-many fields and computed fields.
-- `#[search(..)]` on a column that is not a text compiles, and answers a 500.
 - `#[filterset(refuse(..))]` takes identifiers only (no dashed name); a filter set cannot be read under a prefix.
 - `#[derive(Export)]` cannot name a field whose name is a Rust keyword (`r#type`).
 - An export's file name is the resource's path with its slashes.
@@ -77,7 +77,6 @@ that is not here: <https://github.com/solidev/zeste/issues>.
 
 - A page does not refresh a session kept by cookies when its access token expires, as the API does.
 - An error of the API turned into an error page keeps its status only.
-- `Pages::merge` drops the merged pages' `.origin` and `.sign_in` without a word.
 - Under actix-web, `Assets` at the site's root hides the routes an application adds with `.actix(..)`.
 - A form refused at sign-in without a `Referer` goes back to `/`.
 - Widgets for forms (`{{ form.as_p }}`); a many-to-many field in the forms `zeste add pages` writes.
@@ -110,6 +109,7 @@ that is not here: <https://github.com/solidev/zeste/issues>.
 - `cargo test --workspace --all-features` turns `trigram` and `vector` on for the examples, whose `check` then asks for the extensions: use `make test`.
 - `cargo doc -p zeste-pages -p zeste-macros --all-features` fails with the two together; each alone, and the whole workspace, pass.
 - `tools/doc-examples` reads `crates/*/src` only, not the sample.
+- `crates/zeste/tests/errors.rs` fails for 8 sentences with Rust 1.101, which names some types by their path (`main::Region`); it passes with the CI's Rust.
 
 ## Dependencies
 

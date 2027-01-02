@@ -1,5 +1,5 @@
 //! Bulk writes: `bulk_create`, `bulk_create_with` and `bulk_update`,
-//! Django's names. Each statement sends a column as one parameter, an
+//! Django's names; `bulk_restore`, the rows as they are (`restore.rs`). Each statement sends a column as one parameter, an
 //! array of its values (`unnest`, zeste-query's `InsertMany` and
 //! `UpdateMany`): no limit of parameters, whatever the count of rows.
 //!
@@ -22,6 +22,7 @@ use crate::Error;
 use crate::hooks::atomic;
 
 mod batches;
+mod restore;
 
 use batches::statements;
 
@@ -29,7 +30,9 @@ impl Db {
     /// Inserts these objects, in as few statements as their size allows;
     /// answers the rows as stored, keys and defaults included, in the
     /// order given: Django's `bulk_create`. A row that breaks a unique
-    /// fails the whole: nothing is written.
+    /// fails the whole: nothing is written. A key the database gives (an
+    /// identity) is never sent, whatever the object holds:
+    /// [`Db::bulk_restore`] writes rows with theirs.
     pub async fn bulk_create<M>(&self, objects: &[M]) -> Result<Vec<M>, Error>
     where
         M: Object + Schema + FromRow,

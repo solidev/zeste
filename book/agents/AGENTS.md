@@ -158,7 +158,7 @@ pub fn migrations() -> zeste::migrations::Domain {
 - A key to a later domain names its table:
   `#[fk(table = "accounts_user", on_delete = set_null)]` on
   `Option<zeste::table_key!("accounts_user")>`, its relation declared with
-  `zeste::relations!` in a crate that sees both (`book/src/crates.md`).
+  `zeste::relations!` in a crate that sees both (`book/src/crates.md`). To read that table: a model `#[model(table = "accounts_user", elsewhere)]`, given by `domain!(..).elsewhere::<M>()`, not in `schema()`.
 - A `jsonb` column is `Json<T>` (`#[zeste::json]` on `T`, above its derives)
   or `Json` (any JSON, never `serde_json::Value`); its keys are typed paths:
   `Station::facilities().bike_places().ge(10)` (`models/fields.md#json`). A `bytea` is `Bytes`, never `Vec<u8>`. A PostgreSQL enum: `#[derive(EnumType)]`. A translated text (zeste's feature `i18n`): `#[zeste::i18n]` above the derives, `#[i18n]` on the field (a column per language of `[workspace.metadata.zeste] languages`; `obj.title(langs)`, `Model::i18n().title(langs)`; on a resource `#[search(i18n(Model::title()))]`, `#[ordering(by(i18n(title)))]` and on the model `#[index(i18n_order(title))]`: `models/translated-fields.md`).

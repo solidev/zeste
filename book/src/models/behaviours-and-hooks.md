@@ -20,7 +20,7 @@ Both run for the [object writes](writing.md) (`insert`, `save`, `update`,
 every write of a [resource](../resources.md) of the model. Neither runs
 for a statement on rows (`db.execute(&Update…)`) nor for the `_raw`
 writes. The bulk writes (`bulk_create`, `bulk_update`) run the
-behaviours on each object, and no hook.
+behaviours on each object, and no hook; `bulk_restore` runs neither.
 
 > **There are no signals.** In Django, any module can connect a receiver
 > to `post_save` of any model, and a reader of the model cannot know what
@@ -148,12 +148,18 @@ back.
 | Runs hooks | Does not |
 | --- | --- |
 | `insert`, `save`, `update`, `delete` | `insert_raw`, `save_raw`, `update_raw` |
-| `get_or_create`, `update_or_create`: `inserted` when the row is created, `updated` when it is updated (with `OLD`, the row is read first, locked) | `bulk_create`, `bulk_create_with`, `bulk_update` (the behaviours run) |
+| `get_or_create`, `update_or_create`: `inserted` when the row is created, `updated` when it is updated (with `OLD`, the row is read first, locked) | `bulk_create`, `bulk_create_with`, `bulk_update` (the behaviours run); `bulk_restore` (nor do they) |
 | `delete_cascade`, for the object itself | the rows `delete_cascade` deletes with it |
 | every create, update and delete of a resource | a statement: `db.execute(&Update…)`, `execute_sql` |
+| | `db.link`, `db.unlink`, `fixtures::load` |
 
 A statement is about rows, not about an object, so it runs no hook,
 just as Django's `QuerySet.update()` sends no signal.
+
+A link of a many-to-many relation is a row of its link table, not a write
+of either model: Django's `m2m_changed` has no counterpart. When a rule
+depends on the links, give it one function that links and applies the
+rule, and call it everywhere instead of `db.link`.
 
 ### What a hook can reach
 

@@ -138,6 +138,8 @@ error: `NaiveDate` is chrono's: zeste's dates and times are jiff's, write `Date`
 A `Date`'s `Default` is jiff's `Date::ZERO` (chrono's was 1970-01-01), a
 `Timestamp`'s is 1970-01-01T00:00:00Z: a model filled with
 `..Default::default()` gets them for the dates it does not name.
+chrono's `with_timezone` is jiff's `in_tz` or `to_zoned_datetime`
+([Dates and times](../queries/dates.md)).
 
 **Which one to choose.** A moment in time (when a row was created, when a
 train leaves) is a `Timestamp`: PostgreSQL stores it as an instant,

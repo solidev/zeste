@@ -6,7 +6,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
-use super::{DOMAINS_COMMENT, EXTENSIONS_COMMENT, OBJECTS_COMMENT, SKIP_COMMENT, TABLES_COMMENT};
+use super::{
+    DATABASES_COMMENT, DOMAINS_COMMENT, EXTENSIONS_COMMENT, OBJECTS_COMMENT, SKIP_COMMENT,
+    TABLES_COMMENT,
+};
 use crate::Result;
 use crate::inspect::Plan;
 use crate::inspect::text::quoted;
@@ -25,7 +28,7 @@ impl Plan {
     /// - What is gone from the database is dropped: tables, and the
     ///   extensions and objects of `[extensions]`, `[objects]` and `[skip]`
     ///   (`[skip]` may name an extension or an object to leave it out).
-    /// - `[domains]` is kept as it is: no new table is modelled, so no new
+    /// - `[domains]` and `[databases]` are kept as they are: no new table is modelled, so no new
     ///   prefix needs a domain.
     ///
     /// Returns the merged plan, what is new (in `[skip]`) and what is gone.
@@ -56,6 +59,7 @@ impl Plan {
             }
         }
         out.domains = self.domains.clone();
+        out.databases = self.databases.clone();
         out.api = match (&self.api, &fresh.api) {
             (Some(mine), Some(theirs)) => Some(mine.update(theirs, &new, &out)),
             (mine, theirs) => mine.clone().or_else(|| theirs.clone()),
@@ -107,8 +111,9 @@ impl Plan {
         let text = |map: &BTreeMap<String, String>| -> BTreeMap<String, String> {
             map.iter().map(|(k, v)| (k.clone(), quoted(v))).collect()
         };
-        let sections: [(&str, &str, BTreeMap<String, String>); 5] = [
+        let sections: [(&str, &str, BTreeMap<String, String>); 6] = [
             ("domains", DOMAINS_COMMENT, text(&self.domains)),
+            ("databases", DATABASES_COMMENT, text(&self.databases)),
             (
                 "extensions",
                 EXTENSIONS_COMMENT,

@@ -171,6 +171,27 @@ fn domains_that_point_to_each_other_split_their_keys() {
     );
 }
 
+/// Of two domains that point to each other, one made again alone would
+/// come after the other, which comes after it: refused, nothing written.
+#[test]
+fn a_circle_is_not_written() {
+    let domains = domains("remade");
+    make(&domains, &mut NoRename, None).unwrap();
+    let books = &domains[2].dir;
+    std::fs::remove_dir_all(books).unwrap();
+    let refused = make(&domains, &mut NoRename, None).unwrap_err().to_string();
+    let expected = "nothing is written: these migrations depend on each other in a circle: \
+                    books 0001_initial on rooms 0002_keys on books 0001_initial. Their tables point \
+                    to each other: delete the migrations of books and rooms that no database has, \
+                    and make them together";
+    assert!(refused.contains(expected), "{refused}");
+    assert!(!books.exists());
+
+    std::fs::remove_dir_all(&domains[1].dir).unwrap();
+    make(&domains, &mut NoRename, None).unwrap();
+    assert_eq!(ordered(&domains).unwrap().len(), 5);
+}
+
 #[test]
 fn the_folder_has_an_index_for_the_binary() {
     let dir = folder("index", "library");
@@ -230,6 +251,39 @@ fn the_folder_has_an_index_for_the_binary() {
     // And a binary whose models are ahead of its migrations knows it.
     let ahead = Domain::embedded("library", dir, (embedded, state), vec![room(), shelf()]);
     assert_eq!(unmigrated(&[ahead]).unwrap(), ["library"]);
+}
+
+/// `check` in a binary away from its source tree (an image): the models are
+/// compared with the migrations compiled in, not with a folder that is not
+/// there.
+#[tokio::test]
+async fn check_without_the_source_tree() {
+    let dir = folder("away", "library");
+    let made = Domain::new("library", dir.clone(), vec![room()]);
+    make(std::slice::from_ref(&made), &mut NoRename, None).unwrap();
+    let read = |name: &str| -> &'static str {
+        let text = std::fs::read_to_string(dir.join(name)).unwrap();
+        Box::leak(text.into_boxed_str())
+    };
+    let embedded: &'static [(&'static str, &'static str)] =
+        Box::leak(vec![("0001_initial", read("0001_initial.sql"))].into_boxed_slice());
+    let state = read("0001_initial.state.json");
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    let check = ["check".to_owned()];
+    let built = Domain::embedded("library", dir.clone(), (embedded, state), vec![room()]);
+    zeste_db::migrations::run(&[built], &[], &check)
+        .await
+        .unwrap();
+    let ahead = Domain::embedded("library", dir, (embedded, state), vec![room(), shelf()]);
+    let refused = zeste_db::migrations::run(&[ahead], &[], &check)
+        .await
+        .unwrap_err()
+        .to_string();
+    assert!(
+        refused.contains("the migrations compiled in are behind the models, for: library"),
+        "{refused}"
+    );
 }
 
 /// What a database that zeste did not make has, and its models can say: a

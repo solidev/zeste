@@ -17,6 +17,8 @@ all-features = true
 
 [features]
 s3 = ["object_store/aws"]
+# The attributes of an image, written by a page's template as they are.
+pages = ["dep:askama"]
 
 [dependencies]
 zeste-core = { workspace = true, features = ["postgres"] }
@@ -25,6 +27,7 @@ tracing.workspace = true
 object_store = { version = "0.14", default-features = false, features = ["fs"] }
 futures-util = { version = "0.3", default-features = false }
 jiff.workspace = true
+askama = { version = "0.16", default-features = false, features = ["std"], optional = true }
 hmac = "0.13"
 sha2 = "0.11"
 # A file stored as it comes (`put_stream`): its content's SHA-1, as an
@@ -33,3 +36,4 @@ sha1 = "0.10"
 
 [dev-dependencies]
 tokio.workspace = true
+tracing-subscriber = { version = "0.3", features = ["fmt"] }

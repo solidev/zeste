@@ -10,11 +10,16 @@ use proc_macro2::{Group, Punct, Spacing, TokenStream, TokenTree};
 use quote::{format_ident, quote};
 use syn::parse::{Parse, ParseStream};
 use syn::punctuated::Punctuated;
-use syn::{Error, FieldsNamed, Ident, ItemStruct, Path, Result, Token, braced, parenthesized};
+use syn::{
+    Error, FieldsNamed, Ident, ItemStruct, LitStr, Path, Result, Token, braced, parenthesized,
+};
 
 /// `name { fields }`, or `pub name { fields }` for a group other crates
-/// include too.
+/// include too. zeste's own begin with `#[off("behaviours")]` when the
+/// feature they are of (and the module) is not on: a struct that includes
+/// one is given its fields, so that nothing else fails, and an error.
 struct GroupDef {
+    off: Option<LitStr>,
     public: bool,
     name: Ident,
     fields: TokenStream,
@@ -22,6 +27,16 @@ struct GroupDef {
 
 impl Parse for GroupDef {
     fn parse(input: ParseStream) -> Result<Self> {
+        let off = match input.call(syn::Attribute::parse_outer)?.as_slice() {
+            [] => None,
+            [one] if one.path().is_ident("off") => Some(one.parse_args()?),
+            [other, ..] => {
+                return Err(Error::new_spanned(
+                    other,
+                    "a group is a name and its fields, without attributes",
+                ));
+            }
+        };
         let public = input.parse::<Option<Token![pub]>>()?.is_some();
         let name = input.parse()?;
         let content;
@@ -30,6 +45,7 @@ impl Parse for GroupDef {
         // Checked here, so that a mistake is reported where it is written.
         syn::parse2::<FieldsNamed>(quote!({ #fields }))?;
         Ok(GroupDef {
+            off,
             public,
             name,
             fields,
@@ -41,12 +57,20 @@ impl Parse for GroupDef {
 /// its name, which `#[with_fields]` calls with the struct.
 pub fn field_group(input: TokenStream) -> Result<TokenStream> {
     let GroupDef {
+        off,
         public,
         name,
         fields,
     } = syn::parse2(input)?;
     let hidden = format_ident!("__zeste_fields_{name}");
     let dollar = Punct::new('$', Spacing::Alone);
+    let off = off.map(|feature| {
+        let feature = feature.value();
+        format!(
+            "`zeste::{feature}::{name}` needs zeste's feature `{feature}`: \
+             `zeste = {{ workspace = true, features = [\"{feature}\"] }}`"
+        )
+    });
     // A group for other crates is an exported macro, which Rust puts at the
     // root of its crate whatever the module it is written in.
     let (export, visibility) = match public {
@@ -58,7 +82,7 @@ pub fn field_group(input: TokenStream) -> Result<TokenStream> {
         #export
         macro_rules! #hidden {
             (#dollar(#dollar rest:tt)*) => {
-                ::zeste::__private::splice! { { #fields } #dollar(#dollar rest)* }
+                ::zeste::__private::splice! { #off { #fields } #dollar(#dollar rest)* }
             };
         }
         #[allow(unused_imports)]
@@ -110,8 +134,10 @@ pub fn with_fields(args: TokenStream, item: TokenStream) -> Result<TokenStream> 
     Ok(quote!(#group! { (#replace) #next #item }))
 }
 
-/// `{ fields } ( Name = Type, … ) struct`.
+/// `{ fields } ( Name = Type, … ) struct`, after the error of a group that
+/// is off.
 struct Splice {
+    off: Option<LitStr>,
     fields: TokenStream,
     replace: Vec<(Ident, TokenStream)>,
     item: ItemStruct,
@@ -119,6 +145,7 @@ struct Splice {
 
 impl Parse for Splice {
     fn parse(input: ParseStream) -> Result<Self> {
+        let off = input.parse()?;
         let fields;
         braced!(fields in input);
         let fields = fields.parse()?;
@@ -138,6 +165,7 @@ impl Parse for Splice {
             replace.push((name, value));
         }
         Ok(Splice {
+            off,
             fields,
             replace,
             item: input.parse()?,
@@ -168,6 +196,7 @@ fn substitute(tokens: TokenStream, replace: &[(Ident, TokenStream)]) -> TokenStr
 /// replaced as `group(Name = Type)` says.
 pub fn splice(input: TokenStream) -> Result<TokenStream> {
     let Splice {
+        off,
         fields,
         replace,
         mut item,
@@ -191,5 +220,6 @@ pub fn splice(input: TokenStream) -> Result<TokenStream> {
         }
         own.named.push(field);
     }
-    Ok(quote!(#item))
+    let off = off.map(|why| Error::new_spanned(&item.ident, why.value()).into_compile_error());
+    Ok(quote!(#off #item))
 }

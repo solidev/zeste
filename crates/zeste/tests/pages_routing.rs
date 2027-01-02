@@ -144,6 +144,20 @@ fn included_pages_with_error_pages_of_their_own() {
 }
 
 #[test]
+fn merged_pages_with_settings_of_their_own() {
+    let blog = blog().origin("https://example.org").sign_in("post");
+    let app = Application::new("Bakery", "1").with(Pages::new().merge(blog));
+    let problems = app.plugin_problems().join("\n");
+    assert!(
+        problems.contains(
+            "the pages merged have settings of their own (`Pages::origin`, `Pages::sign_in`): \
+             the site's are followed; give them to the site"
+        ),
+        "{problems}"
+    );
+}
+
+#[test]
 fn pages_that_hide_each_other_partly_are_warned_of() {
     // `pain/{slug}` and `{shop}/nouveau` both match `/pain/nouveau`
     // (which `new_bread` answers here); `{shop}/contact` meets

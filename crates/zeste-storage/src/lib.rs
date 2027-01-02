@@ -33,8 +33,11 @@
 //!   download;
 //! - `sending.rs`, `ranges.rs`: a file sent as it is read, a range of it,
 //!   a `304` (`ETag`, `Last-Modified`);
+//! - `srcset.rs`: an image with its resized copies, for a page's `<img>`;
 //! - `plugin.rs`: the application's `Files`, the served path, the
-//!   `storage-orphans` command.
+//!   `storage-orphans` command;
+//! - `place.rs`, `bucket.rs`: the bucket made (`storage-init`), the
+//!   warning of a storage nobody chose.
 
 // What the derives write, `::zeste::…`, is zeste's core: this crate is a
 // plugin outside it (the book, "Plugins").
@@ -47,13 +50,19 @@ use std::time::{Duration, Instant};
 use object_store::ObjectStore;
 
 pub use copies::{Copied, Copies};
+pub use place::Place;
+pub use srcset::{Attributes, Srcset};
 
+#[cfg(feature = "s3")]
+mod bucket;
 mod copies;
 mod objects;
+mod place;
 mod plugin;
 mod ranges;
 mod sending;
 mod signed;
+mod srcset;
 mod streams;
 
 /// The storage plugin: see the [module](self).
@@ -67,6 +76,13 @@ struct Inner {
     /// The bucket that signs addresses, and the prefix of the keys in it.
     #[cfg(feature = "s3")]
     signer: Option<(Arc<object_store::aws::AmazonS3>, String)>,
+    /// The bucket itself, for `storage-init`.
+    #[cfg(feature = "s3")]
+    bucket: Option<bucket::Bucket>,
+    /// The folder of a local storage, from the root of the disk.
+    folder: Option<std::path::PathBuf>,
+    /// The default folder was taken: `ZESTE_STORAGE` is not set.
+    unchosen: Option<place::Unchosen>,
     /// The public address the keys are below.
     base_url: Option<String>,
     /// Served by the application, below this path.
@@ -103,6 +119,10 @@ impl Storage {
                 store,
                 #[cfg(feature = "s3")]
                 signer: None,
+                #[cfg(feature = "s3")]
+                bucket: None,
+                folder: None,
+                unchosen: None,
                 base_url: None,
                 serve: None,
                 private: Vec::new(),
@@ -131,7 +151,8 @@ impl Storage {
         std::fs::create_dir_all(root).map_err(|e| format!("{}: {e}", root.display()))?;
         let store = object_store::local::LocalFileSystem::new_with_prefix(root)
             .map_err(|e| e.to_string())?;
-        Ok(Storage::of(Arc::new(store)))
+        let folder = root.canonicalize().unwrap_or_else(|_| root.to_owned());
+        Ok(Storage::of(Arc::new(store)).change(|inner| inner.folder = Some(folder)))
     }
 
     /// Files in the S3 bucket `bucket`, below `prefix`, with the
@@ -143,10 +164,9 @@ impl Storage {
         reason = "an `Arc` made two lines above has one owner"
     )]
     pub fn s3(bucket: &str, prefix: &str) -> Result<Storage, String> {
-        let s3 = object_store::aws::AmazonS3Builder::from_env()
-            .with_bucket_name(bucket)
-            .build()
-            .map_err(|e| e.to_string())?;
+        let builder = object_store::aws::AmazonS3Builder::from_env().with_bucket_name(bucket);
+        let region = builder.get_config_value(&object_store::aws::AmazonS3ConfigKey::Region);
+        let s3 = builder.build().map_err(|e| e.to_string())?;
         let s3 = Arc::new(s3);
         let prefix = prefix.trim_matches('/');
         let store: Arc<dyn ObjectStore> = match prefix.is_empty() {
@@ -155,15 +175,24 @@ impl Storage {
         };
         let mut storage = Storage::of(store);
         let inner = Arc::get_mut(&mut storage.inner).expect("new");
+        inner.bucket = Some(bucket::Bucket {
+            name: bucket.to_owned(),
+            region,
+            s3: s3.clone(),
+        });
         inner.signer = Some((s3, prefix.to_owned()));
         Ok(storage)
     }
 
     /// From `ZESTE_STORAGE` and `ZESTE_MEDIA_URL`: see the [module](self).
+    /// Without `ZESTE_STORAGE`, the folder `./media`, wherever the program
+    /// was started: its first write says which, as a warning.
     pub fn from_env() -> Result<Storage, String> {
         // A variable set to nothing is one not set (`zeste::db::settings`).
         let var = zeste::db::settings::text;
-        let location = var("ZESTE_STORAGE").unwrap_or_else(|| "file://./media".to_owned());
+        let chosen = var("ZESTE_STORAGE");
+        let unchosen = chosen.is_none();
+        let location = chosen.unwrap_or_else(|| "file://./media".to_owned());
         let media_url = var("ZESTE_MEDIA_URL");
         let storage = if let Some(path) = location.strip_prefix("file://") {
             let storage = Storage::local(path)?;
@@ -186,6 +215,10 @@ impl Storage {
             return Err(format!(
                 "ZESTE_STORAGE={location}: expected file:///folder or s3://bucket/prefix"
             ));
+        };
+        let storage = match unchosen {
+            true => storage.unchosen(),
+            false => storage,
         };
         let storage = match &media_url {
             Some(url) => storage.base_url(url),

@@ -10,8 +10,6 @@ publish = false
 
 [workspace.dependencies]
 {zeste}
-serde = {{ version = "1", features = ["derive"] }}
-serde_json = "1"
 
 # What the `zeste` tool reads: the application crate, and where the domains
 # are (crates/<domain>/<domain>-<layer>).

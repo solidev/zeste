@@ -13,9 +13,10 @@ use super::Written;
 use crate::Result;
 use crate::add::write_new;
 use crate::inspect::Plan;
+use crate::inspect::databases::DEFAULT;
 use crate::inspect::lib_file::{extend_lib, extend_lib_with_enums, lib_source};
 use crate::inspect::model_source::model_source;
-use crate::inspect::names::{module_name, prefix};
+use crate::inspect::names::{module_name, module_of};
 use crate::inspect::types::enums;
 use crate::names::{ident, krate};
 use crate::project::Project;
@@ -84,12 +85,15 @@ impl Models<'_> {
             return Ok(());
         }
         if !existed {
-            crate::add::layer(project, domain, "models")?;
+            match self.plan.database_of(domain) {
+                DEFAULT => crate::add::layer(project, domain, "models")?,
+                _ => crate::add::unmounted_layer(project, domain, "models")?,
+            }
         }
         let mut modules = Vec::new();
         for table in tables {
             let entry = &self.plan.tables[&table.name];
-            let module = module_name(prefix(&table.name).1);
+            let module = module_of(self.plan, &table.name);
             let source = model_source(
                 self.plan,
                 self.inspected,

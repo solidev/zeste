@@ -36,6 +36,11 @@ pub(super) fn schema(model: &ModelDef) -> TokenStream {
         let (name, prefix) = (&c.name, c.key_prefix.as_ref()?);
         Some(quote!((#name, #prefix)))
     });
+    // Whose table it is: `schema()` lists its crate's own only.
+    let whose = match model.args.elsewhere {
+        true => quote!(ElsewhereTable),
+        false => quote!(OwnTable),
+    };
     quote! {
         impl #q::Schema for #ident {
             const COLUMN_DEFS: &'static [#q::ColumnDef] = &[#(#column_defs),*];
@@ -49,6 +54,8 @@ pub(super) fn schema(model: &ModelDef) -> TokenStream {
             const KEY_PREFIXES: &'static [(&'static str, ::core::option::Option<&'static str>)] =
                 &[#(#key_prefixes),*];
         }
+
+        impl #q::#whose for #ident {}
     }
 }
 

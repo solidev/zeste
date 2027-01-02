@@ -92,3 +92,41 @@ async fn a_fixture_as_django_writes_it(t: Test) {
     let refused = load(&t.db, &tables, &wrong).await.unwrap_err().to_string();
     assert!(refused.contains("`nowhere.thing` is no table"), "{refused}");
 }
+
+/// The lists of many-to-many keys replace the links the rows had, and
+/// leave the other rows' alone; a key given twice is one link.
+#[zeste::test(seed = "../seed.sql")]
+async fn the_links_are_replaced(t: Test) {
+    let tables = sample::app().schema();
+    let links = async || -> Vec<(i64, i64)> {
+        t.db.query_sql(
+            "SELECT user_id, group_id FROM accounts_user_groups ORDER BY 1, 2",
+            &[],
+        )
+        .await
+        .unwrap()
+    };
+    // The seed's: alice (3) ships; bob (4) drives and ships.
+    assert_eq!(links().await, [(3, 2), (4, 1), (4, 2)]);
+    let dumped = dump(&t.db, &tables).await.unwrap();
+    let user = |id: i64, groups: Value| {
+        let mut user = dumped
+            .iter()
+            .find(|o| o["model"] == "accounts_user" && o["pk"] == id)
+            .unwrap()
+            .clone();
+        user["fields"]["groups"] = groups;
+        user
+    };
+    let given = [user(5, json!([2, 1, 2])), user(3, json!([]))];
+    load(&t.db, &tables, &given).await.unwrap();
+    assert_eq!(links().await, [(4, 1), (4, 2), (5, 1), (5, 2)]);
+    // A user given twice has the groups it is given last.
+    let given = [user(5, json!([2])), user(5, json!([1]))];
+    load(&t.db, &tables, &given).await.unwrap();
+    assert_eq!(links().await, [(4, 1), (4, 2), (5, 1)]);
+    // A group that is not there: refused, the links as they were.
+    let wrong = [user(4, json!([99]))];
+    assert!(load(&t.db, &tables, &wrong).await.is_err());
+    assert_eq!(links().await, [(4, 1), (4, 2), (5, 1)]);
+}

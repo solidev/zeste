@@ -11,11 +11,15 @@ use super::lang::{OneLanguage, SiteLanguage};
 use super::page::Page;
 use zeste::api::{BoxFuture, Plugin, Setup, TrailingSlash};
 
+mod chosen;
 mod find;
 mod guarded;
 mod include;
 mod listed;
 mod overlaps;
+mod root;
+
+pub(super) use chosen::CHOOSES;
 
 /// What answers an error page, given the error.
 pub(super) type ErrorPage<L> =
@@ -111,6 +115,12 @@ impl<L: SiteLanguage> Pages<L> {
     }
 
     /// Where `lang`'s pages live: `"/english"`, `""` (the root).
+    ///
+    /// When every language has a prefix, `/` sends to the home (the page
+    /// of path `""`) of the visitor's language: the one chosen on the site
+    /// ([`PageCall::switch_url`]), the user's
+    /// (`Application::user_language`), the browser's (`Accept-Language`),
+    /// else the master. A route of the application at `/` comes first.
     pub fn prefix(mut self, lang: L, prefix: &str) -> Pages<L> {
         let prefix = prefix.trim_matches('/');
         self.prefixes[lang.index()] = match prefix.is_empty() {
@@ -235,9 +245,10 @@ impl<L: SiteLanguage> Plugin for Pages<L> {
         let checked = site.clone();
         setup.problems(move |app| checked.problems(app));
         let warned = site.clone();
-        setup.warnings(move |_| {
+        setup.warnings(move |app| {
             let mut out = warned.warned.clone();
             out.extend(warned.overlap_warnings());
+            out.extend(warned.root_warning(app));
             out
         });
         let listed = site.clone();

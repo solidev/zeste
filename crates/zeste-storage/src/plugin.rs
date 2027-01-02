@@ -1,7 +1,7 @@
 //! The storage in the application: its [`Files`](zeste::api::files::Files)
 //! (a file's address and size for an answer, signed in S3), and its
 //! installation (the health check, the served path `/media/…` with the
-//! resized copies, the `storage-orphans` command).
+//! resized copies, the commands `storage-init` and `storage-orphans`).
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -13,6 +13,7 @@ use zeste::db::locks::Held as _;
 
 use super::Storage;
 use super::objects::content_type;
+use super::place::Place;
 use super::sending::Asking;
 use zeste::api::files::{Files, FilesService};
 use zeste::api::{
@@ -111,7 +112,7 @@ impl Files for Storage {
 }
 
 impl Storage {
-    fn public_url(&self, key: &str) -> Option<String> {
+    pub(super) fn public_url(&self, key: &str) -> Option<String> {
         if let Some(base) = &self.inner.base_url {
             return Some(format!("{base}{key}"));
         }
@@ -175,6 +176,18 @@ impl Plugin for Storage {
                 }
             }));
         }
+        let storage = self.clone();
+        setup.command(
+            "storage-init",
+            "make the bucket of the files when it is not there",
+            move |_: CommandInput| {
+                let storage = storage.clone();
+                async move {
+                    println!("{}", said(&storage.init().await?));
+                    Ok(())
+                }
+            },
+        );
         let storage = self;
         setup.command(
             "storage-orphans",
@@ -242,6 +255,15 @@ impl Storage {
         }
         eprintln!("{orphans} files no row names");
         Ok(())
+    }
+}
+
+/// What `storage-init` prints.
+fn said(place: &Place) -> String {
+    match place {
+        Place::BucketMade(name) => format!("made the bucket {name}"),
+        Place::Bucket(name) => format!("the bucket {name} is there"),
+        Place::Folder(folder) => format!("the folder {} is there", folder.display()),
     }
 }
 

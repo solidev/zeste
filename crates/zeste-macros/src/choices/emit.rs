@@ -122,7 +122,14 @@ impl ChoicesDef {
         let (q, name) = (quote!(::zeste::query), &self.name);
         // A cast names the enumerated type, or a text.
         let sql = self.enum_type.as_deref().unwrap_or("text");
+        // `#[search(..)]` reads a text, which an enumerated type is not.
+        let searched = self
+            .enum_type
+            .is_none()
+            .then(|| quote!(impl #q::text_search::SearchedText for #name {}));
         quote! {
+        #searched
+
         impl #q::ToValue for #name {
             fn to_value(self) -> #q::Value {
                 #q::Value::Text(#q::TextChoices::value(&self).to_owned())

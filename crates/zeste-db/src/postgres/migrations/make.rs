@@ -9,10 +9,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
+use super::apply::step;
 use super::diff::{Ask, Operation, TO_COMPLETE, diff};
 use super::file::{DEPENDS, HEADER, state_path};
+use super::order::{Disorder, Step, chained, order};
 use super::state::State;
-use super::{Domain, Key, clashes, failed, recorded_state, write_indexes, written};
+use super::{Domain, Key, clashes, failed, migrations_of, recorded_state, write_indexes, written};
 use crate::Error;
 
 /// A migration [`make`] wrote.
@@ -110,17 +112,60 @@ pub fn make(
         plans.push(Plan::of(domain, after, ask)?);
     }
     let run = Run::of(&plans, name);
+    let files: Vec<Vec<File>> = plans.iter().map(|plan| plan.files(&run)).collect();
+    applicable(&plans, &files)?;
     let mut done = Vec::new();
-    for plan in &plans {
-        if !plan.values.is_empty() {
-            done.push(plan.write_values()?);
-        }
-        if !plan.ops.is_empty() {
-            run.write(plan, &mut done)?;
+    for (plan, files) in plans.iter().zip(files) {
+        for file in files {
+            done.push(write_file(plan.domain, file)?);
         }
     }
     write_indexes(domains)?;
     Ok(done)
+}
+
+/// A migration to write: its name, what it holds, the state it leaves.
+struct File {
+    name: String,
+    part: Part,
+    state: State,
+}
+
+/// Refuses the files when they could not be applied with the migrations
+/// already there: a circle, met when some domains' migrations were deleted
+/// to be made again, and not those of a domain they point to both ways.
+fn applicable(plans: &[Plan<'_>], files: &[Vec<File>]) -> Result<(), Error> {
+    if files.iter().all(Vec::is_empty) {
+        return Ok(());
+    }
+    let mut steps = Vec::new();
+    for (plan, files) in plans.iter().zip(files) {
+        let mut there = written(plan.domain)?;
+        if there.is_empty() && files.is_empty() {
+            // A crate without its sources: what it was compiled with.
+            there = migrations_of(plan.domain)?;
+        }
+        let new = files.iter().map(|file| Step {
+            key: (plan.domain.name.clone(), file.name.clone()),
+            depends: file.part.depends.iter().cloned().collect(),
+        });
+        steps.extend(chained(there.iter().map(step).chain(new)));
+    }
+    order(&steps).map(|_| ()).map_err(|why| {
+        let help = match &why {
+            Disorder::Missing { .. } => String::new(),
+            Disorder::Circle(keys) => {
+                let domains: BTreeSet<&str> = keys.iter().map(|(d, _)| d.as_str()).collect();
+                let domains: Vec<&str> = domains.into_iter().collect();
+                format!(
+                    ". Their tables point to each other: delete the migrations of {} that no \
+                     database has, and make them together",
+                    domains.join(" and ")
+                )
+            }
+        };
+        failed(format!("nothing is written: {why}{help}"))
+    })
 }
 
 /// What one domain's next migration holds.
@@ -161,9 +206,21 @@ impl<'a> Plan<'a> {
         })
     }
 
+    /// The migrations to write, in their order.
+    fn files(&self, run: &Run) -> Vec<File> {
+        let mut files = Vec::new();
+        if !self.values.is_empty() {
+            files.push(self.labels());
+        }
+        if !self.ops.is_empty() {
+            files.extend(run.files(self));
+        }
+        files
+    }
+
     /// The migration of the labels added, and the state it leaves: the
     /// last one's, with those types' labels as the models have them.
-    fn write_values(&self) -> Result<Written, Error> {
+    fn labels(&self) -> File {
         let mut between = self.before.clone();
         for state in between.enums.iter_mut() {
             if let Some(now) = self.after.enums.iter().find(|e| e.name == state.name) {
@@ -179,14 +236,14 @@ impl<'a> Plan<'a> {
             })
             .collect();
         let names: Vec<&str> = names.into_iter().collect();
-        let file = format!("{:04}_{}_labels", self.number - 1, slug(&names.join("_")));
-        std::fs::create_dir_all(&self.domain.dir)
-            .map_err(|e| failed(format!("{:?}: {e}", self.domain.dir)))?;
-        let part = Part {
-            ops: self.values.clone(),
-            depends: BTreeSet::new(),
-        };
-        write_file(self.domain, file, part, &between)
+        File {
+            name: format!("{:04}_{}_labels", self.number - 1, slug(&names.join("_"))),
+            part: Part {
+                ops: self.values.clone(),
+                depends: BTreeSet::new(),
+            },
+            state: between,
+        }
     }
 
     /// The name of its first migration in this run.
@@ -250,17 +307,18 @@ impl Run {
         }
     }
 
-    /// Writes a domain's migration; two when some of its keys must wait
+    /// A domain's migration; two when some of its keys must wait
     /// for a migration of a domain that needs its own tables (a knot):
     /// the first without them, then `NNNN_keys`.
-    fn write(&self, plan: &Plan<'_>, done: &mut Vec<Written>) -> Result<(), Error> {
+    fn files(&self, plan: &Plan<'_>) -> Vec<File> {
         let (now, later) = self.parts(plan);
-        std::fs::create_dir_all(&plan.domain.dir)
-            .map_err(|e| failed(format!("{:?}: {e}", plan.domain.dir)))?;
-        let first = self.first_names[&plan.domain.name].clone();
+        let first = |state: State| File {
+            name: self.first_names[&plan.domain.name].clone(),
+            part: now,
+            state,
+        };
         if later.ops.is_empty() {
-            done.push(write_file(plan.domain, first, now, &plan.after)?);
-            return Ok(());
+            return vec![first(plan.after.clone())];
         }
         // The state between the two: without the keys that wait.
         let mut between = plan.after.clone();
@@ -273,10 +331,12 @@ impl Run {
                 }
             }
         }
-        done.push(write_file(plan.domain, first, now, &between)?);
-        let keys = format!("{:04}_keys", plan.number + 1);
-        done.push(write_file(plan.domain, keys, later, &plan.after)?);
-        Ok(())
+        let keys = File {
+            name: format!("{:04}_keys", plan.number + 1),
+            part: later,
+            state: plan.after.clone(),
+        };
+        vec![first(between), keys]
     }
 
     /// A domain's operations: those of its first migration, with what it
@@ -323,12 +383,18 @@ struct Part {
 }
 
 /// Writes a migration and its state.
-fn write_file(domain: &Domain, file: String, part: Part, state: &State) -> Result<Written, Error> {
+fn write_file(domain: &Domain, file: File) -> Result<Written, Error> {
+    let File {
+        name: file,
+        part,
+        state,
+    } = file;
     let here = &domain.name;
+    std::fs::create_dir_all(&domain.dir).map_err(|e| failed(format!("{:?}: {e}", domain.dir)))?;
     let path = domain.dir.join(format!("{file}.sql"));
     let depends: Vec<Key> = part.depends.into_iter().collect();
     let text = file_text(here, &file, &depends, &part.ops);
-    let state_text = serde_json::to_string_pretty(state).map_err(failed)? + "\n";
+    let state_text = serde_json::to_string_pretty(&state).map_err(failed)? + "\n";
     std::fs::write(&path, &text).map_err(|e| failed(format!("{path:?}: {e}")))?;
     std::fs::write(state_path(&path), state_text).map_err(|e| failed(format!("{path:?}: {e}")))?;
     Ok(Written {

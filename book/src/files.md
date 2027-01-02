@@ -48,7 +48,32 @@ Give the plugin to the application, in `app()`:
 | `AWS_ENDPOINT`, `AWS_ALLOW_HTTP` | for a server that speaks S3 but is not Amazon's (MinIO, RustFS…) |
 
 With nothing set, the files go to `./media` and the application serves
-them at `/media/<key>`, which is what you want in development.
+them at `/media/<key>`, which is what you want in development. That folder
+is where the program was started: the first file written says which, as a
+warning, so that a command run from elsewhere does not write apart in
+silence.
+
+```text
+WARN zeste::storage: ZESTE_STORAGE is not set: files are written in /srv/library/media
+```
+
+### Making the bucket: `storage-init` {#storage-init}
+
+A new S3 server, in development or in a CI, has no bucket yet:
+
+```bash
+zeste storage-init
+```
+
+```text
+made the bucket library
+```
+
+It asks for the bucket of `ZESTE_STORAGE` with the application's own
+credentials, in `AWS_REGION`, and says so when it is there already. Its
+rights (who reads it) are the server's defaults, private on S3.
+`Storage::init()` does the same from code, and answers a
+[`Place`](api:zeste::storage::Place).
 
 ## A file column {#the-column}
 
@@ -493,6 +518,7 @@ stores any stream of bytes the same way.
 | [`Storage::from_env()`](api:zeste::storage::Storage::from_env) | from `ZESTE_STORAGE`, `ZESTE_MEDIA_URL`, `ZESTE_STORAGE_ACCEL`, `ZESTE_STORAGE_PRIVATE` |
 | [`Storage::local(folder)`](api:zeste::storage::Storage::local) | files in a folder, created if needed |
 | [`Storage::s3(bucket, prefix)`](api:zeste::storage::Storage::s3) | files in a bucket, with the `AWS_*` variables (feature `storage-s3`) |
+| [`init()`](api:zeste::storage::Storage::init) | makes the bucket when it is not there ([`storage-init`](#storage-init)) |
 | [`.base_url(url)`](api:zeste::storage::Storage::base_url) | the public address the keys are below |
 | [`.serve(path)`](api:zeste::storage::Storage::serve) | the application serves the files at `path/<key>`; and gives them that address when there is no `base_url` |
 | [`.expiry(duration)`](api:zeste::storage::Storage::expiry) | how long a signed address is valid (an hour) |

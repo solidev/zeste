@@ -509,3 +509,20 @@ async fn a_polygon_column_becomes_a_multipolygon_one() {
         .unwrap();
     assert_eq!(shapes, [(1, Some("MULTIPOLYGON".to_owned())), (2, None)]);
 }
+
+/// A connection PostgreSQL refuses says why in its own words, not the
+/// driver's "db error" alone.
+#[tokio::test]
+async fn a_connection_refused_says_why() {
+    let Some(url) = zeste_db::testing::database_url() else {
+        return;
+    };
+    let (server, _) = url.rsplit_once('/').expect("a database's address");
+    let db = Db::connect(&format!("{server}/zeste_nowhere")).unwrap();
+    let refused = db.batch_execute("SELECT 1").await.unwrap_err().to_string();
+    assert!(refused.starts_with("connection pool: "), "{refused}");
+    assert!(
+        refused.contains("database \"zeste_nowhere\" does not exist"),
+        "{refused}"
+    );
+}

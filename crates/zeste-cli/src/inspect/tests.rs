@@ -3,7 +3,7 @@ use zeste_db::migrations::{ColumnState, ReferenceState, State, TableState, Uniqu
 
 use super::check::check;
 use super::model_source::model_source;
-use super::names::{camel, default_domain, field, prefix};
+use super::names::{camel, default_domain, field, module_of, prefix};
 use super::types::rust_type;
 use super::*;
 
@@ -306,6 +306,43 @@ fn what_apply_refuses() {
     );
 }
 
+/// Two prefixes in one domain: two tables of one name after it have a file
+/// each, by their whole name.
+#[test]
+fn two_prefixes_in_one_domain() {
+    let mut inspected = database();
+    for name in ["bank_source", "newsfeed_source", "bank_note"] {
+        let source = table(name, vec![column("id", "bigint")]);
+        inspected.state.tables.push(source);
+    }
+    let mut plan = Plan::propose(&inspected);
+    assert_eq!(module_of(&plan, "bank_source"), "source");
+    for name in ["bank_source", "newsfeed_source", "bank_note"] {
+        plan.tables.get_mut(name).unwrap().domain = Some("legacy".to_owned());
+    }
+    assert_eq!(module_of(&plan, "bank_source"), "bank_source");
+    assert_eq!(module_of(&plan, "newsfeed_source"), "newsfeed_source");
+    assert_eq!(module_of(&plan, "bank_note"), "note");
+}
+
+/// A domain's name refused is said once, whatever its tables.
+#[test]
+fn a_domain_refused_once() {
+    let inspected = database();
+    let mut plan = Plan::propose(&inspected);
+    let tables = plan.tables.len();
+    for entry in plan.tables.values_mut() {
+        entry.domain = Some("old_shop".to_owned());
+    }
+    let errors = check(&plan, &inspected, None);
+    let said: Vec<&String> = errors.iter().filter(|e| e.contains("lowercase")).collect();
+    assert_eq!(said.len(), 1, "{errors:#?}");
+    assert!(
+        said[0].contains(&format!("(the domain of {tables} tables)")),
+        "{said:?}"
+    );
+}
+
 #[test]
 fn an_extension_left_out() {
     // A port of part of a database leaves out what only the other parts
@@ -367,4 +404,81 @@ fn a_model() {
             .text
             .contains("#[unique(name = \"catalog_family_labels_uniq\", on(family_id, label_id))]")
     );
+}
+
+/// A domain in another database: written, read back, kept by an update,
+/// said on its models; what cannot be is refused.
+#[test]
+fn a_domain_of_another_database() {
+    let inspected = database();
+    let mut plan = Plan::propose(&inspected);
+    let text = plan.to_text("a test", &BTreeSet::new(), &[]);
+    assert!(text.contains("[databases]\n"), "{text}");
+    plan.databases
+        .insert("shop".to_owned(), "old-shop".to_owned());
+    let text = plan.to_text("a test", &BTreeSet::new(), &[]);
+    assert!(
+        text.contains("[databases]\nshop = \"old-shop\"\n"),
+        "{text}"
+    );
+    assert_eq!(Plan::parse(&text).unwrap(), plan);
+    assert_eq!(plan.update(&Plan::propose(&inspected)).0, plan);
+    assert_eq!(check(&plan, &inspected, None), Vec::<String>::new());
+
+    let calendar = inspected.state.table("_shop_calendar").unwrap();
+    let none = BTreeSet::new();
+    let source = model_source(
+        &plan,
+        &inspected,
+        calendar,
+        "shop",
+        &none,
+        &Default::default(),
+    )
+    .unwrap();
+    let model = "#[model(table = \"_shop_calendar\", database = \"old-shop\")]";
+    assert!(source.text.contains(model), "{}", source.text);
+
+    let mut wrong = plan.clone();
+    wrong.databases = [("shop", "Old shop"), ("nowhere", "x")]
+        .map(|(domain, name)| (domain.to_owned(), name.to_owned()))
+        .into();
+    assert_eq!(
+        check(&wrong, &inspected, None),
+        [
+            "[databases] nowhere: not a domain of the plan's tables",
+            "[databases] shop: `Old shop` is not a database's name (lower-case letters, \
+             digits, `_`, `-`)",
+        ]
+    );
+    // A key from a database to another.
+    let mut linked = inspected.clone();
+    let day = table(
+        "_shop_day",
+        vec![column("id", "bigint"), key("family_id", "catalog_family")],
+    );
+    linked.state.tables.push(day);
+    let mut plan = Plan::propose(&linked);
+    plan.databases.insert("shop".to_owned(), "old".to_owned());
+    assert_eq!(
+        check(&plan, &linked, None),
+        [
+            "_shop_day.family_id points to catalog_family, in the database default, and its own \
+             is old: a key does not go from a database to another"
+        ]
+    );
+}
+
+/// The same table name in two databases is two tables.
+#[test]
+fn the_tables_of_a_file_and_their_database() {
+    let source = "#[derive(Model)]
+        #[model(table = \"a\", behaviours(Tracking), database = \"old\")]
+        pub struct A { pub id: AId }
+        #[derive(Model)]
+        #[model(table = \"b\", pk = \"code\", manual_key)]
+        pub struct B { pub code: BId }";
+    let found = super::check::models_of(source);
+    let expected = [("a", "old"), ("b", "default")];
+    assert_eq!(found, expected.map(|(t, d)| (t.to_owned(), d.to_owned())));
 }

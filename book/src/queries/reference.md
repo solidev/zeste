@@ -219,6 +219,7 @@ one, for a helper that takes nullable columns.
 | [`bulk_create(&objects)`](api:zeste::db::Db::bulk_create) | `Vec<M>`, as stored, in order | [Writing](writing.md#writing-many-rows) |
 | [`bulk_create_with(&objects, conflicts)`](api:zeste::db::Db::bulk_create_with) | `Vec<M>`: [`Conflicts`](api:zeste::query::Conflicts) `ignore()` or `update(unique, &columns)` | [Writing](writing.md#writing-many-rows) |
 | [`bulk_update(&objects, &columns)`](api:zeste::db::Db::bulk_update) | `u64`, rows changed | [Writing](writing.md#writing-many-rows) |
+| [`bulk_restore(&objects)`](api:zeste::db::Db::bulk_restore) | `u64`, rows written as they are: keys and dates kept | [Writing](writing.md#rows-as-they-are) |
 | [`load_one(query, keys)`](api:zeste::db::Db::load_one) | `HashMap<KeyOf<M>, M>` (`HashMap<TrainId, Train>`); the keys typed or raw, never another table's (here and below) | [Loading](loading.md) |
 | [`load_many(query, key, keys)`](api:zeste::db::Db::load_many) | `HashMap<K, Vec<M>>`, `K` the type of the `key` column | [Loading](loading.md) |
 | [`load_m2m(query, &link, keys)`](api:zeste::db::Db::load_m2m) | `HashMap<KeyOf<A>, Vec<M>>`; `link` a [`Link<A, M>`](api:zeste::query::Link) | [Loading](loading.md) |

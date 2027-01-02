@@ -231,6 +231,21 @@ impl<M: Model> Insert<M> {
         }
         self
     }
+
+    /// The same insert, giving its row this key, whoever makes the keys:
+    /// what zeste-db's `bulk_restore` writes.
+    #[doc(hidden)]
+    pub fn with_key(mut self, key: Value) -> Self {
+        self.values.retain(|(c, _)| c.col != M::PK);
+        let column = PathRef {
+            root: M::TABLE,
+            hops: Vec::new(),
+            col: M::PK,
+        };
+        self.values.insert(0, (column, Expr::Lit(key)));
+        self
+    }
+
     /// The value it gives `column`, when it is a value (not an expression).
     pub fn literal(&self, column: &str) -> Option<&Value> {
         self.values.iter().find_map(|(c, e)| match e {

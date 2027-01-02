@@ -4,12 +4,12 @@
 //! there, updated; the many-to-many lists replacing the links; the
 //! identities set past the keys loaded.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Map, Value};
 use zeste_query::{HopKind, Table, Value as SqlValue};
 
-use super::{q, table_of};
+use super::{identity_past, q, table_of};
 use crate::{Db, Error};
 
 /// What a load wrote: the rows of each table, in the order loaded.
@@ -55,13 +55,9 @@ pub async fn load(db: &Db, tables: &[Table], objects: &[Value]) -> Result<Loaded
         for row in mine.filter(|_| !late.is_empty()) {
             set_late(tx.db(), row, late).await?;
         }
-        identity_past(tx.db(), table).await?;
+        identity_past(tx.db(), table.name, table.primary_key, table.columns).await?;
     }
-    for row in &rows {
-        for (through, from, to, keys) in &row.links {
-            relink(tx.db(), row, (through, from, to), keys).await?;
-        }
-    }
+    relink(tx.db(), &rows).await?;
     tx.commit().await?;
     Ok(loaded)
 }
@@ -223,56 +219,66 @@ async fn set_late(db: &Db, row: &Row<'_>, late: &[&str]) -> Result<(), Error> {
     Ok(())
 }
 
-/// A row's links of one relation replaced by `keys`.
-async fn relink(
-    db: &Db,
-    row: &Row<'_>,
-    (through, from, to): (&str, &str, &str),
-    keys: &[Value],
-) -> Result<(), Error> {
-    let pk = Value::Array(vec![row.pk.clone()]).to_string();
-    let delete = format!(
-        "DELETE FROM {} WHERE CAST({} AS text) IN (SELECT json_array_elements_text(CAST(CAST($1 AS text) AS json)))",
-        q(through),
-        q(from)
-    );
-    db.execute_sql(&delete, &[SqlValue::Text(pk)]).await?;
-    let mut pairs: BTreeMap<String, Value> = BTreeMap::new();
-    for key in keys {
-        pairs.insert(key.to_string(), key.clone());
+/// A many-to-many relation as its link table holds it: the table, its
+/// column to the rows, its column to the others.
+type Link = (&'static str, &'static str, &'static str);
+
+/// How many rows, or links, a statement on a link table is about.
+const LINKS: usize = 10_000;
+
+/// The links the rows give, relation by relation: each replaces those its
+/// rows had.
+async fn relink(db: &Db, rows: &[Row<'_>]) -> Result<(), Error> {
+    // A row given twice has the links it gave last.
+    let mut last: BTreeMap<(Link, String), usize> = BTreeMap::new();
+    let mut relations: BTreeMap<Link, Vec<(&Value, &[Value])>> = BTreeMap::new();
+    for row in rows {
+        for (through, from, to, keys) in &row.links {
+            let link = (*through, *from, *to);
+            let given = relations.entry(link).or_default();
+            let at = *last
+                .entry((link, row.pk.to_string()))
+                .or_insert(given.len());
+            match given.get_mut(at) {
+                Some(before) => before.1 = keys,
+                None => given.push((&row.pk, keys)),
+            }
+        }
     }
-    for key in pairs.values() {
-        let link = serde_json::json!({ from: row.pk, to: key }).to_string();
-        let sql = format!(
-            "INSERT INTO {t} ({f}, {o}) SELECT {f}, {o} FROM json_populate_record(CAST(NULL AS \
-             {t}), CAST(CAST($1 AS text) AS json))",
-            t = q(through),
-            f = q(from),
-            o = q(to)
-        );
-        db.execute_sql(&sql, &[SqlValue::Text(link)]).await?;
+    for (link, given) in &relations {
+        relink_one(db, *link, given).await?;
     }
     Ok(())
 }
 
-/// An identity key set past the largest loaded: the next row the
-/// application inserts gets a key of its own.
-async fn identity_past(db: &Db, table: &Table) -> Result<(), Error> {
-    let key = table.columns.iter().find(|c| c.name == table.primary_key);
-    let integer = key.is_some_and(|c| matches!(c.sql_type, "bigint" | "integer" | "smallint"));
-    if !integer {
-        return Ok(());
+/// The links of one relation replaced, for these rows: the keys are read
+/// from JSON as the link table's own columns, so that its indexes serve.
+async fn relink_one(
+    db: &Db,
+    (through, from, to): Link,
+    given: &[(&Value, &[Value])],
+) -> Result<(), Error> {
+    let (t, f, o) = (q(through), q(from), q(to));
+    let sent =
+        format!("json_populate_recordset(CAST(NULL AS {t}), CAST(CAST($1 AS text) AS json))");
+    let delete = format!("DELETE FROM {t} WHERE {f} IN (SELECT {f} FROM {sent})");
+    for rows in given.chunks(LINKS) {
+        let owners = rows.iter().map(|(pk, _)| serde_json::json!({ from: pk }));
+        let json = Value::Array(owners.collect()).to_string();
+        db.execute_sql(&delete, &[SqlValue::Text(json)]).await?;
     }
-    let sql = format!(
-        "SELECT setval(seq, GREATEST((SELECT max({pk}) FROM {t}), 1)) FROM (SELECT \
-         pg_get_serial_sequence($1, $2) AS seq) AS s WHERE seq IS NOT NULL",
-        t = q(table.name),
-        pk = q(table.primary_key)
-    );
-    let params = [
-        SqlValue::Text(q(table.name)),
-        SqlValue::Text(table.primary_key.to_owned()),
-    ];
-    let _: Vec<(i64,)> = db.query_sql(&sql, &params).await?;
+    let mut links: Vec<Value> = Vec::new();
+    for (pk, keys) in given {
+        // In the order given (a gallery's); a key given twice is one link.
+        let mut seen = BTreeSet::new();
+        for key in keys.iter().filter(|key| seen.insert(key.to_string())) {
+            links.push(serde_json::json!({ from: pk, to: key }));
+        }
+    }
+    let insert = format!("INSERT INTO {t} ({f}, {o}) SELECT {f}, {o} FROM {sent}");
+    for links in links.chunks(LINKS) {
+        let json = Value::Array(links.to_vec()).to_string();
+        db.execute_sql(&insert, &[SqlValue::Text(json)]).await?;
+    }
     Ok(())
 }

@@ -72,8 +72,8 @@ impl<L: SiteLanguage> Page<L> {
     /// The same path in every language (a code, a number: no word to
     /// translate).
     pub fn every_path(mut self, path: &str) -> Page<L> {
-        for at in 0..L::ALL.len() {
-            self.paths[at] = Some(path.trim_matches('/').to_owned());
+        for each in &mut self.paths {
+            *each = Some(path.trim_matches('/').to_owned());
         }
         self
     }

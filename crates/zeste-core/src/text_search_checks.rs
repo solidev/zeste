@@ -66,6 +66,25 @@ pub mod stored_on_text {}
 /// ```
 pub mod config_on_contains {}
 
+/// A search of a column that is not a text: PostgreSQL would refuse the
+/// statement, at the first `?search=`.
+///
+/// ```compile_fail
+/// # use zeste::prelude::*;
+/// # #[derive(Debug, Clone, Model)]
+/// # #[model(table = "t_article")]
+/// # pub struct Article { pub id: i64, pub label: String, pub pages: i32 }
+/// # #[zeste::serializer(model = Article, fields(id, label))]
+/// # pub struct ArticleOut {}
+/// #[derive(zeste::Resource)]
+/// #[resource(model = Article, path = "articles", out = ArticleOut)]
+/// #[rule(anyone)]
+/// #[search(Article::pages())]
+/// pub struct ArticleResource;
+/// // error: `i32` is not a text: `#[search(..)]` looks into a text column
+/// ```
+pub mod search_on_a_number {}
+
 /// A GIN index on a column the model does not have.
 ///
 /// ```compile_fail

@@ -32,6 +32,10 @@ pub(super) async fn answer<L: SiteLanguage>(site: Arc<Pages<L>>, call: RouteCall
         };
         return Html::redirect_permanent(&to).into_answer();
     }
+    // The link of a language menu: its language kept for `/`.
+    if !post && let Some(chosen) = site.chosen(&request) {
+        return chosen;
+    }
     // The `Authorization` header, else the session's cookie (a form
     // posted with it must come from the site).
     let (authorization, by_cookie) = zeste::api::session::credentials(&state.services, &request);
@@ -50,6 +54,9 @@ pub(super) async fn answer<L: SiteLanguage>(site: Arc<Pages<L>>, call: RouteCall
         Ok(ctx) => ctx.with_params(&QueryParams::parse(&request.query)),
         Err(error) => return errors::early(&site, &state.services, &request, &error),
     };
+    if !post && let Some(home) = site.root(&ctx, &request) {
+        return home;
+    }
     let found = match site.find(post, &request.path) {
         Ok(found) => found,
         Err(other_method) => {

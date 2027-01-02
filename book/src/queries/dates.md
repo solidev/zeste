@@ -95,6 +95,12 @@ so that the same expression selected and grouped by is the same. A
 and it has no `in_zone`. A `DateTime` column compares with the
 time of a zone: `func::now().in_zone(tz)`.
 
+In Rust, a moment is read in a zone by jiff itself:
+`timestamp.in_tz("Europe/Paris")?`, or
+`timestamp.to_zoned_datetime(jiff::tz::get!("Europe/Paris"))` (chrono's
+`with_timezone`). `get!` writes `jiff::…` in your code: it needs that
+`use`, or jiff among the crate's dependencies.
+
 ## Truncations: `.trunc(Unit::Month)` {#truncations}
 
 Django's `TruncMonth`, `TruncWeek`… are one method, `.trunc(unit)`,

@@ -16,6 +16,8 @@ domain catalog
   edited library/app/Cargo.toml
   edited library/app/src/lib.rs
   wrote library/crates/catalog/catalog-api/Cargo.toml
+  edited Cargo.toml (serde)
+  edited Cargo.toml (serde_json)
   wrote library/crates/catalog/catalog-api/src/lib.rs
   edited library/app/Cargo.toml
   edited library/app/src/lib.rs

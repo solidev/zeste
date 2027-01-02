@@ -19,7 +19,7 @@ mod domain;
 mod model;
 pub mod resource;
 
-pub use domain::{domain, layer};
+pub use domain::{domain, layer, unmounted_layer};
 
 /// `zeste add …`: in the project of the current folder, the subcommand's
 /// function.

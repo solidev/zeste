@@ -293,7 +293,7 @@ impl Db {
                             crate::settings::POOL_WAIT_MS
                         ))
                     }
-                    other => Error::Pool(other.to_string()),
+                    other => Error::Pool(crate::error::with_sources(&other)),
                 }),
             Conn::Tx(tx) => {
                 tx.flush().await?;

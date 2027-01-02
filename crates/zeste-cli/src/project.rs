@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 use serde_json::Value;
+use zeste_db::migrations::Domain;
 
 use crate::Result;
 use crate::names::{LAYERS, krate};
@@ -99,6 +100,27 @@ impl Project {
             .collect();
         out.sort();
         out
+    }
+
+    /// Writes the index of the migrations (`migrations/embedded.rs`) of
+    /// each models crate that calls `domain!` and has none, which would
+    /// not compile: a crate written by hand, a folder emptied to be made
+    /// again. It lists the migrations the folder has, if any. Answers the
+    /// files written, below the project's root.
+    pub fn write_missing_indexes(&self) -> Result<Vec<PathBuf>> {
+        let mut out = Vec::new();
+        for domain in self.domains() {
+            let dir = self.layer_dir(&domain, "models");
+            let index = dir.join("migrations").join("embedded.rs");
+            let source = std::fs::read_to_string(dir.join("src/lib.rs")).unwrap_or_default();
+            if index.is_file() || !source.contains("domain!(") {
+                continue;
+            }
+            let folder = Domain::new(&domain, dir.join("migrations"), Vec::new());
+            zeste_db::migrations::write_indexes(&[folder])?;
+            out.push(index.strip_prefix(&self.root).unwrap_or(&index).to_owned());
+        }
+        Ok(out)
     }
 
     /// The workspace's packages, from `cargo metadata`, without building.
@@ -211,6 +233,12 @@ pub fn format(root: &Path) {
 /// with `.env` as environment.
 pub fn run_app(args: &[OsString]) -> Result<ExitCode> {
     let project = Project::find()?;
+    for written in project.write_missing_indexes()? {
+        eprintln!(
+            "  wrote {}: the crate does not compile without it",
+            written.display()
+        );
+    }
     let status = Command::new(cargo())
         .args(["run", "-q", "-p", &project.app, "--"])
         .args(args)

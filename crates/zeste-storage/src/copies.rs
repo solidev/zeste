@@ -16,6 +16,14 @@ pub trait Copies: Send + Sync + 'static {
     /// they are (`_sizes`): its files are not originals.
     fn alongside(&self) -> Option<&'static str>;
 
+    /// The copies a page offers of the image `key`, `width` wide
+    /// ([`Storage::srcset`]): the width and the key of each, the narrowest
+    /// first. None by default.
+    fn offered(&self, key: &str, width: u32) -> Vec<(u32, String)> {
+        let _ = (key, width);
+        Vec::new()
+    }
+
     /// The copy `key` of a file of `storage`, and its type; `None` when
     /// `key` names no copy.
     fn copy<'a>(

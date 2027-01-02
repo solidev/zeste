@@ -329,6 +329,44 @@ works unchanged.
 A name that is not a copy, a size that is not allowed, or an operation
 zeste does not know is a 404.
 
+### An image in a page: `srcset` {#srcset}
+
+A page offers an image at several widths, and the browser takes the one
+its screen needs. [`Storage::srcset`](api:zeste::storage::Storage::srcset)
+gives the image with its copies, from its key and the width and height its
+columns hold:
+
+```rust
+let storage = page.ctx.service::<Storage>().ok_or(PageError::NotFound)?;
+let photo: Option<Srcset> = storage.srcset(image.key(), (width, height));
+```
+
+The template writes the attributes, and says how wide the image is shown,
+as the attribute `sizes` has it:
+
+```html
+<img {{ photo.attributes("(max-width: 640px) 100vw, 640px") }} alt="The station">
+```
+
+```html
+<img src="/media/s/gare.jpg" srcset="/media/s/gare--resize_160.webp 160w, /media/s/gare--resize_320.webp 320w, …"
+     sizes="(max-width: 640px) 100vw, 640px" width="1200" height="800" alt="The station">
+```
+
+- **The widths** are those of `Sizes::only`, or 160, 320, 480, 640, 960,
+  1280 and 1920 when it is not set. None is wider than the image.
+- **An image narrower than 640 pixels** is offered as it is too. A wider
+  one is not: the largest copy takes its place, which is much lighter.
+- **`width` and `height`** let the browser keep its place before it comes.
+  A size of `(0, 0)`, not known, writes the image alone.
+- **A GIF or an SVG** is written alone: a copy would stop its movement, or
+  its sharpness.
+- `srcset` gives `None` for a private file, and for an S3 bucket that
+  signs its addresses: these expire, a page kept in a cache does not.
+
+`photo.src()`, `photo.srcset()` and `photo.size()` give each part, for a
+`<picture>` or a style of your own.
+
 ### Where the copies are kept
 
 A copy is made the first time it is asked for, on a thread of its own,
@@ -395,6 +433,9 @@ Colours: `transparent` (or `tr`), `white`, `black`, `red`, `green`,
 | [`.only(&[sides])`](api:zeste::images::Sizes::only) | any | only these sides |
 | [`.quality(q)`](api:zeste::images::Sizes::quality) | 70 | WebP and JPEG quality, 0 to 100 |
 | [`.copies(storage)`](api:zeste::images::Sizes::copies) | `_sizes/` in the images' storage | where the copies are kept |
+
+[`Storage::srcset(key, (width, height))`](api:zeste::storage::Storage::srcset)
+gives an image and its copies, for a page ([above](#srcset)).
 
 ### Tested against a real application
 

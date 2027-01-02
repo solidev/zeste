@@ -36,6 +36,9 @@ pub struct Domain {
     pub extensions: Vec<String>,
     /// The types and configurations its tables need, created before them.
     pub objects: Vec<ObjectState>,
+    /// The tables of other crates that a model of this one describes
+    /// ([`Domain::elsewhere`]): never migrated here, only compared.
+    pub elsewhere: Vec<Table>,
 }
 
 impl Domain {
@@ -50,6 +53,7 @@ impl Domain {
             embedded: None,
             extensions: Vec::new(),
             objects: Vec::new(),
+            elsewhere: Vec::new(),
         }
     }
 
@@ -77,6 +81,16 @@ impl Domain {
             name: name.to_owned(),
             sql: sql.to_owned(),
         });
+        self
+    }
+
+    /// A model of this crate whose table is another crate's
+    /// (`#[model(.., elsewhere)]`): a crate that holds a key to a table it
+    /// cannot name reads that table by it. It has no migration here;
+    /// `zeste check` compares it with the application's table of that name
+    /// ([`misplaced`](super::misplaced)).
+    pub fn elsewhere<M: zeste_query::Schema + zeste_query::ElsewhereTable>(mut self) -> Domain {
+        self.elsewhere.push(Table::described_by::<M>());
         self
     }
 

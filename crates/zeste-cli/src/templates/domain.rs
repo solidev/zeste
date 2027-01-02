@@ -13,9 +13,26 @@ pub const BASE_HTML: &str = include_str!("../../templates/layer/base.html");
 /// The application's site, written when its first pages crate is added.
 pub const SITE_FN: &str = include_str!("../../templates/layer/site-fn.rs");
 
+/// What the manifest of a crate that `app()` is not given ends with.
+pub const UNMOUNTED: &str = "
+# Not given to `app()`, on purpose: `zeste doctor` does not ask for it.
+[package.metadata.zeste]
+mounted = false
+";
+
 /// The empty index of a folder of migrations: exactly what `make` writes
 /// for a folder without any.
 pub const EMPTY_INDEX: &str = include_str!("../../templates/layer/embedded.rs");
+
+/// The crates a layer's manifest takes from the workspace, besides zeste:
+/// the workspace gets them with the first layer that does.
+pub fn shared_dependencies(layer: &str) -> &'static [&'static str] {
+    match layer {
+        "api" | "shared" => &["serde", "serde_json"],
+        "pages" => &["serde"],
+        _ => &[],
+    }
+}
 
 /// A layer's `Cargo.toml`: zeste, serde for the layers that serialize (api,
 /// shared), and the layers below it given as `deps` (name, path).
@@ -33,16 +50,15 @@ pub fn layer_manifest(domain: &str, layer: &str, deps: &[(String, String)]) -> S
         domain = domain,
         what = what
     );
-    if layer == "api" || layer == "shared" {
-        out.push_str("serde.workspace = true\nserde_json.workspace = true\n");
-    }
     if layer == "pages" {
         // Its templates are askama's, derived here: the crate names it.
         out = out.replace(
             "zeste.workspace = true\n",
             "zeste = { workspace = true, features = [\"pages\"] }\naskama = \"0.16\"\n",
         );
-        out.push_str("serde.workspace = true\n");
+    }
+    for name in shared_dependencies(layer) {
+        out.push_str(&format!("{name}.workspace = true\n"));
     }
     for (name, path) in deps {
         out.push_str(&format!("{name} = {{ path = \"{path}\" }}\n"));

@@ -556,6 +556,25 @@ pub trait Schema: Model {
     const KEY_PREFIXES: &'static [(&'static str, Option<&'static str>)] = &[];
 }
 
+/// A model whose table is its own crate's: every model but those that say
+/// `#[model(.., elsewhere)]`. Written by the derive.
+#[diagnostic::on_unimplemented(
+    message = "the table of `{Self}` is another crate's (`elsewhere`): it is not in this crate's `schema()`",
+    label = "a model `elsewhere`",
+    note = "give it to the domain: `domain!(\"…\", schema()).elsewhere::<{Self}>()`"
+)]
+pub trait OwnTable {}
+
+/// A model of a table that another crate's model describes
+/// (`#[model(.., elsewhere)]`), given to its domain with
+/// `Domain::elsewhere`. Written by the derive.
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` does not say that its table is another crate's",
+    label = "not a model `elsewhere`",
+    note = "a model of this crate's own table is listed in `schema()`; for another crate's table, write `#[model(table = \"…\", elsewhere)]`"
+)]
+pub trait ElsewhereTable {}
+
 /// The prefix the column `name` is sent with, if it is a key whose model
 /// has one: what a serializer's field of that column sends.
 pub const fn prefix_of(
@@ -725,8 +744,16 @@ impl Table {
         }
     }
 
-    /// A model's table, from what its derive writes.
-    pub fn of<M: Schema>() -> Table {
+    /// A model's table, from what its derive writes. Not of a model
+    /// `elsewhere`, whose table is another crate's.
+    pub fn of<M: Schema + OwnTable>() -> Table {
+        Table::described_by::<M>()
+    }
+
+    /// The table as the model `M` describes it, its own or another
+    /// crate's: what `Domain::elsewhere` compares.
+    #[doc(hidden)]
+    pub fn described_by<M: Schema>() -> Table {
         Table {
             name: M::TABLE,
             primary_key: M::PK,

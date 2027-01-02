@@ -37,9 +37,11 @@ mod apply;
 mod checks;
 mod diff;
 mod domains;
+mod elsewhere;
 mod enums;
 mod file;
 mod make;
+mod order;
 mod retype;
 mod run;
 mod state;
@@ -49,6 +51,7 @@ pub use apply::{
 };
 pub use checks::{clashes, pending_changes, unmigrated};
 pub use domains::{Domain, Embedded, INDEX};
+pub use elsewhere::misplaced;
 pub use enums::{EnumColumn, EnumState, LabelPlace, of_tables as enums_of};
 pub use file::{
     Key, Migration, migrations_of, recorded_state, stale_indexes, write_indexes, written,

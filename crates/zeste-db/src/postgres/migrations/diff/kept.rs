@@ -7,7 +7,7 @@
 
 use super::constraints::ColumnRenames;
 use super::{Ask, Operation, Plan, Tables, same_but_name};
-use crate::postgres::migrations::state::{ColumnState, TableState};
+use crate::postgres::migrations::state::{ColumnState, IndexState, TableState};
 
 impl Plan {
     /// `old` as it was, `now` as it is (its name, if renamed, already
@@ -165,7 +165,7 @@ impl Plan {
     }
 
     /// A column's foreign key: the same one (perhaps renamed, its index
-    /// too), or dropped and added again.
+    /// too, made or dropped), or dropped and added again.
     fn key_changes(
         &mut self,
         old: &TableState,
@@ -181,7 +181,6 @@ impl Plan {
                     && a.column == b.column
                     && a.on_delete == b.on_delete
                     && a.deferred == b.deferred
-                    && a.unindexed == b.unindexed
             }
             (None, None) => true,
             _ => false,
@@ -196,11 +195,26 @@ impl Plan {
                     to: b.name.clone(),
                 });
             }
-            if a.index != b.index {
-                self.ops.push(Operation::RenameIndex {
+            match (a.unindexed, b.unindexed) {
+                (false, false) if a.index != b.index => self.ops.push(Operation::RenameIndex {
                     from: a.index.clone(),
                     to: b.index.clone(),
-                });
+                }),
+                // The key stays: its index alone comes, or goes.
+                (true, false) => self.ops.push(Operation::CreateIndex {
+                    table: table.to_owned(),
+                    index: IndexState {
+                        name: b.index.clone(),
+                        columns: vec![column.name.clone()],
+                        unique: false,
+                        sql: None,
+                        condition: None,
+                    },
+                }),
+                (false, true) => self.ops.push(Operation::DropIndex {
+                    name: a.index.clone(),
+                }),
+                _ => {}
             }
         }
         if !same {

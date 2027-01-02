@@ -83,9 +83,9 @@ pub use key::{
     RawKeyOf, TableKey, TypedKey, UuidKeys, table_hash,
 };
 pub use meta::{
-    CheckDef, Choices, ColumnDef, DEFAULT_DATABASE, Declared, Hop, HopKind, IndexDef, Link,
-    LinkTable, Model, Navigable, OnDelete, Reference, RelationDef, Required, Schema, Table,
-    UniqueDef, Unscoped, VectorIndexDef,
+    CheckDef, Choices, ColumnDef, DEFAULT_DATABASE, Declared, ElsewhereTable, Hop, HopKind,
+    IndexDef, Link, LinkTable, Model, Navigable, OnDelete, OwnTable, Reference, RelationDef,
+    Required, Schema, Table, UniqueDef, Unscoped, VectorIndexDef,
 };
 pub use object::{ArrayText, ArrayTexts, By, ColumnOf, Match, Object, Unique};
 pub use path::{

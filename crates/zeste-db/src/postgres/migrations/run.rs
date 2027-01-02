@@ -8,8 +8,8 @@ use zeste_query::Table;
 
 use super::diff::{Ask, NoRename, Renames};
 use super::{
-    Domain, INDEX, clashes, failed, make, migrate_fake_initial, migrate_only, pending_changes,
-    stale_indexes, status, unmigrated,
+    Domain, INDEX, clashes, failed, make, migrate_fake_initial, migrate_only, misplaced,
+    pending_changes, stale_indexes, status, unmigrated,
 };
 use crate::Db;
 use crate::Error;
@@ -142,13 +142,20 @@ fn run_check(domains: &[Domain], relations: &[zeste_query::Relation]) -> Result<
         .map(ToString::to_string)
         .collect();
     problems.extend(clashes(domains));
+    problems.extend(misplaced(domains));
     for problem in &problems {
         println!("{problem}");
     }
     if !problems.is_empty() {
         return Err(failed("the schema does not hold together"));
     }
-    let changes = pending_changes(domains, &mut NoRename)?;
+    // A binary run away from its source tree (in an image): what it has is
+    // its own migrations, compiled in, which `unmigrated` compares below.
+    let (here, away): (Vec<Domain>, Vec<Domain>) = domains
+        .iter()
+        .cloned()
+        .partition(|d| d.dir.is_dir() || d.embedded.is_none_or(|(files, _)| files.is_empty()));
+    let changes = pending_changes(&here, &mut NoRename)?;
     for (domain, operations) in &changes {
         for operation in operations {
             println!("{domain}: {}", operation.summary());
@@ -157,7 +164,7 @@ fn run_check(domains: &[Domain], relations: &[zeste_query::Relation]) -> Result<
     if !changes.is_empty() {
         return Err(failed("the models have changes without a migration"));
     }
-    let stale = stale_indexes(domains)?;
+    let stale = stale_indexes(&here)?;
     if !stale.is_empty() {
         return Err(failed(format!(
             "the index of the migrations ({INDEX}) is not what the folder has, for: {}. \
@@ -173,6 +180,14 @@ fn run_check(domains: &[Domain], relations: &[zeste_query::Relation]) -> Result<
              Build the application again",
             behind.join(", ")
         )));
+    }
+    if !away.is_empty() {
+        let names: Vec<&str> = away.iter().map(|d| d.name.as_str()).collect();
+        println!(
+            "The folders of the migrations are not here, for: {}. The models are compared with \
+             the migrations compiled in.",
+            names.join(", ")
+        );
     }
     println!("Every model has its migration.");
     Ok(())
@@ -233,6 +248,18 @@ async fn run_migrate(domains: &[Domain], url: &str, options: &[&str]) -> Result<
     };
     if done.is_empty() {
         println!("Nothing to apply.");
+    }
+    let edited: Vec<String> = status(&db, domains)
+        .await?
+        .into_iter()
+        .filter(|line| line.changed)
+        .map(|line| format!("{} {}", line.domain, line.name))
+        .collect();
+    if !edited.is_empty() {
+        println!(
+            "Warning: edited since they were applied, and not applied again: {}.",
+            edited.join(", ")
+        );
     }
     for (domain, name) in done {
         println!(
