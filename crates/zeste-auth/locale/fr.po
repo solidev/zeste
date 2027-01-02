@@ -17,6 +17,9 @@ msgstr "Un utilisateur avec cette adresse électronique existe déjà."
 msgid "No active account found with the given credentials"
 msgstr "Aucun compte actif n'a été trouvé avec les identifiants fournis"
 
+msgid "Confirm your e-mail address first, by the mail sent to it."
+msgstr "Confirmez d'abord votre adresse électronique, par le message qui lui a été envoyé."
+
 msgid "Token is invalid or expired"
 msgstr "Le jeton est invalide ou expiré"
 
@@ -94,6 +97,9 @@ msgstr "pour choisir un nouveau mot de passe, utilisez ce jeton : {token}"
 
 msgid "to reactivate your account, use this token: {token}"
 msgstr "pour réactiver votre compte, utilisez ce jeton : {token}"
+
+msgid "to confirm your address, use this token: {token}"
+msgstr "pour confirmer votre adresse, utilisez ce jeton : {token}"
 
 msgid "to activate your account, use this token: {token}"
 msgstr "pour activer votre compte, utilisez ce jeton : {token}"

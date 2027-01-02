@@ -9,16 +9,16 @@ error[E0277]: a `zeste::prelude::Id<TableKey<12977893005456195798, i64>>` column
     |
     = help: the trait `Operand<zeste::prelude::Id<TableKey<12977893005456195798, i64>>>` is not implemented for `zeste::prelude::Id<TableKey<4556594475772705304, i64>>`
 help: `zeste::prelude::Id<T>` implements trait `Operand<T>`
-   --> /home/you/zeste/crates/zeste-db/src/postgres/id.rs:358:9
+   --> /home/you/zeste/crates/zeste-db/src/postgres/id.rs:360:9
     |
-358 |         impl<T: KeyTag<Raw = $raw>> zeste_query::Operand<$raw> for Id<T> {
+360 |         impl<T: KeyTag<Raw = $raw>> zeste_query::Operand<$raw> for Id<T> {
     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |         |
     |         `Operand<i64>`
     |         `Operand<std::string::String>`
     |         `Operand<zeste::zeste_db::types::Uuid>`
 ...
-366 | typed_operand_of_raw!(i64, String, zeste_query::uuid::Uuid);
+368 | typed_operand_of_raw!(i64, String, zeste_query::uuid::Uuid);
     | ----------------------------------------------------------- in this macro invocation
     = note: required for `zeste::prelude::Id<TableKey<4556594475772705304, i64>>` to implement `Compared<zeste::prelude::Id<TableKey<12977893005456195798, i64>>>`
 note: required by a bound in `zeste::zeste_query::path::ops::<impl zeste::prelude::Path<T, N>>::eq`
@@ -27,8 +27,9 @@ note: required by a bound in `zeste::zeste_query::path::ops::<impl zeste::prelud
  23 |         pub fn $name(self, rhs: impl Compared<T>) -> Cond {
     |                                      ^^^^^^^^^^^ required by this bound in `zeste::zeste_query::path::ops::<impl Path<T, N>>::eq`
 ...
+ 32 |         impl<T, N> $ty<T, N> {
+ 33 |             comparisons!(
  34 |                 eq => Eq, ne => Ne, lt => Lt, le => Le, gt => Gt, ge => Ge,
-    |                 -- required by a bound in this associated function
 ...
  87 | typed_ops!(Path);
     | ---------------- in this macro invocation

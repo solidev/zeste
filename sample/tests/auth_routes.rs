@@ -70,6 +70,8 @@ mod me;
 #[path = "auth_routes/passwords.rs"]
 mod passwords;
 
+#[path = "auth_routes/session.rs"]
+mod session;
 #[path = "auth_routes/sign_out.rs"]
 mod sign_out;
 

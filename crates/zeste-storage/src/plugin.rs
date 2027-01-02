@@ -157,24 +157,26 @@ impl Plugin for Storage {
             });
         if let Some(path) = &self.inner.serve {
             let storage = self.clone();
-            setup.route(Route::get(&format!("{path}/*"), move |call| {
+            let files = Route::get(&format!("{path}/*"), move |call| {
                 let storage = storage.clone();
                 async move {
                     let served = storage.served(&call.request, call.rest.clone()).await;
                     served.unwrap_or_else(|e| call.error(&e))
                 }
-            }));
+            });
+            setup.route(files.without_session());
         }
         if self.inner.signing.is_some() {
             let storage = self.clone();
             let path = format!("{}/*", self.inner.signed_path);
-            setup.route(Route::get(&path, move |call| {
+            let files = Route::get(&path, move |call| {
                 let storage = storage.clone();
                 async move {
                     let signed = storage.signed(&call.request, call.rest.clone()).await;
                     signed.unwrap_or_else(|e| call.error(&e))
                 }
-            }));
+            });
+            setup.route(files.without_session());
         }
         let storage = self.clone();
         setup.command(

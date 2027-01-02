@@ -6,8 +6,8 @@ use zeste_auth::AuthUser;
 use super::Group;
 
 /// A user of the lab. Its `password`, `last_login` and `is_active` are
-/// `zeste_auth::user_base`'s.
-#[zeste::with_fields(zeste_auth::user_base)]
+/// `zeste_auth::user_base`'s; its `is_confirmed`, `user_confirmed`'s.
+#[zeste::with_fields(zeste_auth::user_base, zeste_auth::user_confirmed)]
 #[derive(Debug, Clone, Model)]
 #[model(table = "lab_user")]
 #[m2m(name = groups, model = Group, through = "lab_user_groups", from = "user_id", to = "group_id")]
@@ -27,6 +27,8 @@ pub struct User {
 
 /// What zeste-auth reads of a user.
 impl AuthUser for User {
+    const CONFIRMED: Option<&'static str> = Some("is_confirmed");
+
     fn username(&self) -> &str {
         &self.username
     }

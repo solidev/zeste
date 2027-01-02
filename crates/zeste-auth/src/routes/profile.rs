@@ -6,10 +6,12 @@
 use crate::messages::AuthMsg;
 use serde_json::{Value, json};
 use zeste::api::{Answer, ApiError, RouteCall};
+use zeste::prelude::*;
+use zeste::query::UserKeyed;
 
 use super::{body, internal, required};
 use crate::links::Kind;
-use crate::users::{store_password, taken, user_by_id};
+use crate::users::{confirming, store_password, taken, user_by_id};
 use crate::{AuthUser, Routes, blacklist, commands, email, me, password};
 
 impl<U: AuthUser> Routes<U> {
@@ -87,11 +89,11 @@ impl<U: AuthUser> Routes<U> {
             };
             let mut context = self.context(&user, Kind::EmailConfirm, ("token", &token));
             context["new_email"] = json!(email);
-            if let Err(answer) = self
+            if let Err(error) = self
                 .mail(&db, &mailer, Kind::EmailConfirm, &email, &context)
                 .await
             {
-                return answer;
+                return internal(error);
             }
         }
         Answer::value(200, &changed.answer)
@@ -140,6 +142,9 @@ impl<U: AuthUser> Routes<U> {
                 )));
             }
             (me.set_email)(ctx.clone(), pending.user_id, pending.email.clone()).await?;
+            if let Some(confirmed) = confirming::<U>(pending.user_id) {
+                ctx.db.execute(&confirmed).await?;
+            }
             tx.commit()
                 .await
                 .map_err(zeste::api::resource::write_error)?;
@@ -171,9 +176,15 @@ impl<U: AuthUser> Routes<U> {
         };
         // Counted as a sign-in is: guessing the old password is limited.
         let address = call.state.client_address(&call.request);
-        if let Some(refused) = self.limited_sign_in(&call, user.username(), address).await {
-            return refused;
-        }
+        let changed = self.change_password(db, &user, old, new);
+        self.limited_sign_in(&call.state, user.username(), address, changed)
+            .await
+    }
+
+    /// The password of `user` changed for `new`, when `old` is theirs;
+    /// their other tokens refused, and a new pair.
+    async fn change_password(&self, db: &Db, user: &U, old: String, new: String) -> Answer {
+        let id = user.key().user_key();
         let stored = user.password_hash().to_owned();
         let hashers = self.config.hashers.clone();
         let right = tokio::task::spawn_blocking(move || {
@@ -199,7 +210,7 @@ impl<U: AuthUser> Routes<U> {
             Ok(mark) => mark,
             Err(error) => return internal(error),
         };
-        let (refresh, access) = self.tokens(&user, None, Some(mark.as_second() + 1));
+        let (refresh, access) = self.tokens(user, None, Some(mark.as_second() + 1));
         Answer::value(
             200,
             &json!({ "detail": AuthMsg::PasswordSaved.now(), "refresh": refresh, "access": access }),

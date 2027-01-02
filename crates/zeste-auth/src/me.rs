@@ -84,6 +84,8 @@ pub(crate) struct Me {
     pub set_email: SetEmail,
     /// The answer's schema and the body's.
     pub schemas: Schemas,
+    /// The input writes the user's address.
+    pub writes_email: bool,
 }
 
 impl Me {
@@ -112,6 +114,7 @@ impl Me {
                 Box::pin(async move { set_email::<U, I>(ctx, id, email).await })
             }),
             schemas: |components| (S::schema(components), I::schema(components)),
+            writes_email: I::COLUMNS.iter().any(|(_, c)| Some(*c) == U::EMAIL),
         }
     }
 }

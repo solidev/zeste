@@ -11,18 +11,22 @@ use zeste::translate::tr;
 struct SignIn {
     layout: Layout,
     next: String,
-    failed: bool,
+    refused: Option<String>,
 }
 
 /// `GET /sign-in?next=…`.
 pub async fn sign_in(page: PageCall<Lang>) -> Result<Html, PageError> {
     let next = page.query("next").unwrap_or("/").to_owned();
-    let failed = page.query("failed").is_some();
+    let refused = page.query("failed").map(|why| match why {
+        "throttled" => tr!(page, "Too many attempts: wait a minute.").to_string(),
+        "error" => tr!(page, "The site has a problem: try again later.").to_string(),
+        _ => tr!(page, "Wrong name or password.").to_string(),
+    });
     let layout = Layout::of(&page);
     Html::of(SignIn {
         layout,
         next,
-        failed,
+        refused,
     })
 }
 // ANCHOR_END: sign_in

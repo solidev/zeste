@@ -12,9 +12,9 @@ use zeste::api::{Answer, AppState, Identity, RequestLocals, RouteCall};
 use zeste::prelude::*;
 use zeste::query::UserKeyed;
 
-use super::{body, internal, refused, required, token_blacklisted, token_invalid};
+use super::{body, internal, not_confirmed, refused, required, token_blacklisted, token_invalid};
 use crate::network::{in_network, is_private};
-use crate::users::{store_password, user_by_id, user_by_login};
+use crate::users::{is_confirmed, store_password, user_by_id, user_by_login};
 use crate::{AuthUser, Routes, blacklist, password, tokens};
 
 impl<U: AuthUser> Routes<U> {
@@ -68,16 +68,27 @@ impl<U: AuthUser> Routes<U> {
     /// the special name and password of a sign-in by address; the master
     /// password. The pair of tokens, or simplejwt's refusal.
     pub(super) async fn token(&self, call: RouteCall) -> Answer {
-        let db = &call.state.db;
         let body = body(&call.request);
         let [login, given] = match required(&body, &["username", "password"]) {
             Ok(v) => [v[0], v[1]],
             Err(answer) => return answer,
         };
         let address = call.state.client_address(&call.request);
-        if let Some(refused) = self.limited_sign_in(&call, login, address).await {
-            return refused;
-        }
+        let signed = self.by_password(&call, login, given, address);
+        self.limited_sign_in(&call.state, login, address, signed)
+            .await
+    }
+
+    /// The sign-in of `login` by the password `given`, its attempt
+    /// counted.
+    async fn by_password(
+        &self,
+        call: &RouteCall,
+        login: &str,
+        given: &str,
+        address: Option<IpAddr>,
+    ) -> Answer {
+        let db = &call.state.db;
         // Sign-in by address, when on.
         if (login, given)
             == (
@@ -107,6 +118,14 @@ impl<U: AuthUser> Routes<U> {
         if master {
             tracing::warn!(target: "zeste::auth", master_password = true, user = %user.key().user_key(), "signed in with the master password");
             return self.pair(&call.state, &user, Some("master")).await;
+        }
+        // Said once the password is right: a stranger learns nothing.
+        if !self.config.unconfirmed {
+            match is_confirmed::<U>(db, user.key().user_key()).await {
+                Ok(true) => {}
+                Ok(false) => return not_confirmed(),
+                Err(error) => return internal(error),
+            }
         }
         self.hash_again(db, &user, given).await;
         self.pair(&call.state, &user, None).await
@@ -187,19 +206,11 @@ impl<U: AuthUser> Routes<U> {
             Ok(v) => v[0],
             Err(answer) => return answer,
         };
-        let (claims, id) = match self.refresh_token(db, refresh).await {
+        let (claims, id) = match self.active_refresh(db, refresh).await {
             Ok(found) => found,
             Err(answer) => return answer,
         };
-        match user_by_id::<U>(db, id).await {
-            Ok(Some(user)) if user.is_active() => {}
-            Ok(_) => return token_invalid(),
-            Err(error) => return internal(error),
-        }
-        let access = self
-            .config
-            .jwt
-            .make("access", id, self.config.access, claims.extra.clone());
+        let access = self.access(&claims, id);
         if !self.config.rotate {
             return Answer::value(200, &json!({ "access": access }));
         }
@@ -219,6 +230,35 @@ impl<U: AuthUser> Routes<U> {
                 .jwt
                 .make_at("refresh", id, iat, self.config.refresh, claims.extra);
         Answer::value(200, &json!({ "access": access, "refresh": refresh }))
+    }
+
+    /// A new access token by the refresh token `refresh`, which stays as
+    /// it is; or the refusal.
+    pub(crate) async fn new_access(&self, db: &Db, refresh: &str) -> Result<String, Answer> {
+        let (claims, id) = self.active_refresh(db, refresh).await?;
+        Ok(self.access(&claims, id))
+    }
+
+    /// An access token of the user `id`, its claims a refresh token's.
+    fn access(&self, claims: &tokens::Claims, id: zeste::query::UserKey) -> String {
+        let extra = claims.extra.clone();
+        let life = self.config.access;
+        self.config.jwt.make("access", id, life, extra)
+    }
+
+    /// The refresh token `token` as [`refresh_token`](Self::refresh_token)
+    /// reads it, its user active.
+    async fn active_refresh(
+        &self,
+        db: &Db,
+        token: &str,
+    ) -> Result<(tokens::Claims, zeste::query::UserKey), Answer> {
+        let (claims, id) = self.refresh_token(db, token).await?;
+        match user_by_id::<U>(db, id).await {
+            Ok(Some(user)) if user.is_active() => Ok((claims, id)),
+            Ok(_) => Err(token_invalid()),
+            Err(error) => Err(internal(error)),
+        }
     }
 
     /// The claims and the user of a refresh token that is valid and not

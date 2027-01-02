@@ -63,6 +63,30 @@ pub(super) async fn user_by_id<U: AuthUser>(
     Ok(db.first(&Query::<U>::all().filter(pk.eq(id))).await?)
 }
 
+/// Whether the address of the user `id` is confirmed; `true` for a model
+/// that does not say ([`AuthUser::CONFIRMED`]).
+pub(super) async fn is_confirmed<U: AuthUser>(
+    db: &Db,
+    id: zeste::query::UserKey,
+) -> Result<bool, ApiError> {
+    let Some(column) = U::CONFIRMED else {
+        return Ok(true);
+    };
+    let root = Prefix::root::<U>();
+    let confirmed = Query::<U>::all()
+        .filter(root.col::<zeste::query::UserKey>(U::PK).eq(id))
+        .filter(root.col::<bool>(column).eq(true));
+    Ok(db.first(&confirmed).await?.is_some())
+}
+
+/// The update that says the address of the user `id` is confirmed, to
+/// which more may be added; `None` for a model that does not say.
+pub(super) fn confirming<U: AuthUser>(id: zeste::query::UserKey) -> Option<Update<U>> {
+    let root = Prefix::root::<U>();
+    let update = Update::<U>::new().set(root.col::<bool>(U::CONFIRMED?), true);
+    Some(update.filter(root.col::<zeste::query::UserKey>(U::PK).eq(id)))
+}
+
 impl<U: AuthUser> Passwords<U> {
     /// Sets a user's password, hashed in Django's format: refused when it
     /// is shorter than the plugin's minimum, as a reset is. `user` is the

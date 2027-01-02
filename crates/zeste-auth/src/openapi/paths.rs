@@ -120,11 +120,11 @@ impl<U: AuthUser> Described<'_, U> {
             id: "register",
             summary: "Signs up",
             description: &format!(
-                "Creates an account, inactive, and mails it the token that activates it at \
+                "Creates an account to confirm, and mails it the token that does at \
                  `{prefix}/activate/process`. A name or an address already taken is refused."
             ),
             signed_in: false,
-            body: None,
+            body: Some(input),
             ok: json!({
                 "description": "Created: the mail is sent.",
                 "content": { "application/json": { "schema": self.detail } },
@@ -137,7 +137,6 @@ impl<U: AuthUser> Described<'_, U> {
             responses.remove("200");
             responses.insert("201".to_owned(), created);
         }
-        json_only(&mut registered, input);
         document.path(&self.at("/register"), "post", registered)
     }
 
@@ -318,7 +317,7 @@ impl<U: AuthUser> Described<'_, U> {
             )
     }
 
-    /// `activate` and `activate/process`: an account reactivated by a
+    /// `activate` and `activate/process`: an account confirmed by a
     /// mailed token.
     pub(super) fn activation(&self, document: Document) -> Document {
         let prefix = self.prefix();
@@ -328,7 +327,7 @@ impl<U: AuthUser> Described<'_, U> {
                 "post",
                 self.operation(Op {
                     id: "activate",
-                    summary: "Sends a token to reactivate an account",
+                    summary: "Sends a token to confirm an account",
                     description: "By mail. The answer is the same whether the user exists or not.",
                     signed_in: false,
                     body: Some(object(json!({ "username": self.username }), &["username"])),
@@ -341,14 +340,14 @@ impl<U: AuthUser> Described<'_, U> {
                 "post",
                 self.operation(Op {
                     id: "activate_process",
-                    summary: "Reactivates an account",
+                    summary: "Confirms an account",
                     description: &format!("With the token `{prefix}/activate` sent."),
                     signed_in: false,
                     body: Some(object(
                         json!({ "username": self.username, "token": text("The token received.") }),
                         &["username", "token"],
                     )),
-                    ok: answer("Reactivated.", &self.success),
+                    ok: answer("Confirmed.", &self.success),
                     refusals: json!({ "400": answer("A field is missing, or the token is wrong.", &json!({ "anyOf": [self.success, self.fields] })) }),
                 }),
             )

@@ -11,32 +11,16 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 
 running 2 tests
-a_book_is_read_with_its_author --- FAILED
-a_member_borrows_a_book_and_gives_it_back --- FAILED
-
-failures:
-
----- a_book_is_read_with_its_author stdout ----
-
-thread 'a_book_is_read_with_its_author' (2569779) panicked at /home/you/zeste/crates/zeste-core/src/testing/test/run.rs:84:15:
-this test needs PostgreSQL, and ZESTE_TEST_DATABASE_URL is not set.
-- give it a database: ZESTE_TEST_DATABASE_URL=postgres://user:password@host:port/database, in the environment or in the project's .env (the tests make schemas of their own there);
-- or skip the tests on PostgreSQL on purpose: ZESTE_TEST_SKIP_DATABASE=1
-
----- a_member_borrows_a_book_and_gives_it_back stdout ----
-
-thread 'a_member_borrows_a_book_and_gives_it_back' (2569780) panicked at /home/you/zeste/crates/zeste-core/src/testing/test/run.rs:84:15:
-this test needs PostgreSQL, and ZESTE_TEST_DATABASE_URL is not set.
-- give it a database: ZESTE_TEST_DATABASE_URL=postgres://user:password@host:port/database, in the environment or in the project's .env (the tests make schemas of their own there);
-- or skip the tests on PostgreSQL on purpose: ZESTE_TEST_SKIP_DATABASE=1
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
 
 
-failures:
-    a_book_is_read_with_its_author
-    a_member_borrows_a_book_and_gives_it_back
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
 
-test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-error: test failed, to rerun pass `-p app --test api`
-[exit 101]
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

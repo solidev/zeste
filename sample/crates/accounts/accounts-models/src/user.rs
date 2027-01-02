@@ -5,13 +5,14 @@ use network_models::{Station, StationId};
 use zeste::prelude::*;
 
 /// A user. Its `password`, `last_login` and `is_active` are
-/// `zeste_auth::user_base`'s: the columns signing in needs.
+/// `zeste_auth::user_base`'s: the columns signing in needs; its
+/// `is_confirmed`, `user_confirmed`'s: a sign-up's address to confirm.
 ///
 /// A station's manager is a user, and the stations are a domain below
 /// this one: their key names this table, and the relation along it is
 /// declared where both models are seen, in `network-shared`
 /// (`Station::manager()`, `User::managed_stations()`).
-#[zeste::with_fields(zeste_auth::user_base)]
+#[zeste::with_fields(zeste_auth::user_base, zeste_auth::user_confirmed)]
 #[derive(Debug, Clone, Model)]
 #[model(table = "accounts_user")]
 #[m2m(name = groups, model = Group, through = "accounts_user_groups", from = "user_id", to = "group_id")]
@@ -36,6 +37,8 @@ pub struct User {
 
 /// What `zeste-auth` reads of a user.
 impl zeste_auth::AuthUser for User {
+    const CONFIRMED: Option<&'static str> = Some("is_confirmed");
+
     fn username(&self) -> &str {
         &self.username
     }

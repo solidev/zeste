@@ -12,6 +12,11 @@ use zeste::prelude::*;
 use zeste::testing::{Client, Test};
 use zeste_auth::{Auth, Links};
 
+#[path = "auth_signup/confirmed.rs"]
+mod confirmed;
+#[path = "auth_signup/page.rs"]
+mod page;
+
 /// Few iterations: a debug build hashes slowly.
 const ITERATIONS: u32 = 1000;
 
@@ -66,7 +71,7 @@ async fn sign_up_then_activation_then_sign_in(t: Test) {
         (status, body),
         (201, json!({ "detail": "Verification e-mail sent." }))
     );
-    // Inactive until the token comes back: no sign-in.
+    // To confirm until the token comes back: no sign-in.
     let (status, _) = post(
         &t.client(),
         "/auth/token",
@@ -100,20 +105,20 @@ async fn the_input_says_what_is_written(t: Test) {
     // Its fields only: not a flag sent along.
     let mut body = zoe();
     body["is_staff"] = json!(true);
-    body["is_active"] = json!(true);
+    body["is_confirmed"] = json!(true);
     body["home_station"] = json!(1);
     let (status, _) = post(&t.client(), "/auth/register", body).await;
     assert_eq!(status, 201);
     let rows: Vec<(bool, bool, Option<i64>, String)> =
         t.db.query_sql(
-            "SELECT is_staff, is_active, CAST(home_station_id AS bigint), password \
+            "SELECT is_staff, is_confirmed, CAST(home_station_id AS bigint), password \
              FROM accounts_user WHERE username = 'zoe'",
             &[],
         )
         .await
         .unwrap();
-    let (staff, active, station, password) = rows[0].clone();
-    assert_eq!((staff, active, station), (false, false, Some(1)));
+    let (staff, confirmed, station, password) = rows[0].clone();
+    assert_eq!((staff, confirmed, station), (false, false, Some(1)));
     assert!(password.starts_with("pbkdf2_sha256$"), "{password}");
 }
 

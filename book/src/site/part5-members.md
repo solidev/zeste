@@ -21,7 +21,7 @@ site says where an anonymous reader is sent when a page refuses them:
 
 The sign-in page is a form posted to zeste-auth's `/auth/token`. A
 browser's form is answered with a redirection: to `next` once signed in,
-the cookies set; back to the form with `failed=1` when refused.
+the cookies set; back to the form when refused, `failed` saying why.
 
 ```rust
 // crates/catalog/catalog-pages/src/account.rs
@@ -74,6 +74,9 @@ anonymous reader is sent to sign in, the page they asked for in `next`:
 ```text
 {{#include ../../site-project/out/p5-account.txt}}
 ```
+
+She stays signed in while she reads: the server renews the access cookie
+from the refresh one ([Staying signed in](../signing-in.md#staying-signed-in)).
 
 Alice is signed in, but she is not the staff: the form is a 403.
 

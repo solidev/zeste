@@ -29,6 +29,14 @@ pub struct Verdict {
     pub retry_after: Option<u64>,
 }
 
+/// A request counted, that may be taken back
+/// ([`Throttling::take_back`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Counted {
+    /// The window it was counted in.
+    window: String,
+}
+
 impl Verdict {
     /// Was the request refused?
     pub fn refused(&self) -> bool {
@@ -126,6 +134,13 @@ impl Throttling {
     /// on or not (zeste-auth's limits on attempts count so): `None` when
     /// the counters failed, and the request is let through.
     pub async fn count(&self, key: &str, rate: Rate) -> Option<Verdict> {
+        let (verdict, _) = self.count_one(key, rate).await?;
+        Some(verdict)
+    }
+
+    /// The same, with what takes the request back once it proves not to
+    /// be one to limit: a sign-in that succeeds.
+    pub async fn count_one(&self, key: &str, rate: Rate) -> Option<(Verdict, Counted)> {
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
@@ -153,7 +168,15 @@ impl Throttling {
         {
             tracing::warn!(target: "zeste::throttle", "the throttle's counters failed: {why}");
         }
-        Some(verdict)
+        Some((verdict, Counted { window: current }))
+    }
+
+    /// Takes back a request [`Throttling::count_one`] counted and let
+    /// through (a refused one is not counted).
+    pub async fn take_back(&self, counted: Counted) {
+        if let Err(why) = self.counters.take_back(&counted.window).await {
+            tracing::warn!(target: "zeste::throttle", "the throttle's counters failed: {why}");
+        }
     }
 
     /// The budget and the rate a request of `operation` of `served` is

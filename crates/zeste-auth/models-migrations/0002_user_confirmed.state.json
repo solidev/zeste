@@ -1,0 +1,130 @@
+{
+  "tables": [
+    {
+      "name": "auth_user",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "username",
+          "sql_type": "character varying(150)",
+          "unique": "auth_user_username_key"
+        },
+        {
+          "name": "email",
+          "sql_type": "character varying(254)",
+          "default": "''"
+        },
+        {
+          "name": "first_name",
+          "sql_type": "character varying(150)",
+          "default": "''"
+        },
+        {
+          "name": "last_name",
+          "sql_type": "character varying(150)",
+          "default": "''"
+        },
+        {
+          "name": "password",
+          "sql_type": "character varying(128)",
+          "default": "''"
+        },
+        {
+          "name": "last_login",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "is_active",
+          "sql_type": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "is_confirmed",
+          "sql_type": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "is_staff",
+          "sql_type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "is_superuser",
+          "sql_type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "date_joined",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        }
+      ]
+    },
+    {
+      "name": "auth_group",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "slug",
+          "sql_type": "character varying(150)",
+          "unique": "auth_group_slug_key"
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(150)",
+          "default": "''"
+        }
+      ]
+    },
+    {
+      "name": "auth_user_groups",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "user_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "auth_user",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "auth_user_groups_user_id_fkey",
+            "index": "auth_user_groups_user_id_idx"
+          }
+        },
+        {
+          "name": "group_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "auth_group",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "auth_user_groups_group_id_fkey",
+            "index": "auth_user_groups_group_id_idx"
+          }
+        }
+      ],
+      "uniques": [
+        {
+          "name": "auth_user_groups_user_id_group_id_key",
+          "columns": [
+            "user_id",
+            "group_id"
+          ]
+        }
+      ]
+    }
+  ]
+}

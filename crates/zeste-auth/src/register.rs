@@ -1,7 +1,7 @@
-//! Sign-up: `POST {prefix}/register` creates an inactive account by the
+//! Sign-up: `POST {prefix}/register` creates an account to confirm by the
 //! application's input of its user model
 //! ([`Auth::registration`](crate::Auth::registration)), and mails the
-//! token that activates it.
+//! token that confirms it.
 
 use std::sync::Arc;
 
@@ -25,7 +25,7 @@ pub trait RegistersUser<U> {}
 
 impl<T> RegistersUser<T> for T {}
 
-/// Creates the user from the body (the password and the inactive flag
+/// Creates the user from the body (the password and the flag to confirm
 /// set by the plugin, the hash given): their key.
 type Create = Arc<
     dyn Fn(Ctx, Value, String) -> BoxFuture<'static, Result<zeste::query::UserKey, ApiError>>
@@ -64,7 +64,9 @@ impl Registration {
                     let root = Prefix::root::<I::Model>();
                     let id = insert_input::<I>(&ctx, &body, |insert| {
                         let insert = insert.value(root.col::<String>(U::PASSWORD), hash);
-                        match U::IS_ACTIVE {
+                        // To confirm; in `is_active` for a model that has
+                        // no column for it.
+                        match U::CONFIRMED.or(U::IS_ACTIVE) {
                             Some(column) => insert.value(root.col::<bool>(column), false),
                             None => insert,
                         }

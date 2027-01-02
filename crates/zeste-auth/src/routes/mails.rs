@@ -4,12 +4,11 @@
 
 use crate::messages::AuthMsg;
 use serde_json::{Value, json};
-use zeste::api::{Answer, RouteCall};
+use zeste::api::{ApiError, RouteCall};
 use zeste::mail::Mailer;
 use zeste::prelude::*;
 use zeste::query::UserKeyed;
 
-use super::internal;
 use crate::links::Kind;
 use crate::{AuthUser, Routes};
 
@@ -46,11 +45,11 @@ impl<U: AuthUser> Routes<U> {
         kind: Kind,
         to: &str,
         context: &Value,
-    ) -> Result<(), Answer> {
-        let (template, subject, text) = default(kind);
+    ) -> Result<(), ApiError> {
+        let (template, subject, text) = default::<U>(kind);
         let rendered = mailer
             .render_or(template, (&subject, &text, None), context)
-            .map_err(internal)?;
+            .map_err(|error| ApiError::Internal(error.to_string()))?;
         let mut message = zeste::mail::Message::new()
             .to(to)
             .subject(&rendered.subject)
@@ -74,7 +73,7 @@ impl<U: AuthUser> Routes<U> {
 /// same name replaces: the template's name, its subject and its text, in
 /// the request's language. The texts are zeste-auth's messages
 /// ([`AuthMsg`]), their values the template's variables (`{{ code }}`).
-fn default(kind: Kind) -> (&'static str, String, String) {
+fn default<U: AuthUser>(kind: Kind) -> (&'static str, String, String) {
     let var = |name: &str| format!("{{{{ {name} }}}}");
     let open = format!(
         "{{% if link %}}\n{}\n{{% endif %}}",
@@ -106,7 +105,10 @@ fn default(kind: Kind) -> (&'static str, String, String) {
             ("auth_pwreset", AuthMsg::ResetSubject.now(), text)
         }
         Kind::Activate => {
-            let activate = AuthMsg::ActivateToken { token }.now();
+            let activate = match U::CONFIRMED {
+                Some(_) => AuthMsg::ConfirmToken { token }.now(),
+                None => AuthMsg::ActivateToken { token }.now(),
+            };
             (
                 "auth_activate",
                 AuthMsg::ActivateSubject.now(),

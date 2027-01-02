@@ -5,7 +5,7 @@
 {% block content %}
 <h1>Sign in</h1>
 <form method="post" action="/auth/token">
-  {% if failed %}<p class="error">Wrong name or password.</p>{% endif %}
+  {% if let Some(why) = refused %}<p class="error">{{ why }}</p>{% endif %}
   <label>Name <input name="username"></label>
   <label>Password <input name="password" type="password"></label>
   <input type="hidden" name="next" value="{{ next }}">

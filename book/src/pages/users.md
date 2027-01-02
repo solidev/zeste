@@ -36,11 +36,12 @@ GET /stock   (a librarian)     → 200
 With zeste-auth's [cookies](../signing-in.md#cookies) on, the sign-in page
 is a form posted to zeste-auth's `/auth/token`, which answers a browser's
 form with a `303`: to `next` once signed in, the cookies set; back to
-the sign-in page with `failed=1` when refused.
+the sign-in page when refused, with `failed` in its query, which says
+why.
 
 ```html
 <form method="post" action="/auth/token">
-  {% if failed %}<p class="error">Wrong name or password.</p>{% endif %}
+  {% if let Some(why) = refused %}<p class="error">{{ why }}</p>{% endif %}
   <input name="username"> <input name="password" type="password">
   <input type="hidden" name="next" value="{{ next }}">
   <button>Sign in</button>
@@ -50,16 +51,34 @@ the sign-in page with `failed=1` when refused.
 ```rust
 async fn sign_in(page: PageCall) -> Result<Html, PageError> {
     let next = page.query("next").unwrap_or("/").to_owned();
-    let failed = page.query("failed").is_some();
-    Html::of(SignIn { next, failed })
+    let refused = page.query("failed").map(|why| match why {
+        "throttled" => "Too many attempts: wait a minute.",
+        "unconfirmed" => "Confirm your address first, by the mail sent to it.",
+        "error" => "The site has a problem: try again later.",
+        _ => "Wrong name or password.",
+    });
+    Html::of(SignIn { next, refused })
 }
 ```
+
+The values of `failed`, and what comes with them (`wait`, `fields`), are
+in [Signing in](../signing-in.md#cookies).
 
 `next` is a path of the site: zeste-auth sends anything else to `/`, so
 that the form cannot send anyone to another site. Signing out is a form
 posted to `/auth/logout`, with its `next`.
 `zeste routes` says each page's readers (`the page \`stock\`, staff`);
 `zeste check` refuses a sign-in page that is not a page.
+
+**Staying signed in.** The access cookie lives minutes; the server
+renews it from the refresh cookie as the pages are read, days long
+([Staying signed in](../signing-in.md#staying-signed-in)). A session that
+has ended is not an error page: the reader is anonymous again, and a page
+of `allow(..)` sends them to sign in.
+
+**Signing up** is a form posted to `/auth/register`, or a page of its own
+that shows a refused form again as it was typed:
+[Signing up from a page](../signing-in.md#sign-up-page).
 
 What a page shows of its reader is the handler's: `page.ctx.user` is
 the [`Identity`](api:zeste::api::Identity), or `None`

@@ -1,0 +1,10 @@
+<form method="post">
+  {% for error in form.non_field_errors() %}<p class="error">{{ error }}</p>{% endfor %}
+  <input name="username" value="{{ form.value("username") }}">
+  {% if let Some(error) = form.error("username") %}<p class="error">{{ error }}</p>{% endif %}
+  <input name="email" type="email" value="{{ form.value("email") }}">
+  {% if let Some(error) = form.error("email") %}<p class="error">{{ error }}</p>{% endif %}
+  <input name="password" type="password">
+  {% if let Some(error) = form.error("password") %}<p class="error">{{ error }}</p>{% endif %}
+  <button>Sign up</button>
+</form>

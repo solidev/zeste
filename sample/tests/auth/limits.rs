@@ -191,3 +191,33 @@ async fn attempts_in_the_throttles_counters(t: Test) {
     }
     assert_eq!(statuses, [401, 401, 401, 429]);
 }
+
+/// Only the failures are counted: more right sign-ins than the limit from
+/// one address; one of them does not clear the failures before it.
+#[zeste::test(seed = "../../seed.sql")]
+async fn a_right_sign_in_is_not_an_attempt(t: Test) {
+    let db = t.db.clone();
+    passwords(&db).await;
+    let app = app(
+        &Memory::new(),
+        auth().attempts(3, std::time::Duration::from_secs(60)),
+    );
+    let state = app.state(db.clone());
+    let sign_in = async |name: &str, password: &str| {
+        let body = json!({ "username": name, "password": password });
+        let peer = Some("198.51.100.1");
+        let (status, _) = call(&app, &state, "POST", "/auth/token", None, body, peer).await;
+        status
+    };
+    for _ in 0..6 {
+        assert_eq!(sign_in("alice", "alice-password").await, 200);
+    }
+    for name in ["bob", "root", "nobody"] {
+        assert_eq!(sign_in(name, "wrong").await, 401);
+        if name != "nobody" {
+            assert_eq!(sign_in("alice", "alice-password").await, 200);
+        }
+    }
+    // The address had its three failures.
+    assert_eq!(sign_in("alice", "alice-password").await, 429);
+}

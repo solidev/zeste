@@ -137,7 +137,7 @@ impl Setup<'_> {
         F: Fn(RouteCall) -> Fut + Send + Sync + 'static,
         Fut: std::future::Future<Output = Answer> + Send + 'static,
     {
-        self.app.plugins.fallback = Some(guarded_route(handler));
+        self.app.plugins.fallback = Some(renewing(guarded_route(handler)));
         self
     }
 
@@ -551,6 +551,23 @@ pub struct Route {
     /// The largest body it reads, in bytes ([`Route::body_limit`]):
     /// `ZESTE_BODY_LIMIT` when `None`.
     pub body_limit: Option<u64>,
+    /// Serves the same whoever asks ([`Route::without_session`]).
+    pub sessionless: bool,
+}
+
+/// `handler` given its request with its session renewed
+/// ([`crate::session::Renewal`]), its answer setting the cookies.
+fn renewing(handler: RouteFn) -> RouteFn {
+    Arc::new(move |mut call: RouteCall| {
+        let handler = handler.clone();
+        Box::pin(async move {
+            let (request, owed) = crate::session::renewed(&call.state, call.request).await;
+            call.request = request;
+            let mut answer = handler(call).await;
+            owed.set_on(&mut answer);
+            answer
+        })
+    })
 }
 
 /// A route's handler, whose panic is a 500 (see [`crate::call::guarded`]).
@@ -610,6 +627,27 @@ impl Route {
             follows_slash: false,
             throttled: false,
             body_limit: None,
+            sessionless: false,
+        }
+    }
+
+    /// Serves the same whoever asks: a front end's files, an image. A
+    /// browser's session is not renewed for it
+    /// ([`crate::session::Renewal`]), so that its answer keeps its caching.
+    pub fn without_session(mut self) -> Route {
+        self.sessionless = true;
+        self
+    }
+
+    /// The route, its request's session renewed unless it reads none
+    /// ([`without_session`](Route::without_session)).
+    pub(crate) fn behind_session(self) -> Route {
+        if self.sessionless {
+            return self;
+        }
+        Route {
+            handler: renewing(self.handler.clone()),
+            ..self
         }
     }
 

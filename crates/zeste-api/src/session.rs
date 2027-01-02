@@ -11,6 +11,11 @@
 //! the cookie with another site's `POST`; this is the second lock, as
 //! Django's `CsrfViewMiddleware` checks the origin.
 
+mod renewal;
+
+pub(crate) use renewal::renewed;
+pub use renewal::{Outcome, Renewal, Renewals, sign_out};
+
 use crate::call::Request;
 use crate::error::ApiError;
 use crate::plugin::Services;

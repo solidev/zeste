@@ -42,18 +42,43 @@ pub(super) async fn answer<L: SiteLanguage>(site: Arc<Pages<L>>, call: RouteCall
     if let Err(refused) = zeste::api::session::check_origin(&state.services, &request, by_cookie) {
         return errors::early(&site, &state.services, &request, &refused);
     }
-    let ctx = match state
-        .enter(Incoming {
-            authorization: authorization.as_deref(),
+    let entered = async |authorization: Option<&str>| {
+        let incoming = Incoming {
+            authorization,
             writes: post,
             position: None,
             target: Some(zeste::api::scope::Target::of(&request)),
-        })
-        .await
-    {
-        Ok(ctx) => ctx.with_params(&QueryParams::parse(&request.query)),
-        Err(error) => return errors::early(&site, &state.services, &request, &error),
+        };
+        state.enter(incoming).await
     };
+    let mut entry = entered(authorization.as_deref()).await;
+    // Cookies refused (an account blocked, a secret changed): the page as
+    // for anyone, the browser signed out.
+    let ended = by_cookie && matches!(entry, Err(zeste::api::ApiError::Unauthorized));
+    if ended {
+        entry = entered(None).await;
+    }
+    let mut answer = match entry {
+        Ok(ctx) => {
+            let ctx = ctx.with_params(&QueryParams::parse(&request.query));
+            served(site, state.clone(), request, ctx, post).await
+        }
+        Err(error) => errors::early(&site, &state.services, &request, &error),
+    };
+    if ended {
+        zeste::api::session::sign_out(&state, &mut answer);
+    }
+    answer
+}
+
+/// The page of `request`, its reader known.
+async fn served<L: SiteLanguage>(
+    site: Arc<Pages<L>>,
+    state: zeste::api::AppState,
+    request: zeste::api::Request,
+    ctx: zeste::api::Ctx,
+    post: bool,
+) -> Answer {
     if !post && let Some(home) = site.root(&ctx, &request) {
         return home;
     }

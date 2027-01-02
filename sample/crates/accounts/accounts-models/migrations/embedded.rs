@@ -5,6 +5,7 @@
         ("0002_keys", include_str!("0002_keys.sql")),
         ("0003_user_email", include_str!("0003_user_email.sql")),
         ("0004_sign_in", include_str!("0004_sign_in.sql")),
+        ("0005_user_confirmed", include_str!("0005_user_confirmed.sql")),
     ],
-    include_str!("0004_sign_in.state.json"),
+    include_str!("0005_user_confirmed.state.json"),
 )

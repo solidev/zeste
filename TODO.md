@@ -66,6 +66,8 @@ that is not here: <https://github.com/solidev/zeste/issues>.
 - Grants down a tree: the levels of a page are read by one query per level.
 - `inherits(.., by = ..)` naming a field that is not a key to the parent is told by rustc's words, not zeste's.
 - Personal API tokens limited to a resource by its name (by path today); signed links to an object of the API or to a page; a signing key's rotation.
+- A mailed token of the application's own (its purpose, its life), by the plugin's mails and links.
+- Ready pages for signing in and up; a page of its own for a reset or a new password that keeps the form, as `zeste_auth::pages::sign_up` does.
 - Password validators beyond the minimum length.
 - `PUT /auth/me`; the address waiting for its confirmation shown to its user, and cancelled by them; the old address told of a change.
 - WordPress's password hashes.
@@ -75,7 +77,6 @@ that is not here: <https://github.com/solidev/zeste/issues>.
 
 ## Pages
 
-- A page does not refresh a session kept by cookies when its access token expires, as the API does.
 - An error of the API turned into an error page keeps its status only.
 - Under actix-web, `Assets` at the site's root hides the routes an application adds with `.actix(..)`.
 - A form refused at sign-in without a `Referer` goes back to `/`.

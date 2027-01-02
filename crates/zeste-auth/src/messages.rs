@@ -24,6 +24,8 @@ pub enum AuthMsg {
     EmailTaken,
     #[msg("No active account found with the given credentials")]
     Credentials,
+    #[msg("Confirm your e-mail address first, by the mail sent to it.")]
+    NotConfirmed,
     #[msg("Token is invalid or expired")]
     TokenInvalid,
     #[msg("Token is blacklisted")]
@@ -77,6 +79,8 @@ pub enum AuthMsg {
     ResetToken { token: String },
     #[msg("to reactivate your account, use this token: {token}")]
     ActivateToken { token: String },
+    #[msg("to confirm your address, use this token: {token}")]
+    ConfirmToken { token: String },
     #[msg("to activate your account, use this token: {token}")]
     RegisterToken { token: String },
     #[msg("to make {email} your address, use this token: {token}")]

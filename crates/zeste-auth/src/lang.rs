@@ -66,6 +66,16 @@ pub fn of(call: &RouteCall) -> Language {
     }
 }
 
+/// The language `one` says: a page's.
+#[cfg(feature = "pages")]
+pub fn like(one: &dyn HasLanguage) -> Language {
+    Language {
+        index: one.language_index(),
+        code: one.language_code(),
+        libraries: one.translations(),
+    }
+}
+
 /// `answer` run in the language `lang` (a request's: [`of`]).
 pub async fn scope<F: Future>(lang: Language, answer: F) -> F::Output {
     LANGUAGE.scope(lang, answer).await

@@ -3585,6 +3585,7 @@ dependencies = [
  "accounts-models",
  "accounts-ops",
  "actix-web",
+ "askama",
  "axum",
  "base64 0.22.1",
  "booking-api",

@@ -8,7 +8,8 @@
 #
 # It needs the PostgreSQL server of zeste's docker-compose.yml (`make db`):
 # the tutorial's database is `library_site` on it, dropped and created
-# again. Port 8080 must be free.
+# again. Port 8080 must be free, or TUTORIAL_PORT names another (the files
+# in `out/` say 8080 all the same).
 #
 # The project is written in `library/`, as `zeste new library` would write
 # it, then each part's files are laid over it from `steps/partN/`: what a
@@ -20,7 +21,9 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ZESTE=$(cd "$HERE/../.." && pwd)
 PGURL=${TUTORIAL_PG:-postgres://zeste:zeste@127.0.0.1:54329}
 DB=library_site
-SITE=http://localhost:8080
+PORT=${TUTORIAL_PORT:-8080}
+SITE=http://localhost:$PORT
+export BIND=127.0.0.1:$PORT
 
 echo "building the zeste tool" >&2
 (cd "$ZESTE" && cargo build -q -p zeste-cli -p zeste-pages-cli)
@@ -60,7 +63,7 @@ SERVER=
 serve() {
     stop
     if curl -s -o /dev/null "$SITE/"; then
-        echo "port 8080 is taken" >&2
+        echo "port $PORT is taken: TUTORIAL_PORT names another" >&2
         exit 1
     fi
     (cd library && exec setsid zeste serve) >"out/$1.txt" 2>&1 &
@@ -286,6 +289,9 @@ sed -i 's/\x1b\[[0-9;]*m//g' out/*.txt
 # The checkout's path, in the compiler's messages, is a neutral one: a
 # replay from any folder writes the same files.
 { grep -rlF "$ZESTE" out || true; } | xargs -r sed -i "s|$ZESTE|/home/you/zeste|g"
+if [ "$PORT" != 8080 ]; then
+    { grep -rlF ":$PORT" out || true; } | xargs -r sed -i "s|:$PORT|:8080|g"
+fi
 rm -f out/cookies.txt
 
 echo "done: out/" >&2

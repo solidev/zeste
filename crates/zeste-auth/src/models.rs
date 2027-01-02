@@ -56,6 +56,10 @@ pub struct User {
     /// Whether the user may sign in.
     #[column(db_default = "true")]
     pub is_active: bool,
+    /// Whether the user's address is confirmed: written false by a
+    /// sign-up.
+    #[column(db_default = "true")]
+    pub is_confirmed: bool,
     /// Whether the user is staff.
     #[column(db_default = "false")]
     pub is_staff: bool,
@@ -82,6 +86,8 @@ pub struct Group {
 }
 
 impl AuthUser for User {
+    const CONFIRMED: Option<&'static str> = Some("is_confirmed");
+
     fn username(&self) -> &str {
         &self.username
     }

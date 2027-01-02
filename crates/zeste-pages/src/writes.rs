@@ -37,7 +37,7 @@ impl<L: SiteLanguage> PageCall<L> {
     pub async fn input<I: Input>(&self) -> Written<I> {
         let ctx = self.ctx.reading_a_form();
         let read = input::read::<I>(&ctx, &self.body(), false, None).await;
-        self.refused_or(read)
+        self.written(read)
     }
 
     /// The form posted, read by `I` and written as a new object: its key,
@@ -112,7 +112,7 @@ impl<L: SiteLanguage> PageCall<L> {
     ) -> Written<T> {
         let tx = self.ctx.db.begin().await?;
         let ctx = self.ctx.reading_a_form().with_db(tx.db().clone());
-        match self.refused_or(write(&ctx).await)? {
+        match self.written(write(&ctx).await)? {
             Ok(value) => {
                 tx.commit().await?;
                 Ok(Ok(value))
@@ -124,9 +124,10 @@ impl<L: SiteLanguage> PageCall<L> {
         }
     }
 
-    /// A refusal of the API (each field's errors) made the form again;
-    /// another failure, the page's.
-    fn refused_or<T>(&self, read: Result<T, ApiError>) -> Written<T> {
+    /// What an API's function gave for the form posted, as the form's
+    /// writes give theirs: a refusal (each field's errors) is the form
+    /// again, another error the page's.
+    pub fn written<T>(&self, read: Result<T, ApiError>) -> Written<T> {
         match read {
             Ok(value) => Ok(Ok(value)),
             Err(ApiError::Validation(errors)) => {

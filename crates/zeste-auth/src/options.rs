@@ -51,6 +51,8 @@ impl<U: AuthUser> Auth<U> {
                 in_production: false,
                 attempts: zeste::api::Rate::per_minute(5),
                 verify_only: false,
+                unconfirmed: false,
+                reset_unusable: false,
                 identity_cache: Default::default(),
                 cookies: None,
             },
@@ -177,7 +179,7 @@ impl<U: AuthUser> Auth<U> {
     /// Sign-up: `POST {prefix}/register` creates an account by the
     /// application's input `In` of its user model (its validation, the
     /// model's behaviours and hooks) and a `password` (the minimum
-    /// length), inactive, and mails the token that activates it
+    /// length), to confirm, and mails the token that does
     /// (`auth_register`) at `{prefix}/activate/process`. A name or an
     /// address already taken is said, as a field's error. Turns
     /// [`Auth::with_activation`] on. Off by default.
@@ -295,10 +297,35 @@ impl<U: AuthUser> Auth<U> {
         self
     }
 
-    /// Reactivation of an inactive account by mail
-    /// (`{prefix}/activate`…), and by a password reset. Off by default.
+    /// A mail that confirms the user's address (`{prefix}/activate`…), to
+    /// an active account that has not confirmed it
+    /// ([`AuthUser::CONFIRMED`]). Off by default.
+    ///
+    /// With a user model without that column, it reactivates an inactive
+    /// account, as a password reset then does: one the application blocked
+    /// too.
     pub fn with_activation(mut self) -> Auth<U> {
         self.config.parts.activation = true;
+        self
+    }
+
+    /// An account whose address is not confirmed yet
+    /// ([`AuthUser::CONFIRMED`]) signs in by its password: accounts
+    /// imported from elsewhere, an application that only shows a reminder.
+    /// Off by default: it is refused, and told why once its password is
+    /// right.
+    pub fn unconfirmed_sign_in(mut self) -> Auth<U> {
+        self.config.unconfirmed = true;
+        self
+    }
+
+    /// A reset by mail for an account without a usable password too: one
+    /// made from an import, or that signs in by codes. Off by default, as
+    /// in Django: the password of such an account may be kept elsewhere (a
+    /// directory), and one here would open it still. A reset asked and not
+    /// mailed is logged (`zeste::auth`).
+    pub fn reset_without_password(mut self) -> Auth<U> {
+        self.config.reset_unusable = true;
         self
     }
 

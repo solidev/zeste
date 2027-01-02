@@ -69,6 +69,7 @@ async fn the_migrations_build_what_the_models_describe(t: Test) {
             "network 0015_region_grants",
             "network 0016_spatial_indexes",
             "network 0017_region_stats",
+            "accounts 0005_user_confirmed",
             "fleet 0001_initial",
             "fleet 0002_extension_unaccent",
             "fleet 0003_driver_grade",

@@ -15,5 +15,5 @@ so that every command and every page the tutorial shows can be run again.
 
 The replay uses the PostgreSQL server of zeste's `docker-compose.yml`
 (`make db`), on which it drops and creates a database `library_site`, and
-it serves on port 8080. The cookies, the tokens and the times in `out/`
+it serves on port 8080, or `TUTORIAL_PORT`'s. The cookies, the tokens and the times in `out/`
 change at each run; nothing else should.

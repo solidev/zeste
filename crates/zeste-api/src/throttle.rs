@@ -71,7 +71,7 @@ pub(crate) use check::problems;
 pub use config::{application_throttles, setting_problems};
 pub use counters::{Counters, MemoryCounters, SharedCounters};
 pub use rate::{IntoRate, parse_rate};
-pub use throttling::{TrustedProxies, Verdict};
+pub use throttling::{Counted, TrustedProxies, Verdict};
 
 /// A number of requests in a window of time: `100/hour`, `5/10minutes`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

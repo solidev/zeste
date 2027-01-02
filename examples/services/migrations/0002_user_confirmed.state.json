@@ -1,0 +1,243 @@
+{
+  "extensions": [
+    "vector"
+  ],
+  "tables": [
+    {
+      "name": "lab_user",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "username",
+          "sql_type": "character varying(150)",
+          "unique": "lab_user_username_key"
+        },
+        {
+          "name": "email",
+          "sql_type": "character varying(254)",
+          "nullable": true,
+          "unique": "lab_user_email_key"
+        },
+        {
+          "name": "full_name",
+          "sql_type": "character varying(100)",
+          "default": "''"
+        },
+        {
+          "name": "is_superuser",
+          "sql_type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "is_staff",
+          "sql_type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "password",
+          "sql_type": "character varying(128)",
+          "default": "''"
+        },
+        {
+          "name": "last_login",
+          "sql_type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "is_active",
+          "sql_type": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "is_confirmed",
+          "sql_type": "boolean",
+          "default": "true"
+        }
+      ]
+    },
+    {
+      "name": "lab_group",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "slug",
+          "sql_type": "character varying(50)",
+          "unique": "lab_group_slug_key"
+        }
+      ]
+    },
+    {
+      "name": "lab_project",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "owner_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "lab_user",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "lab_project_owner_id_fkey",
+            "index": "lab_project_owner_id_idx"
+          }
+        },
+        {
+          "name": "scans",
+          "sql_type": "integer",
+          "default": "0"
+        },
+        {
+          "name": "indexed",
+          "sql_type": "integer",
+          "default": "0"
+        }
+      ]
+    },
+    {
+      "name": "lab_photo",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "title",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "image",
+          "sql_type": "character varying(500)",
+          "nullable": true
+        },
+        {
+          "name": "image_width",
+          "sql_type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "image_height",
+          "sql_type": "integer",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "lab_article",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "name",
+          "sql_type": "character varying(200)"
+        },
+        {
+          "name": "embedding",
+          "sql_type": "vector(8)",
+          "nullable": true
+        },
+        {
+          "name": "embedding_model",
+          "sql_type": "text",
+          "nullable": true
+        },
+        {
+          "name": "embedded_text",
+          "sql_type": "text",
+          "nullable": true
+        },
+        {
+          "name": "created",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        },
+        {
+          "name": "updated",
+          "sql_type": "timestamp with time zone",
+          "default": "now()"
+        },
+        {
+          "name": "flags",
+          "sql_type": "character varying(30)[]",
+          "default": "'{}'"
+        },
+        {
+          "name": "content_src",
+          "sql_type": "text",
+          "default": "''"
+        },
+        {
+          "name": "content_html",
+          "sql_type": "text",
+          "default": "''"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "lab_article_embedding_hnsw_idx",
+          "sql": "USING hnsw (\"embedding\" vector_cosine_ops)"
+        }
+      ]
+    },
+    {
+      "name": "lab_user_groups",
+      "columns": [
+        {
+          "name": "id",
+          "sql_type": "bigint",
+          "primary_key": true
+        },
+        {
+          "name": "user_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "lab_user",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "lab_user_groups_user_id_fkey",
+            "index": "lab_user_groups_user_id_idx"
+          }
+        },
+        {
+          "name": "group_id",
+          "sql_type": "bigint",
+          "references": {
+            "table": "lab_group",
+            "column": "id",
+            "on_delete": "cascade",
+            "name": "lab_user_groups_group_id_fkey",
+            "index": "lab_user_groups_group_id_idx"
+          }
+        }
+      ],
+      "uniques": [
+        {
+          "name": "lab_user_groups_user_id_group_id_key",
+          "columns": [
+            "user_id",
+            "group_id"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -45,7 +45,7 @@ async fn a_browser_signed_in_with_cookies(t: Test) {
     assert!(!access.contains("Secure"), "{access}");
     let refresh = set(&signed, "zeste_refresh").unwrap();
     assert!(
-        refresh.contains("; Path=/auth; Max-Age=1296000; HttpOnly"),
+        refresh.contains("; Path=/; Max-Age=1296000; HttpOnly"),
         "{refresh}"
     );
     let access = access.split(';').next().unwrap().to_owned();
@@ -125,7 +125,7 @@ async fn a_browser_signed_in_with_cookies(t: Test) {
     assert!(
         set(&out, "zeste_refresh")
             .unwrap()
-            .starts_with("; Path=/auth; Max-Age=0")
+            .starts_with("; Path=/; Max-Age=0")
     );
 }
 
@@ -139,6 +139,7 @@ async fn a_page_s_form_signs_in(t: Test) {
         client
             .post("/auth/token")
             .body("application/x-www-form-urlencoded", body)
+            .header("host", "railway.example")
             .header(
                 "referer",
                 "https://railway.example/connexion?next=%2Fmes-prets",
@@ -159,6 +160,74 @@ async fn a_page_s_form_signs_in(t: Test) {
     // `next` elsewhere than the site: the root.
     let away = form("username=ana&password=ana-password&next=https%3A%2F%2Fevil.example").await;
     assert_eq!(away.header("location"), Some("/"));
+}
+
+/// A form refused says why in the page's query, one reason at a time.
+#[zeste::test(app = cookied(), seed = "../../seed.sql")]
+async fn a_form_refused_says_why(t: Test) {
+    ana(&t).await;
+    let client = t.client();
+    let form = |body: &'static str, back: String| {
+        client
+            .post("/auth/token")
+            .body("application/x-www-form-urlencoded", body)
+            .header("host", "railway.example")
+            .header("referer", &format!("https://railway.example{back}"))
+            .unchecked()
+    };
+    let mut back = "/connexion?next=%2Fa".to_owned();
+    let refused = form("username=ana", back.clone()).await;
+    assert_eq!(
+        refused.header("location"),
+        Some("/connexion?next=%2Fa&failed=invalid&fields=password")
+    );
+    // Five wrong passwords, each from the page the one before went to.
+    for _ in 0..5 {
+        let refused = form("username=ana&password=wrong", back).await;
+        back = refused.header("location").unwrap().to_owned();
+        assert_eq!(back, "/connexion?next=%2Fa&failed=1");
+    }
+    let limited = form("username=ana&password=ana-password", back).await;
+    let back = limited.header("location").unwrap();
+    let wait = back
+        .strip_prefix("/connexion?next=%2Fa&failed=throttled&wait=")
+        .unwrap_or_else(|| panic!("{back}"));
+    assert!((1..=120).contains(&wait.parse::<u32>().unwrap()), "{wait}");
+}
+
+/// A form posted by another site's page would sign its reader in to an
+/// account that is not theirs: refused, nothing set.
+#[zeste::test(app = cookied(), seed = "../../seed.sql")]
+async fn a_form_from_another_site_is_refused(t: Test) {
+    ana(&t).await;
+    let client = t.client();
+    let form = |headers: &[(&'static str, &'static str)]| {
+        let mut request = client.post("/auth/token").body(
+            "application/x-www-form-urlencoded",
+            "username=ana&password=ana-password",
+        );
+        for (name, value) in headers {
+            request = request.header(name, value);
+        }
+        request.header("host", "railway.example").unchecked()
+    };
+    for elsewhere in [
+        ("origin", "https://evil.example"),
+        ("origin", "null"),
+        ("referer", "https://evil.example/page"),
+    ] {
+        let refused = form(&[elsewhere]).await;
+        assert_eq!(refused.status(), 403, "{elsewhere:?}");
+        assert!(set(&refused, "zeste_access").is_none());
+    }
+    // The site, an origin it trusts, a browser that says nothing.
+    for from in [
+        &[("origin", "https://railway.example")][..],
+        &[("origin", "https://app.railway.example")],
+        &[],
+    ] {
+        assert_eq!(form(from).await.status(), 303, "{from:?}");
+    }
 }
 
 /// A `POST` as a browser on the site sends it: the jar's cookies for
@@ -184,7 +253,7 @@ async fn a_browser_signs_out_with_its_own_cookies(t: Test) {
     let (client, jar) = (t.client(), Jar::default());
     let signed = posted(&client, &jar, "/auth/token", sign_in()).await;
     signed.assert_status(200);
-    assert_eq!(jar.named("zeste_refresh")[0].path, "/auth");
+    assert_eq!(jar.named("zeste_refresh")[0].path, "/");
     assert!(jar.header("/auth/logout").contains("zeste_refresh="));
     posted(&client, &jar, "/auth/token/refresh", json!({}))
         .await
@@ -195,7 +264,7 @@ async fn a_browser_signs_out_with_its_own_cookies(t: Test) {
     assert!(jar.named("zeste_refresh").is_empty(), "{jar:?}");
 }
 
-/// Cookies an older zeste set (the refresh one at `/auth/token`): a
+/// Cookies an older zeste set (the refresh one below `/auth`): a
 /// sign-out expires them, `logout` even without the refresh token the
 /// browser no longer sends it, `logout/all` by the access cookie.
 #[zeste::test(app = cookied(), seed = "../../seed.sql")]
@@ -228,12 +297,13 @@ async fn a_sign_in_replaces_the_old_refresh_cookie(t: Test) {
     ana(&t).await;
     let (client, jar) = (t.client(), Jar::default());
     jar.put("zeste_refresh", "stale", "/auth/token");
+    jar.put("zeste_refresh", "stale", "/auth");
     posted(&client, &jar, "/auth/token", sign_in())
         .await
         .assert_status(200);
     let refresh = jar.named("zeste_refresh");
     assert_eq!(refresh.len(), 1, "{jar:?}");
-    assert_eq!(refresh[0].path, "/auth");
+    assert_eq!(refresh[0].path, "/");
 }
 
 fn sign_in() -> Value {

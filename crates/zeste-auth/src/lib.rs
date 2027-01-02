@@ -116,6 +116,8 @@ pub mod me;
 #[doc(hidden)]
 pub mod me_checks;
 pub mod models;
+#[cfg(feature = "pages")]
+pub mod pages;
 pub mod password;
 #[doc(hidden)]
 pub mod registration_checks;
@@ -152,6 +154,7 @@ mod openapi;
 mod options;
 mod plugin;
 mod register;
+mod renewal;
 mod routes;
 mod users;
 
@@ -180,11 +183,21 @@ pub trait AuthUser: Model + Keyed<Key: UserKeyed> + FromRow + Send + Sync + 'sta
     /// one. A reset token is made of it: signing in again voids one.
     const LAST_LOGIN: Option<&'static str> = Some("last_login");
     /// The column that says an account is active: a sign-up writes it false,
-    /// an activation true; `None` for a model whose accounts are all active.
+    /// an activation true, unless the model has [`AuthUser::CONFIRMED`];
+    /// `None` for a model whose accounts are all active.
     const IS_ACTIVE: Option<&'static str> = Some("is_active");
     /// The address's column: where a sign-up writes it, where a confirmed
     /// address goes ([`Auth::verify_email`]).
     const EMAIL: Option<&'static str> = Some("email");
+
+    /// The column that says the user's address is confirmed, a `bool`
+    /// apart from [`AuthUser::IS_ACTIVE`]; `None`, the default, for a
+    /// model without one. With it, a sign-up writes it false; the mailed
+    /// link, a reset and a mailed code write it true; and `is_active` is
+    /// the application's alone: an account it blocked stays blocked.
+    /// Without it, `is_active` says both, and a blocked account can
+    /// activate itself again. The column is read by its name: no method.
+    const CONFIRMED: Option<&'static str> = None;
 
     /// The user's sign-in name: in the mails, the `/me` answer, the
     /// commands.
@@ -224,6 +237,16 @@ zeste::field_group!(
         pub last_login: ::core::option::Option<::zeste::db::jiff::Timestamp>,
         #[column(db_default = "true")]
         pub is_active: bool,
+    }
+);
+
+// The column of a confirmed address, for a user model that has one: beside
+// `user_base`, with `const CONFIRMED: Option<&'static str> =
+// Some("is_confirmed")` in its `AuthUser`.
+zeste::field_group!(
+    pub user_confirmed {
+        #[column(db_default = "true")]
+        pub is_confirmed: bool,
     }
 );
 
@@ -283,6 +306,12 @@ struct Config<U: AuthUser> {
     /// How long a reset, activation or email token is valid, in seconds
     /// (Django's `PASSWORD_RESET_TIMEOUT`, 3 days).
     reset_timeout: i64,
+    /// An account whose address is not confirmed signs in by its password
+    /// ([`Auth::unconfirmed_sign_in`]).
+    unconfirmed: bool,
+    /// A reset is mailed to an account without a usable password
+    /// ([`Auth::reset_without_password`]).
+    reset_unusable: bool,
     /// The shortest new password.
     min_password: usize,
     /// The digits of a sign-in code.

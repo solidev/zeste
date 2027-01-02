@@ -1,6 +1,7 @@
 POST /auth/token  username=bob&password=builder123&next=%2Fbooks%2Fnew
 303 See Other
 set-cookie: zeste_access=…; Path=/; Max-Age=300; HttpOnly; SameSite=Lax
-set-cookie: zeste_refresh=…; Path=/auth; Max-Age=1296000; HttpOnly; SameSite=Lax
+set-cookie: zeste_refresh=…; Path=/; Max-Age=1296000; HttpOnly; SameSite=Lax
+set-cookie: zeste_refresh=…; Path=/auth; Max-Age=0; HttpOnly; SameSite=Lax
 set-cookie: zeste_refresh=…; Path=/auth/token; Max-Age=0; HttpOnly; SameSite=Lax
 location: /books/new

@@ -6,11 +6,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/account.rs:36
+#: src/account.rs:21
+msgid "Too many attempts: wait a minute."
+msgstr ""
+
+#: src/account.rs:22
+msgid "The site has a problem: try again later."
+msgstr ""
+
+#: src/account.rs:23
+msgid "Wrong name or password."
+msgstr ""
+
+#: src/account.rs:40
 msgid "Signed in as user {id}, a librarian."
 msgstr ""
 
-#: src/account.rs:37
+#: src/account.rs:41
 msgid "Signed in as user {id}, a member."
 msgstr ""
 
@@ -122,10 +134,6 @@ msgstr ""
 
 #: src/sign_in.html:3 src/sign_in.html:6 src/sign_in.html:12
 msgid "Sign in"
-msgstr ""
-
-#: src/sign_in.html:8
-msgid "Wrong name or password."
 msgstr ""
 
 #: src/sign_in.html:9

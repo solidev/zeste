@@ -7,13 +7,13 @@ use jiff::Timestamp;
 use rand::Rng;
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use zeste::api::{Answer, RouteCall};
+use zeste::api::{Answer, ApiError, RouteCall};
 use zeste::prelude::*;
 use zeste::query::UserKeyed;
 
 use super::{body, internal, required};
 use crate::links::Kind;
-use crate::users::user_by_login;
+use crate::users::{confirming, is_confirmed, user_by_login};
 use crate::{AuthUser, CodeRow, Routes, password};
 
 impl<U: AuthUser> Routes<U> {
@@ -49,8 +49,8 @@ impl<U: AuthUser> Routes<U> {
             };
             let mut context = self.context(&user, Kind::Code, ("code", &code));
             context["minutes"] = json!(self.config.code_ttl / 60);
-            if let Err(answer) = self.mail(db, &mailer, Kind::Code, email, &context).await {
-                return answer;
+            if let Err(error) = self.mail(db, &mailer, Kind::Code, email, &context).await {
+                return internal(error);
             }
         }
         Answer::value(200, &json!({ "success": true }))
@@ -58,29 +58,68 @@ impl<U: AuthUser> Routes<U> {
 
     /// `POST {prefix}/code/token`: `username`, `code`; the pair of tokens.
     pub(super) async fn code_token(&self, call: RouteCall) -> Answer {
-        let db = &call.state.db;
         let body = body(&call.request);
         let (login, code) = match required(&body, &["username", "code"]) {
             Ok(v) => (v[0].to_owned(), v[1].trim().to_owned()),
             Err(answer) => return answer,
         };
-        let wrong = || Answer::value(401, &json!({ "detail": AuthMsg::InvalidCode.now() }));
         // Limited as a password is, per account and per address.
         let address = call.state.client_address(&call.request);
-        if let Some(refused) = self.limited_sign_in(&call, &login, address).await {
-            return refused;
-        }
-        let user = match user_by_login::<U>(db, &login).await {
+        let signed = self.by_code(&call, &login, &code);
+        self.limited_sign_in(&call.state, &login, address, signed)
+            .await
+    }
+
+    /// The sign-in of `login` by the mailed `code`, its attempt counted.
+    async fn by_code(&self, call: &RouteCall, login: &str, code: &str) -> Answer {
+        let db = &call.state.db;
+        let wrong = || Answer::value(401, &json!({ "detail": AuthMsg::InvalidCode.now() }));
+        let user = match user_by_login::<U>(db, login).await {
             Ok(Some(user)) if user.is_active() => user,
             Ok(_) => return wrong(),
             Err(error) => return internal(error),
         };
-        match self.spend_code(db, user.key().user_key(), &code).await {
+        match self.spend_code(db, user.key().user_key(), code).await {
             Ok(true) => {}
             Ok(false) => return wrong(),
             Err(error) => return internal(error),
         }
+        if let Err(error) = self.confirmed_by_code(db, &user).await {
+            return internal(error);
+        }
         self.pair(&call.state, &user, None).await
+    }
+
+    /// The address of `user`, who read the code mailed to it, confirmed.
+    ///
+    /// A password chosen before that is nobody's: whoever signed up with
+    /// this address may not be its owner, and could then sign in to the
+    /// owner's account. It is replaced by one no one knows (a reset then
+    /// gives another). Not when unconfirmed accounts sign in by their
+    /// password: it has served.
+    async fn confirmed_by_code(&self, db: &Db, user: &U) -> Result<(), ApiError> {
+        let id = user.key().user_key();
+        if is_confirmed::<U>(db, id).await? {
+            return Ok(());
+        }
+        let Some(mut confirmed) = confirming::<U>(id) else {
+            return Ok(());
+        };
+        if !self.config.unconfirmed && password::usable(user.password_hash()) {
+            let unknown = self.unknown_password().await?;
+            let column = Prefix::root::<U>().col::<String>(U::PASSWORD);
+            confirmed = confirmed.set(column, unknown);
+        }
+        db.execute(&confirmed).await?;
+        Ok(())
+    }
+
+    /// The hash of a random password, given to no one: not an unusable
+    /// one, which a reset is not mailed to.
+    async fn unknown_password(&self) -> Result<String, ApiError> {
+        let random: [u8; 32] = rand::rng().random();
+        let random: String = random.iter().map(|byte| format!("{byte:02x}")).collect();
+        self.hashed(random).await
     }
 
     /// A new code for the user `user`, its hash written: it replaces the

@@ -26,7 +26,7 @@ network-api = { path = "crates/network/network-api" }
 network-shared = { path = "crates/network/network-shared" }
 network-pages = { path = "crates/network/network-pages" }
 accounts-models = { path = "crates/accounts/accounts-models" }
-zeste-auth.workspace = true
+zeste-auth = { workspace = true, features = ["pages"] }
 accounts-ops = { path = "crates/accounts/accounts-ops" }
 accounts-api = { path = "crates/accounts/accounts-api" }
 fleet-models = { path = "crates/fleet/fleet-models" }
@@ -41,6 +41,8 @@ booking-api = { path = "crates/booking/booking-api" }
 # The tests' client and #[zeste::test].
 zeste = { workspace = true, features = ["testing"] }
 insta.workspace = true
+# The templates of the tests' pages.
+askama = "0.16"
 tokio = { workspace = true, features = ["io-util", "process"] }
 serde_json.workspace = true
 tower = { version = "0.5", features = ["util"] }

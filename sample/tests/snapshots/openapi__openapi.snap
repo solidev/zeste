@@ -20490,13 +20490,60 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
       "post": {
         "operationId": "auth_register",
         "summary": "Signs up",
-        "description": "Creates an account, inactive, and mails it the token that activates it at `/auth/activate/process`. A name or an address already taken is refused.\n\nAnyone may call it.",
+        "description": "Creates an account to confirm, and mails it the token that does at `/auth/activate/process`. A name or an address already taken is refused.\n\nAnyone may call it.",
         "tags": [
           "auth"
         ],
         "x-allowed": [
           "anyone"
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RegisterIn"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "password": {
+                        "type": "string",
+                        "description": "The password: hashed, never stored as sent."
+                      }
+                    },
+                    "required": [
+                      "password"
+                    ]
+                  }
+                ]
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RegisterIn"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "password": {
+                        "type": "string",
+                        "description": "The password: hashed, never stored as sent."
+                      }
+                    },
+                    "required": [
+                      "password"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "400": {
             "description": "A field is missing or refused, the name or the address is taken, or the password is too short.",
@@ -20556,32 +20603,6 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
                     "detail"
                   ]
                 }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/RegisterIn"
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "password": {
-                        "type": "string",
-                        "description": "The password: hashed, never stored as sent."
-                      }
-                    },
-                    "required": [
-                      "password"
-                    ]
-                  }
-                ]
               }
             }
           }
@@ -21522,7 +21543,7 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
     "/auth/activate": {
       "post": {
         "operationId": "auth_activate",
-        "summary": "Sends a token to reactivate an account",
+        "summary": "Sends a token to confirm an account",
         "description": "By mail. The answer is the same whether the user exists or not.\n\nAnyone may call it.",
         "tags": [
           "auth"
@@ -21631,7 +21652,7 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
     "/auth/activate/process": {
       "post": {
         "operationId": "auth_activate_process",
-        "summary": "Reactivates an account",
+        "summary": "Confirms an account",
         "description": "With the token `/auth/activate` sent.\n\nAnyone may call it.",
         "tags": [
           "auth"
@@ -21684,7 +21705,7 @@ expression: "serde_json::to_string_pretty(&document).unwrap()"
         },
         "responses": {
           "200": {
-            "description": "Reactivated.",
+            "description": "Confirmed.",
             "content": {
               "application/json": {
                 "schema": {

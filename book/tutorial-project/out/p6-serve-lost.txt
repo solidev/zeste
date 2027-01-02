@@ -1,4 +1,4 @@
 Library (axum) listening on http://127.0.0.1:8080
-2026-12-28T19:43:16.237180Z ERROR request{method=GET resource="books" operation="retrieve" id="5"}: zeste::error: request failed error=database: error deserializing column 3: `lost` is not a choice of `catalog_models::book::BookStatus` (available, withdrawn): the column holds a value from before its choices; add `#[choice(other)] Other(String)` to the type to keep such values
-2026-12-28T19:43:16.237372Z  INFO request{method=GET resource="books" operation="retrieve" id="5"}: zeste::request: answered status=500 ms=2.7281649999999997
-2026-12-28T19:43:16.262267Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=3.663384
+2026-12-31T01:18:51.056305Z ERROR request{method=GET resource="books" operation="retrieve" id="5"}: zeste::error: request failed error=database: error deserializing column 3: `lost` is not a choice of `catalog_models::book::BookStatus` (available, withdrawn): the column holds a value from before its choices; add `#[choice(other)] Other(String)` to the type to keep such values
+2026-12-31T01:18:51.056507Z  INFO request{method=GET resource="books" operation="retrieve" id="5"}: zeste::request: answered status=500 ms=2.9260710000000003
+2026-12-31T01:18:51.080830Z  INFO request{method=GET resource="books" operation="list"}: zeste::request: answered status=200 ms=3.622686

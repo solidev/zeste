@@ -129,8 +129,8 @@ async fn guessing_the_old_password_is_limited(t: Test) {
         .await;
         statuses.push(status);
     }
-    // The sign-in counted one; four more refused, then too many.
-    assert_eq!(statuses, [400, 400, 400, 400, 429, 429]);
+    // Five refused, then too many (the right sign-in is not counted).
+    assert_eq!(statuses, [400, 400, 400, 400, 400, 429]);
 }
 
 /// Many iterations: the time a hash takes shows.

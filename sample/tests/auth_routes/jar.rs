@@ -55,6 +55,11 @@ impl Jar {
         kept.iter().filter(|k| k.name == name).cloned().collect()
     }
 
+    /// The cookie `name` dropped: its `Max-Age` has passed.
+    pub fn expire(&self, name: &str) {
+        self.0.lock().unwrap().retain(|k| k.name != name);
+    }
+
     /// A cookie put in the jar as an older zeste would have set it.
     pub fn put(&self, name: &str, value: &str, path: &str) {
         self.0.lock().unwrap().push(Kept {

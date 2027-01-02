@@ -25,7 +25,7 @@ pub(crate) enum Kind {
     Code,
     /// `auth_pwreset`: a password reset.
     Reset,
-    /// `auth_activate`: an account reactivated.
+    /// `auth_activate`: an address confirmed, an account reactivated.
     Activate,
     /// `auth_register`: an account just signed up, to activate.
     Register,

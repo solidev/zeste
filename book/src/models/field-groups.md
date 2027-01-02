@@ -92,18 +92,19 @@ pub struct Shelf { … }
 | `zeste::behaviours::content` | `content_src`, `content_html` (`text`, default `''`) | the [`Content`](api:zeste::behaviours::Content) behaviour (markdown) |
 | `zeste::images::image` | `image` (a `File`), `image_width`, `image_height` | [Images](../images.md) |
 | `zeste_auth::user_base` | `password`, `last_login`, `is_active` | [Signing in](../signing-in.md): Django's `AbstractBaseUser` |
+| `zeste_auth::user_confirmed` | `is_confirmed` (default `true`) | [Signing in](../signing-in.md#confirmed): an address to confirm at sign-up |
 
 The sample's user model, for example:
 
 ```rust
 // sample/crates/accounts/accounts-models/src/user.rs
-#[zeste::with_fields(zeste_auth::user_base)]
+#[zeste::with_fields(zeste_auth::user_base, zeste_auth::user_confirmed)]
 #[derive(Debug, Clone, Model)]
 #[model(table = "accounts_user")]
 pub struct User {
     pub id: UserId,
     pub username: String,
-    // … and `password`, `last_login`, `is_active` from the group
+    // … and `password`, `last_login`, `is_active`, `is_confirmed` from the groups
 }
 ```
 

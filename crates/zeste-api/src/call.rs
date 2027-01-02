@@ -425,6 +425,8 @@ pub async fn handle(
     guarded("answering a request", async move {
         let started = Instant::now();
         let params = QueryParams::parse(&request.query);
+        // A browser whose access cookie has expired: renewed.
+        let (request, owed) = crate::session::renewed(state, request).await;
         // The `Authorization` header, else the session's cookie (whose
         // request that may change something must come from the site).
         let (authorization, by_cookie) = crate::session::credentials(&state.services, &request);
@@ -476,6 +478,7 @@ pub async fn handle(
         if let Ok(ctx) = &ctx {
             crate::langs::content_language(ctx, &mut answer);
         }
+        owed.set_on(&mut answer);
         let ms = started.elapsed().as_secs_f64() * 1000.0;
         tracing::info!(target: "zeste::request", status = answer.status, ms, "answered");
         answer

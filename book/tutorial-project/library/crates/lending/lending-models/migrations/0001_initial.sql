@@ -1,5 +1,5 @@
 -- zeste migration: lending 0001_initial
--- depends: auth 0001_initial
+-- depends: auth 0002_user_confirmed
 -- depends: catalog 0003_unaccent
 
 -- create lending_loan

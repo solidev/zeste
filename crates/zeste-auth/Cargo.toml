@@ -18,6 +18,14 @@ exclude = ["/examples"]
 [package.metadata.zeste]
 source_language = "en"
 
+# docs.rs builds the documentation with every feature.
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+# Signing up from a page's own form (`zeste_auth::pages`).
+pages = ["zeste/pages"]
+
 [dependencies]
 zeste = { workspace = true, features = ["mail"] }
 # Its messages: `#[derive(Translate)]`.

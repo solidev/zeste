@@ -174,6 +174,26 @@ three columns of Django's `AbstractBaseUser`:
 | `last_login` | `Option<Timestamp>` | `NULL` |
 | `is_active` | `bool` | `true` |
 
+An application where people [sign up](#signing-up) adds a second group,
+`#[zeste::with_fields(zeste_auth::user_base, zeste_auth::user_confirmed)]`:
+
+| Column | Type | Default |
+| --- | --- | --- |
+| `is_confirmed` | `bool` | `true` |
+
+and names the column in its `AuthUser`:
+
+```rust
+impl zeste_auth::AuthUser for User {
+    const CONFIRMED: Option<&'static str> = Some("is_confirmed");
+    // …
+}
+```
+
+`is_confirmed` says that the user's address is theirs; `is_active` is
+then the application's alone, to block an account
+([A confirmed address](#confirmed)).
+
 A model of an existing Django database already has these columns. You do
 not need `user_base` there; implement the trait on the inspected model
 ([Inspecting a database](inspect.md)).
@@ -204,7 +224,8 @@ Django's:
 | `LOGIN` | `&["username", "email"]` | where a sign-in name is looked up, without case. A name is looked up in the first column; a name with an `@` is looked up in all of them |
 | `PASSWORD` | `"password"` | the hash, written when a password is set |
 | `LAST_LOGIN` | `Some("last_login")` | written at each sign-in; `None` when there is no such column |
-| `IS_ACTIVE` | `Some("is_active")` | written by activation; `None` when there is no such column |
+| `IS_ACTIVE` | `Some("is_active")` | written by activation, for a model without `CONFIRMED`; `None` when there is no such column |
+| `CONFIRMED` | `None` | the `bool` column that says the address is confirmed ([A confirmed address](#confirmed)) |
 
 When two accounts have the same name except for case (`Alice` and
 `alice`), neither can sign in by that name: `zeste-auth` takes no guess.
@@ -214,8 +235,8 @@ When two accounts have the same name except for case (`Alice` and
 An application without users of its own can take the crate's:
 [`zeste_auth::models::User`] and [`zeste_auth::models::Group`], on the tables
 `auth_user`, `auth_group` and `auth_user_groups`. These are the columns of
-Django's `auth_user`, except that a group has a `slug`, which the rules
-name. Their keys are typed, [`zeste_auth::models::UserId`] and [`GroupId`](api:zeste_auth::models::GroupId): a
+Django's `auth_user`, except that a user has `is_confirmed`, and a group
+a `slug`, which the rules name. Their keys are typed, [`zeste_auth::models::UserId`] and [`GroupId`](api:zeste_auth::models::GroupId): a
 model of the application that points to a user names it
 (`pub borrower_id: UserId`), as any key to another crate's model. Give
 their migrations and their groups:
@@ -408,7 +429,9 @@ token of an active one lives until it expires (below).
 
 A user row whose `password` is empty cannot sign in, and cannot ask for
 a password reset either: like Django, `zeste-auth` sends no reset mail
-for an account without a usable password.
+for an account without a usable password. `.reset_without_password()`
+sends it one, for accounts imported without a password
+([Password reset](#password-reset-and-activation-by-mail)).
 
 **From Django.** When zeste works on a database that a Django application
 also uses, `manage.py createsuperuser` or `changepassword` there writes a
@@ -420,7 +443,7 @@ The plugin mounts these routes. They are plain routes, not resources:
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `POST /auth/token` | `username` (or an email), `password` | `{refresh, access}`; 401 `{"detail": "No active account found with the given credentials"}` |
+| `POST /auth/token` | `username` (or an email), `password` | `{refresh, access}`; 401 `{"detail": "No active account found with the given credentials"}`, or, the password right but the [address to confirm](#confirmed), `{"detail": "Confirm your e-mail address first, by the mail sent to it.", "code": "not_confirmed"}` |
 | `POST /auth/token/refresh` | `refresh` | `{access}` (`{access, refresh}` with [rotation](#rotation)); 401 `{"detail": "Token is invalid or expired", "code": "token_not_valid"}` |
 | `GET /auth/me` | | the signed-in user ([Who am I](#who-am-i)) |
 | `PATCH /auth/me` | the fields the application lets a user change, with `.me::<Out, In>()` | the user |
@@ -492,7 +515,7 @@ them on:
 
 | Method | Turns on |
 | --- | --- |
-| [`.with_activation()`](api:zeste_auth::Auth::with_activation) | `/auth/activate`, `/auth/activate/process`: they let an account an administrator turned off turn itself on again |
+| [`.with_activation()`](api:zeste_auth::Auth::with_activation) | `/auth/activate`, `/auth/activate/process`: they confirm the user's address; for a model without [`CONFIRMED`](#confirmed), they let an account an administrator turned off turn itself on again |
 | [`.registration::<In>()`](api:zeste_auth::Auth::registration) | `/auth/register`, and the activation routes ([Signing up](#signing-up)) |
 | [`.verify_email()`](api:zeste_auth::Auth::verify_email) | `/auth/email/confirm`, and a new address kept aside by `PATCH /auth/me` ([Email verification](#email-verification)) |
 
@@ -629,12 +652,12 @@ Content-Type: application/json
 ```
 
 The answer is a 201, dj-rest-auth's with allauth's mandatory
-verification. The account is created **inactive**, its password hashed
+verification. The account is created **to confirm**, its password hashed
 (never the input's, should it have a field of that name), and the mail
-`auth_register` sends the token that activates it, at
-`/auth/activate/process` (`username`, `token`), as an activation by mail
-does. Until then the account does not sign in: `POST /auth/token`
-answers 401, as for a wrong password. `.registration(..)` turns
+`auth_register` sends the token that confirms it, at
+`/auth/activate/process` (`username`, `token`). Until then the account
+does not sign in by its password ([A confirmed address](#confirmed)).
+`.registration(..)` turns
 [activation](#password-reset-and-activation-by-mail) on, so that
 `/auth/activate` sends the token again to someone who lost the mail.
 
@@ -661,7 +684,7 @@ What is refused, in DRF's shape, all together:
   value may contain only letters, numbers, and @/./+/-/_ characters."]}`,
   `{"home_station": ["Invalid pk \"999\" - object does not exist."]}`).
 
-A field the input does not have (`is_staff`, `is_active`) is not
+A field the input does not have (`is_staff`, `is_confirmed`) is not
 written. The name and the address are read under their columns' names
 (`username`, `email`: `AuthUser::LOGIN`'s first and `AuthUser::EMAIL`).
 Sign-ups are limited as the other routes that mail are, per name and per
@@ -674,9 +697,78 @@ compile:
 error[E0277]: `.registration::<In>()` takes an input of the user model `zeste_auth::models::User`, and this one's model is `zeste_auth::models::Group`
 ```
 
-A user model without an `is_active` column (`AuthUser::IS_ACTIVE`), or
-without an address's (`AuthUser::EMAIL`), cannot hold an account waiting
-for its activation: `zeste check` says so.
+A user model without a column for an account to confirm
+(`AuthUser::CONFIRMED`, else `IS_ACTIVE`), or for its address
+(`AuthUser::EMAIL`), cannot be signed up to: `zeste check` says so.
+
+### A confirmed address {#confirmed}
+
+With `AuthUser::CONFIRMED`, a sign-up writes the column false and leaves
+`is_active` alone. What proves that the user reads their mail writes it
+true:
+
+- the token of the sign-up's mail, or of `/auth/activate`'s
+  (`/auth/activate/process`);
+- a password reset;
+- a mailed [sign-in code](#sign-in-codes);
+- the confirmation of [a new address](#email-verification).
+
+An account to confirm, whose password is right, is told so, and only
+then: someone who does not know the password learns nothing.
+
+```json
+{"detail": "Confirm your e-mail address first, by the mail sent to it.", "code": "not_confirmed"}
+```
+
+`.unconfirmed_sign_in()` lets it sign in by its password all the same:
+an application that only shows a reminder.
+
+**An account the application blocked** (`is_active` false) gets no mail,
+and a token mailed before does nothing: it stays blocked.
+
+**A password chosen before the address was proved** may be a stranger's,
+who signed up with an address that is not theirs. When the address's
+owner signs in by a code, that password is replaced by one nobody knows;
+a reset gives them theirs. (Not with `.unconfirmed_sign_in()`, where the
+password already signs in.)
+
+**Without `CONFIRMED`**, `is_active` says both, as in a Django
+application that uses it for sign-ups: the account is created inactive,
+and activating it makes it active. An account an administrator blocked
+can then activate itself again, so `zeste check` warns:
+
+```text
+zeste_auth: sign-up (.registration::<In>()) lets a blocked account activate itself again: `is_active` also says that an address is to confirm. Give the user model `accounts_user` a column of its own for that: `zeste_auth::user_confirmed`, and `const CONFIRMED: Option<&'static str> = Some("is_confirmed")`
+```
+
+It refuses a `CONFIRMED` that is not a `bool` column of the model:
+
+```text
+zeste_auth: the user model `accounts_user` says its confirmed address is in `confirmed` (AuthUser::CONFIRMED), and the column is a `text`, not a `bool`
+```
+
+### Signing up from a page {#sign-up-page}
+
+A site's form can be posted to `/auth/register`: accepted, the browser is
+sent to `next`; refused, back to the form with
+`failed=invalid&fields=email,password`
+([A page's form](#cookies)). What was typed is then lost. A page that
+keeps it signs up by its own handler, with the feature `pages` of
+zeste-auth and [`zeste_auth::pages::sign_up`](api:zeste_auth::pages::sign_up):
+
+```rust
+// sample/tests/auth_signup/page.rs
+{{#include ../../sample/tests/auth_signup/page.rs:sign_up}}
+```
+
+```html
+{{#include ../../sample/tests/auth_signup/sign_up.html}}
+```
+
+It does what the route does: the input's checks, the limits, the mail.
+A refusal gives the [form](pages/pages-and-forms.md) back, each value but
+the password, each field's errors in the page's language; too many
+attempts is an error of no field.
 
 ## Email verification {#email-verification}
 
@@ -728,7 +820,10 @@ other mails are.
 
 Verification needs `.me::<Out, In>()`: without a `PATCH /auth/me`, there
 is no address to change, and `zeste check` says so. At sign-up, the
-activation mail already proves the address.
+activation mail already proves the address. An application with
+[`CONFIRMED`](#confirmed) whose `PATCH /auth/me` changes the address
+without `.verify_email()` is warned by `zeste check`: the new address
+would be said confirmed.
 
 ## Changing one's password {#changing-ones-password}
 
@@ -956,35 +1051,71 @@ Auth::new("test-secret")
 - `POST /auth/token` (and every route that answers a token pair)
   answers the tokens as before, and **sets two cookies**: `zeste_access`
   (`Path=/`, its life the access token's) and `zeste_refresh`
-  (`Path=/auth`, sent only to zeste-auth's routes), both
+  (`Path=/`, its life the refresh token's), both
   `HttpOnly; SameSite=Lax` and `Secure`.
 - **Every request without an `Authorization` header is authenticated by
   the access cookie**: the resources, the [pages](pages/index.md), `/auth/me`.
   A header still wins.
+- **The browser stays signed in**: when the access cookie has expired,
+  the server renews it from the refresh cookie before it serves the
+  request, and the answer sets the new one
+  ([Staying signed in](#staying-signed-in)).
 - `POST /auth/token/refresh` with no body reads the refresh cookie, and
   sets the new cookies. `logout` reads it too and refuses it from then
   on; `logout/all` refuses every token of the user the access cookie
   is. Both clear the cookies, even when the refresh token was missing or
   already refused (a `400` or a `401`): the browser ends signed out.
-  (zeste before 2026-12-20 set the refresh cookie at `/auth/token`, where
-  a browser never sent it to `logout`; a sign-in and a sign-out expire
-  that old cookie.)
+  (zeste 0.0.1 set the refresh cookie at `/auth`; a sign-in and a
+  sign-out expire that old cookie.)
 - `Cookies::names(..)` renames them, `strict()` says `SameSite=Strict`
   (a link from another site then arrives signed out), `insecure()` drops
-  `Secure` for a development server over http.
+  `Secure` for a development server over http, `without_renewal()` leaves
+  the renewal to the front end.
 
 **A page's form.** An HTML page signs in with a form posted to the same
 route: `username`, `password`, and `next`, the page to go to after. A
 form (`application/x-www-form-urlencoded`) is answered with a `303`, not
 JSON: signed in, to `next` (a path of the site; anything else is `/`),
 the cookies set; refused, back to the page the form was on (its
-`Referer`), `failed=1` added to its query, so that the page can say why.
-A form posted to `logout` goes to `next` the same way
-([Users and rights](pages/users.md#sign-in)).
+`Referer`), why in its query:
+
+| Query | Why |
+| --- | --- |
+| `failed=1` | a wrong name, password, code or token |
+| `failed=unconfirmed` | the password is right, the [address is to confirm](#confirmed) |
+| `failed=throttled&wait=42` | too many [attempts](#limits): the seconds to wait |
+| `failed=invalid&fields=email,password` | the fields refused (a sign-up, a new password) |
+| `failed=error` | the server failed: the log says why |
+
+The other routes answer a form the same way: `logout`, `code`,
+`pwreset`, `register`… ([Users and rights](pages/users.md#sign-in)).
+
+### Staying signed in {#staying-signed-in}
+
+An access token lives minutes, a refresh token days. A front end asks
+`/auth/token/refresh` when the first has expired; a page's reader has no
+script to do it. So the server does: a request whose access cookie has
+expired, with a valid refresh cookie and no `Authorization` header, is
+served as the user's, and its answer carries a new `zeste_access`. It is
+then `Cache-Control: private, no-store`, so that no shared cache keeps
+the cookie.
+
+- The refresh cookie is **not** rotated by it, `.rotate_refresh()` or
+  not: two tabs at once would refuse each other. A sign-out, a new
+  password, an account blocked end it as they end any refresh token.
+- A session that has ended (signed out elsewhere, the account inactive)
+  clears both cookies. A [page](pages/index.md) is then served as to
+  anyone; the API answers its 401.
+- The refresh cookie is at `/` for that, sent with every request of the
+  site. `Cookies::without_renewal()` keeps it to zeste-auth's routes, and
+  a request is anonymous once the access token has expired.
+- The files of a front end and of the storage are served without a look
+  at the session, so that they keep their caching. A plugin's route says
+  the same with [`Route::without_session`](api:zeste::api::Route::without_session).
 
 **CSRF.** A cookie is sent by the browser whoever asks: another site's
 page could post a form to yours with your user's cookie. So **a request
-the cookie authenticates, other than `GET`, `HEAD` and `OPTIONS`, must
+a cookie authenticates, other than `GET`, `HEAD` and `OPTIONS`, must
 come from the site**: its `Origin` (else its `Referer`) is the
 request's own host, or an origin of `trusted_origin(..)`. Otherwise:
 
@@ -995,7 +1126,9 @@ request's own host, or an origin of `trusted_origin(..)`. Otherwise:
 `SameSite=Lax` already keeps a browser from sending the cookie with
 another site's `POST`; the origin is the second lock. A request with an
 `Authorization` header is not checked: another site cannot set a header.
-A page's own forms pass: a browser sends their `Origin`.
+A page's own forms pass: a browser sends their `Origin`. A form posted to
+zeste-auth's routes from another site is refused too, the reader signed
+in or not: another site could sign them in to an account of its own.
 
 ## Passwords
 
@@ -1058,11 +1191,22 @@ Two protections are built in:
 `POST /auth/pwreset` mails a reset token to the user, when the account
 has a usable password and an email. `POST /auth/pwreset/process` takes the
 name, the token and the new password, sets it, and signs the user out
-everywhere. With `.with_activation()`, a successful reset also makes the
-account active again.
+everywhere. It also confirms the [address](#confirmed); for a model
+without `CONFIRMED`, with `.with_activation()`, it makes the account
+active again.
 
 With `.with_activation()`, `POST /auth/activate` mails a token in the
-same way, and `POST /auth/activate/process` makes the account active.
+same way, to an active account whose address is not confirmed, and
+`POST /auth/activate/process` confirms it (without `CONFIRMED`: makes the
+account active).
+
+**Accounts without a password**, imported from elsewhere or that sign in
+by codes, get no reset mail, as in Django: their password may be kept in
+a directory, and a reset would open another door.
+`.reset_without_password()` mails it to them too, and their first
+password is chosen that way. The answer is `{"success": true}` in any
+case; the log (`zeste::auth`, at `info`) says which mail was not sent,
+and why.
 
 The tokens are those of Django's `PasswordResetTokenGenerator`, keyed by
 Django's `SECRET_KEY`: a link sent by Django works in zeste, and the other
@@ -1081,7 +1225,8 @@ mails a code, and `POST /auth/code/token` exchanges it for tokens.
 A code has 6 digits and is valid 10 minutes; `.codes(digits, valid)`
 changes both (from 4 to 12 digits). A code is used once, and it is refused
 after 5 wrong attempts: each one is counted before the code is compared,
-so attempts sent at once count as many. It is kept hashed in the plugin's table
+so attempts sent at once count as many. It proves the user's address: an
+account [to confirm](#confirmed) is confirmed by it. It is kept hashed in the plugin's table
 `zeste_auth_code`, and asking again replaces it. Codes are only sent to an
 active account with an email.
 
@@ -1154,8 +1299,10 @@ check` ([Leaving parts out](#leaving-parts-out)).
 
 ## Limits on attempts {#limits}
 
-Signing in, with a password or with a code, is limited to 5 attempts a
-minute per account and per client address. The next attempt is answered
+Signing in, with a password or with a code, is limited to 5 **refused**
+attempts a minute per account and per client address: a sign-in that
+succeeds does not count, so that a class behind one address can sign in
+at once. The next attempt is answered
 as a [throttled](throttling.md) request is: `429`, a `Retry-After` header,
 and DRF's body, `{"detail": "Request was throttled. Expected available in
 42 seconds."}`. `.attempts(n, window)` changes the limit. The routes that
@@ -1252,7 +1399,10 @@ logged at start-up when either one is on.
 | [`.me::<Out, In>()`](api:zeste_auth::Auth::me) | the basic identity, no `PATCH` | `GET`/`PATCH /auth/me` by the application's serializer and input of its user model |
 | [`.rotate_refresh()`](api:zeste_auth::Auth::rotate_refresh) | off | a refresh answers a new refresh token, the old one refused |
 | [`.without_codes()`](api:zeste_auth::Auth::without_codes), [`.without_reset()`](api:zeste_auth::Auth::without_reset), [`.without_me()`](api:zeste_auth::Auth::without_me), [`.without_password_change()`](api:zeste_auth::Auth::without_password_change), [`.without_logout()`](api:zeste_auth::Auth::without_logout) | on | leave a group of routes out |
-| [`.with_activation()`](api:zeste_auth::Auth::with_activation) | off | the activation routes, and reactivation by a reset |
+| [`.with_activation()`](api:zeste_auth::Auth::with_activation) | off | the routes that [confirm an address](#confirmed) (without `CONFIRMED`, that reactivate an account, as a reset then does) |
+| [`.unconfirmed_sign_in()`](api:zeste_auth::Auth::unconfirmed_sign_in) | off | an account whose address is not confirmed signs in by its password |
+| [`.reset_without_password()`](api:zeste_auth::Auth::reset_without_password) | off | a reset is mailed to an account without a usable password too |
+| [`.cookies(cookies)`](api:zeste_auth::Auth::cookies) | off | [a browser signed in with cookies](#cookies): [`Cookies`](api:zeste_auth::Cookies)`::new()`, `.names(..)`, `.strict()`, `.insecure()`, `.without_renewal()`, `.trusted_origin(..)` |
 | [`.registration::<In>()`](api:zeste_auth::Auth::registration) | off | `POST /auth/register` by the application's input of its user model; turns activation on |
 | [`.verify_email()`](api:zeste_auth::Auth::verify_email) | off | a new address through `PATCH /auth/me` waits for `POST /auth/email/confirm` |
 | [`.links(links)`](api:zeste_auth::Auth::links) | none | the front end's pages the mails link to ([`Links`](api:zeste_auth::Links)) |
@@ -1307,5 +1457,6 @@ logged at start-up when either one is on.
 | [`zeste_auth::blacklist`] | the blacklist's table, [`BlacklistRow`](api:zeste_auth::blacklist::BlacklistRow) |
 | [`zeste_auth::email`] | the addresses to confirm, [`PendingEmail`](api:zeste_auth::email::PendingEmail) |
 | [`zeste_auth::Links`] | the front end's pages the mails link to |
+| [`zeste_auth::pages::sign_up(&page)`](api:zeste_auth::pages::sign_up) | signs up from a page's own form (feature `pages`) |
 | [`IsUserModel`](api:zeste_auth::IsUserModel) | what the model of `.me::<Out, In>()`'s serializer and input must be: the user model |
 | [`RegistersUser`](api:zeste_auth::RegistersUser) | the same for `.registration::<In>()`'s input |

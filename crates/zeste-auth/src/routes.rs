@@ -19,7 +19,7 @@ mod mails;
 mod profile;
 mod reset;
 mod sign_in;
-mod signup;
+pub(crate) mod signup;
 
 use crate::messages::AuthMsg;
 use std::net::IpAddr;
@@ -28,6 +28,7 @@ use zeste::query::translate::Translate as _;
 
 use serde_json::{Map, Value, json};
 use zeste::__private::RawParams as _;
+use zeste::api::throttle::{Counted, Throttling, Verdict};
 use zeste::api::{Answer, ApiError, Ctx, Request, Route, RouteCall, Setup};
 
 use super::links::Kind;
@@ -64,7 +65,10 @@ impl<U: AuthUser> Routes<U> {
                             return routes.$handler(call $(, $arg)*).await;
                         };
                         let path = call.request.path.clone();
-                        let browser = crate::browser::Browser::of(&call.request);
+                        let browser = match crate::browser::Browser::of(&call) {
+                            Ok(browser) => browser,
+                            Err(elsewhere) => return elsewhere,
+                        };
                         let answer = routes.$handler(cookies.before(call) $(, $arg)*).await;
                         let lives = (routes.config.access, routes.config.refresh);
                         // A page's form: to a page, not JSON.
@@ -75,6 +79,7 @@ impl<U: AuthUser> Routes<U> {
         }
         if let Some(cookies) = &config.cookies {
             setup.service(cookies.session());
+            setup.service(zeste::api::session::Renewals(routes.clone()));
         }
         let described = config.clone();
         setup.describe(move |document| describe(document, &described));
@@ -106,6 +111,8 @@ impl<U: AuthUser> Routes<U> {
             route!(post, "/activate/process", activate_process);
         }
         if config.registration.is_some() {
+            #[cfg(feature = "pages")]
+            setup.service(crate::pages::SignUps::of(routes.clone()));
             route!(post, "/register", register);
         }
         if config.verify_email && config.me.is_some() && parts.me {
@@ -138,36 +145,61 @@ impl<U: AuthUser> Routes<U> {
         state: &zeste::api::AppState,
         keys: [Option<String>; N],
     ) -> Option<Answer> {
-        let throttling = state.throttling()?;
+        let refused = self.count(state.throttling(), keys).await.err()?;
+        Some(refused.answer_in(&crate::lang::current()))
+    }
+
+    /// Counts an attempt under each of `keys`: what takes it back, or the
+    /// verdict of the first key past the limit.
+    async fn count<const N: usize>(
+        &self,
+        throttling: Option<&Throttling>,
+        keys: [Option<String>; N],
+    ) -> Result<Vec<Counted>, Verdict> {
+        let Some(throttling) = throttling else {
+            return Ok(Vec::new());
+        };
+        let mut attempt = Vec::new();
         for key in keys.into_iter().flatten() {
-            let verdict = throttling
-                .count(&format!("auth:{key}"), self.config.attempts)
-                .await;
-            if let Some(verdict) = verdict
-                && verdict.refused()
-            {
-                return Some(verdict.answer());
+            let key = format!("auth:{key}");
+            match throttling.count_one(&key, self.config.attempts).await {
+                Some((verdict, _)) if verdict.refused() => return Err(verdict),
+                Some((_, counted)) => attempt.push(counted),
+                None => {}
             }
         }
-        None
+        Ok(attempt)
     }
 
     /// Counts the attempt of a sign-in (by a password, a code, the old
-    /// password of a change) per account, `login`, and per address.
+    /// password of a change) per account, `login`, and per address, then
+    /// makes it, `signed`: taken back when it succeeds (a `200`), so that
+    /// the limit counts the failures alone. Those before it stay counted:
+    /// signing in to one's own account does not clear an address's limit.
     async fn limited_sign_in(
         &self,
-        call: &RouteCall,
+        state: &zeste::api::AppState,
         login: &str,
         address: Option<IpAddr>,
-    ) -> Option<Answer> {
-        self.limited(
-            &call.state,
-            [
-                Some(format!("u:{}", login.to_lowercase())),
-                address.map(|a| format!("a:{a}")),
-            ],
-        )
-        .await
+        signed: impl Future<Output = Answer>,
+    ) -> Answer {
+        let keys = [
+            Some(format!("u:{}", login.to_lowercase())),
+            address.map(|a| format!("a:{a}")),
+        ];
+        let attempt = match self.count(state.throttling(), keys).await {
+            Ok(attempt) => attempt,
+            Err(verdict) => return verdict.answer_in(&crate::lang::current()),
+        };
+        let answer = signed.await;
+        if answer.status == 200
+            && let Some(throttling) = state.throttling()
+        {
+            for counted in attempt {
+                throttling.take_back(counted).await;
+            }
+        }
+        answer
     }
 
     /// The signed-in user of a route that needs one, and the request's
@@ -236,6 +268,13 @@ fn required<'a>(body: &'a Map<String, Value>, fields: &[&str]) -> Result<Vec<&'a
 /// name, the password, an inactive account).
 fn refused() -> Answer {
     Answer::value(401, &json!({ "detail": AuthMsg::Credentials.now() }))
+}
+
+/// The refusal of an account whose address is not confirmed, its password
+/// right.
+fn not_confirmed() -> Answer {
+    let detail = AuthMsg::NotConfirmed.now();
+    Answer::value(401, &json!({ "detail": detail, "code": "not_confirmed" }))
 }
 
 /// simplejwt's refusal of a token.

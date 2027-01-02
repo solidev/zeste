@@ -272,7 +272,12 @@ impl Application {
         self.plugins
             .routes
             .iter()
-            .map(|route| route.mounted(self.trailing_slash).behind_throttle())
+            .map(|route| {
+                route
+                    .mounted(self.trailing_slash)
+                    .behind_throttle()
+                    .behind_session()
+            })
             .collect()
     }
 

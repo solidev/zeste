@@ -7,7 +7,11 @@ use crate::messages::AuthMsg;
 use std::collections::BTreeMap;
 
 use serde_json::{Map, Value, json};
+use zeste::api::throttle::Verdict;
 use zeste::api::{Answer, ApiError, Ctx, RouteCall};
+use zeste::mail::Mailer;
+use zeste::prelude::*;
+use zeste::query::UserKey;
 
 use super::internal;
 use crate::links::Kind;
@@ -18,57 +22,93 @@ use crate::{AuthUser, Routes, commands, tokens};
 /// The messages of each field refused, by its name.
 type Errors = BTreeMap<String, Vec<zeste::api::Message>>;
 
+/// Why a sign-up is not made.
+pub(crate) enum Refused {
+    /// The limit on attempts.
+    Limited(Verdict),
+    /// Its fields, or a failure.
+    Error(ApiError),
+}
+
+impl<E: Into<ApiError>> From<E> for Refused {
+    fn from(error: E) -> Refused {
+        Refused::Error(error.into())
+    }
+}
+
 impl<U: AuthUser> Routes<U> {
     /// `POST {prefix}/register`, with
-    /// [`Auth::registration`](crate::Auth::registration): an inactive
-    /// account, and the mail that activates it.
+    /// [`Auth::registration`](crate::Auth::registration): an account to
+    /// confirm, and the mail that does.
     pub(super) async fn register(&self, call: RouteCall) -> Answer {
-        let Some(registration) = &self.config.registration else {
-            return Answer::error_in(&ApiError::NotFound, &crate::lang::current());
-        };
+        let refused = |error| Answer::error_in(&error, &crate::lang::current());
+        // Cookies or a token refused are nobody's: signing up needs none.
         let ctx = match call.state.ctx_of(&call.request).await {
+            Err(ApiError::Unauthorized) => call.state.ctx(None).await,
+            entered => entered,
+        };
+        let ctx = match ctx {
             Ok(ctx) => ctx,
-            Err(error) => return Answer::error_in(&error, &crate::lang::current()),
+            Err(error) => return refused(error),
         };
-        let mut body = match object_body(&call) {
+        // A page's form as well as JSON.
+        let (ctx, body) = match crate::browser::is_form(&call.request) {
+            true => (
+                ctx.reading_a_form(),
+                Ok(zeste::api::form_body::urlencoded(&call.request.body)),
+            ),
+            false => (ctx, zeste::api::resource::json_body(&call.request.body)),
+        };
+        let body = match body {
             Ok(body) => body,
-            Err(answer) => return answer,
+            Err(error) => return refused(error),
         };
-        let login = U::LOGIN.first().copied().unwrap_or("username");
-        let email_field = U::EMAIL.unwrap_or("email");
-        let (username, email) = (text(&body, login), text(&body, email_field));
-        // Limited as the other mails: per name and per address.
-        for key in [&username, &email].into_iter().flatten() {
-            if let Some(refused) = self
-                .limited(&call.state, [Some(format!("m:{}", key.to_lowercase()))])
-                .await
-            {
-                return refused;
-            }
+        match self.sign_up(ctx, body).await {
+            Ok(_) => Answer::value(201, &json!({ "detail": AuthMsg::VerificationSent.now() })),
+            Err(Refused::Limited(verdict)) => verdict.answer_in(&crate::lang::current()),
+            Err(Refused::Error(ApiError::Internal(why))) => internal(why),
+            Err(Refused::Error(error)) => refused(error),
         }
+    }
+
+    /// Signs up by `body` (the application's input and a password): the
+    /// new account's key, its mail sent. What `POST {prefix}/register`
+    /// does, and a page's own form (`pages.rs`).
+    pub(crate) async fn sign_up(&self, ctx: Ctx, body: Value) -> Result<UserKey, Refused> {
+        let registration = self.config.registration.as_ref();
+        let registration = registration.ok_or(ApiError::NotFound)?;
+        let Value::Object(mut body) = body else {
+            return Err(ApiError::BadRequest(zeste::api::Msg::JsonObject.into()).into());
+        };
+        let mailer = ctx.service::<Mailer>().cloned().ok_or_else(|| {
+            ApiError::Internal("no mailer: the application has no zeste::mail::Mailer".into())
+        })?;
+        let login = U::LOGIN.first().copied().unwrap_or("username");
+        let (username, email) = (text(&body, login), text(&body, U::EMAIL.unwrap_or("email")));
+        // Limited as the other mails: per name and per address.
+        let key = |name: &Option<String>| Some(format!("m:{}", name.as_ref()?.to_lowercase()));
+        self.count(ctx.service(), [key(&username), key(&email)])
+            .await
+            .map_err(Refused::Limited)?;
         // The password is the plugin's: never the input's.
         let password = body
             .remove("password")
             .and_then(|v| v.as_str().map(str::to_owned));
-        let errors = match self
+        let errors = self
             .refusals(&ctx, password.as_deref(), &username, &email)
-            .await
-        {
-            Ok(errors) => errors,
-            Err(answer) => return answer,
-        };
+            .await?;
         let body = Value::Object(body);
         if !errors.is_empty() {
-            return refused_with_input(registration, ctx, body, errors).await;
+            return Err(with_inputs(registration, ctx, body, errors).await.into());
         }
         let (Some(password), Some(email)) = (password, email) else {
-            return internal("a sign-up without its password or address");
+            let why = "a sign-up without its password or address";
+            return Err(ApiError::Internal(why.into()).into());
         };
-        let id = match self.create(registration, ctx, body, password).await {
-            Ok(id) => id,
-            Err(error) => return Answer::error_in(&error, &crate::lang::current()),
-        };
-        self.mail_activation(&call, id, &email).await
+        let db = ctx.db.clone();
+        let id = self.create(registration, ctx, body, password).await?;
+        self.mail_activation(&db, &mailer, id, &email).await?;
+        Ok(id)
     }
 
     /// What the plugin refuses of a sign-up, by field: the password
@@ -80,7 +120,7 @@ impl<U: AuthUser> Routes<U> {
         password: Option<&str>,
         username: &Option<String>,
         email: &Option<String>,
-    ) -> Result<Errors, Answer> {
+    ) -> Result<Errors, ApiError> {
         let login = U::LOGIN.first().copied().unwrap_or("username");
         let email_field = U::EMAIL.unwrap_or("email");
         let mut errors = Errors::new();
@@ -111,12 +151,8 @@ impl<U: AuthUser> Routes<U> {
             (email_field, U::EMAIL, email, AuthMsg::EmailTaken),
         ] {
             let Some(value) = value else { continue };
-            match taken::<U>(&ctx.db, column, value, None).await {
-                Ok(true) => {
-                    errors.insert(field.to_owned(), vec![message.into()]);
-                }
-                Ok(false) => {}
-                Err(error) => return Err(internal(error)),
+            if taken::<U>(&ctx.db, column, value, None).await? {
+                errors.insert(field.to_owned(), vec![message.into()]);
             }
         }
         Ok(errors)
@@ -130,12 +166,8 @@ impl<U: AuthUser> Routes<U> {
         ctx: Ctx,
         body: Value,
         password: String,
-    ) -> Result<zeste::query::UserKey, ApiError> {
-        let hashers = self.config.hashers.clone();
-        let hash = tokio::task::spawn_blocking(move || hashers.hash(&password))
-            .await
-            .map_err(|error| ApiError::Internal(format!("hashing the password: {error}")))?
-            .map_err(ApiError::Internal)?;
+    ) -> Result<UserKey, ApiError> {
+        let hash = self.hashed(password).await?;
         let tx = ctx.db.begin().await?;
         let id = (registration.create)(ctx.with_db(tx.db().clone()), body, hash).await?;
         tx.commit()
@@ -144,43 +176,18 @@ impl<U: AuthUser> Routes<U> {
         Ok(id)
     }
 
-    /// Mails the new account `id` the token that activates it: the `201`.
+    /// Mails the new account `id` the token that activates it.
     async fn mail_activation(
         &self,
-        call: &RouteCall,
-        id: zeste::query::UserKey,
+        db: &Db,
+        mailer: &Mailer,
+        id: UserKey,
         email: &str,
-    ) -> Answer {
-        let Some(mailer) = Self::mailer(call) else {
-            return internal("no mailer: the application has no zeste::mail::Mailer");
-        };
-        let db = &call.state.db;
-        let user = match user_by_id::<U>(db, id).await {
-            Ok(Some(user)) => user,
-            Ok(None) => return Answer::error_in(&ApiError::NotFound, &crate::lang::current()),
-            Err(error) => return internal(error),
-        };
+    ) -> Result<(), ApiError> {
+        let user = user_by_id::<U>(db, id).await?.ok_or(ApiError::NotFound)?;
         let token = tokens::reset_token(state(&user), django_now(), &self.config.secret);
         let context = self.context(&user, Kind::Register, ("token", &token));
-        if let Err(answer) = self
-            .mail(db, &mailer, Kind::Register, email, &context)
-            .await
-        {
-            return answer;
-        }
-        Answer::value(201, &json!({ "detail": AuthMsg::VerificationSent.now() }))
-    }
-}
-
-/// The body, a JSON object (the application's input reads JSON only).
-fn object_body(call: &RouteCall) -> Result<Map<String, Value>, Answer> {
-    match zeste::api::resource::json_body(&call.request.body) {
-        Ok(Value::Object(body)) => Ok(body),
-        Ok(_) => {
-            let error = ApiError::BadRequest(zeste::api::Msg::JsonObject.into());
-            Err(Answer::error_in(&error, &crate::lang::current()))
-        }
-        Err(error) => Err(Answer::error_in(&error, &crate::lang::current())),
+        self.mail(db, mailer, Kind::Register, email, &context).await
     }
 }
 
@@ -195,12 +202,12 @@ fn text(body: &Map<String, Value>, field: &str) -> Option<String> {
 
 /// The plugin's refusals, with the input's own errors (a field the plugin
 /// did not refuse), all together in one `400`.
-async fn refused_with_input(
+async fn with_inputs(
     registration: &Registration,
     ctx: Ctx,
     body: Value,
     mut errors: Errors,
-) -> Answer {
+) -> ApiError {
     match (registration.check)(ctx, body).await {
         Ok(()) => {}
         Err(ApiError::Validation(more)) => {
@@ -210,10 +217,7 @@ async fn refused_with_input(
                     .or_insert_with(|| messages.messages().to_vec());
             }
         }
-        Err(error) => return Answer::error_in(&error, &crate::lang::current()),
+        Err(error) => return error,
     }
-    Answer::error_in(
-        &ApiError::Validation(errors.into()),
-        &crate::lang::current(),
-    )
+    ApiError::Validation(errors.into())
 }

@@ -108,8 +108,11 @@ fn services<U: AuthUser>(setup: &mut Setup<'_>, config: &Arc<Config<U>>) {
 fn checks<U: AuthUser>(setup: &mut Setup<'_>, config: &Config<U>) {
     let mailing = mailing(config);
     let problems = problems(config);
+    let warnings = warnings(config);
+    setup.warnings(move |_| warnings.clone());
     setup.problems(move |app| {
         let mut problems = problems.clone();
+        problems.extend(confirmed_type::<U>(app));
         if !mailing.is_empty() && app.services().get::<Mailer>().is_none() {
             problems.push(format!(
                 "zeste_auth: {} send mails, and the application has no \
@@ -120,6 +123,53 @@ fn checks<U: AuthUser>(setup: &mut Setup<'_>, config: &Config<U>) {
         }
         problems
     });
+}
+
+/// The user model's [`AuthUser::CONFIRMED`] is a column of its table, a
+/// `boolean`: the problem otherwise.
+fn confirmed_type<U: AuthUser>(app: &zeste::Application) -> Option<String> {
+    let column = U::CONFIRMED?;
+    let what = if !U::COLUMNS.contains(&column) {
+        "the model has no such column".to_owned()
+    } else {
+        let tables = app.tables();
+        let table = tables.iter().find(|table| table.name == U::TABLE)?;
+        let found = table.columns.iter().find(|c| c.name == column)?;
+        match found.sql_type {
+            "boolean" => return None,
+            other => format!("the column is a `{other}`, not a `bool`"),
+        }
+    };
+    Some(format!(
+        "zeste_auth: the user model `{}` says its confirmed address is in `{column}` \
+         (AuthUser::CONFIRMED), and {what}",
+        U::TABLE
+    ))
+}
+
+/// What is said without being refused: a user model whose `is_active`
+/// also says an address is not confirmed, so that a sign-up lets a blocked
+/// account open itself again; an address changed without being confirmed.
+fn warnings<U: AuthUser>(config: &Config<U>) -> Vec<String> {
+    let mut warnings = Vec::new();
+    if config.registration.is_some() && U::CONFIRMED.is_none() {
+        warnings.push(format!(
+            "zeste_auth: sign-up (.registration::<In>()) lets a blocked account activate itself \
+             again: `is_active` also says that an address is to confirm. Give the user model \
+             `{}` a column of its own for that: `zeste_auth::user_confirmed`, and \
+             `const CONFIRMED: Option<&'static str> = Some(\"is_confirmed\")`",
+            U::TABLE
+        ));
+    }
+    let changes = config.me.as_ref().is_some_and(|me| me.writes_email) && config.parts.me;
+    if changes && U::CONFIRMED.is_some() && !config.verify_email {
+        warnings.push(
+            "zeste_auth: PATCH /me changes the user's address, which stays said confirmed: \
+             `.verify_email()` makes the new one wait for its confirmation"
+                .to_owned(),
+        );
+    }
+    warnings
 }
 
 /// The parts mounted that send a mail, as the check names them.
@@ -148,10 +198,10 @@ fn problems<U: AuthUser>(config: &Config<U>) -> Vec<String> {
     let registration = config.registration.is_some();
     let mut problems = config.links.problems();
     let has = |column: Option<&str>| column.is_some_and(|c| U::COLUMNS.contains(&c));
-    if registration && !has(U::IS_ACTIVE) {
+    if registration && U::CONFIRMED.is_none() && !has(U::IS_ACTIVE) {
         problems.push(format!(
-            "zeste_auth: sign-up (.registration::<In>()) creates an inactive account, and the \
-             user model `{}` has no column for it (AuthUser::IS_ACTIVE)",
+            "zeste_auth: sign-up (.registration::<In>()) creates an account to confirm, and the \
+             user model `{}` has no column for it (AuthUser::CONFIRMED)",
             U::TABLE
         ));
     }

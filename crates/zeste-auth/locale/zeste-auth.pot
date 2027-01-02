@@ -17,6 +17,10 @@ msgid "No active account found with the given credentials"
 msgstr ""
 
 #: src/messages.rs
+msgid "Confirm your e-mail address first, by the mail sent to it."
+msgstr ""
+
+#: src/messages.rs
 msgid "Token is invalid or expired"
 msgstr ""
 
@@ -118,6 +122,10 @@ msgstr ""
 
 #: src/messages.rs
 msgid "to reactivate your account, use this token: {token}"
+msgstr ""
+
+#: src/messages.rs
+msgid "to confirm your address, use this token: {token}"
 msgstr ""
 
 #: src/messages.rs

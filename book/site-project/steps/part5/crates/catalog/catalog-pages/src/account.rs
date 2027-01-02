@@ -8,14 +8,18 @@ use zeste::pages::{Html, PageCall, PageError};
 #[zeste::template("sign_in.html")]
 struct SignIn {
     next: String,
-    failed: bool,
+    refused: Option<&'static str>,
 }
 
 /// `GET /sign-in?next=…`.
 pub async fn sign_in(page: PageCall) -> Result<Html, PageError> {
     let next = page.query("next").unwrap_or("/").to_owned();
-    let failed = page.query("failed").is_some();
-    Html::of(SignIn { next, failed })
+    let refused = page.query("failed").map(|why| match why {
+        "throttled" => "Too many attempts: wait a minute.",
+        "error" => "The site has a problem: try again later.",
+        _ => "Wrong name or password.",
+    });
+    Html::of(SignIn { next, refused })
 }
 // ANCHOR_END: sign_in
 

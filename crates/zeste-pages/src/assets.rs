@@ -205,18 +205,20 @@ impl Plugin for Assets {
             path => path.to_owned(),
         };
         let served = assets.clone();
-        setup.route(Route::get(&tail, move |call| {
+        let files = Route::get(&tail, move |call| {
             let assets = served.clone();
             async move {
                 let rest = call.rest.unwrap_or_default();
                 assets.served(&call.request, &rest).await
             }
-        }));
+        });
+        setup.route(files.without_session());
         if assets.spa.is_some() {
-            setup.route(Route::get(&bare, move |call| {
+            let first = Route::get(&bare, move |call| {
                 let assets = assets.clone();
                 async move { assets.served(&call.request, "").await }
-            }));
+            });
+            setup.route(first.without_session());
         }
     }
 }

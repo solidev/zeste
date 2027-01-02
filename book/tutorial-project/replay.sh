@@ -7,13 +7,17 @@
 #
 # It needs the PostgreSQL server of zeste's docker-compose.yml (`make db`):
 # the tutorial's database is `library` on it, dropped and created again.
-# Port 8080 must be free.
+# Port 8080 must be free, or TUTORIAL_PORT names another (the files in
+# `out/` say 8080 all the same).
 #
 # The project is written in `library/`, as `zeste new library` would write
 # it, then each part's files are laid over it from `steps/partN/`: what a
 # reader writes by hand. What the tool wrote is kept in `out/generated/`
 # before it is replaced.
 set -euo pipefail
+
+PORT=${TUTORIAL_PORT:-8080}
+export BIND=127.0.0.1:$PORT
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 ZESTE=$(cd "$HERE/../.." && pwd)
@@ -80,15 +84,15 @@ mistake() {
 SERVER=
 serve() {
     stop
-    if curl -s -o /dev/null localhost:8080/; then
-        echo "port 8080 is taken" >&2
+    if curl -s -o /dev/null localhost:$PORT/; then
+        echo "port $PORT is taken: TUTORIAL_PORT names another" >&2
         exit 1
     fi
     # A group of its own: `zeste serve` runs the application as a child.
     (cd library && exec setsid zeste serve) >"out/$1.txt" 2>&1 &
     SERVER=$!
     for _ in $(seq 1 600); do
-        curl -s -o /dev/null localhost:8080/ && return 0
+        curl -s -o /dev/null localhost:$PORT/ && return 0
         kill -0 "$SERVER" 2>/dev/null || { cat "out/$1.txt" >&2; exit 1; }
         sleep 0.5
     done
@@ -99,7 +103,7 @@ stop() {
     if [ -n "$SERVER" ]; then
         kill -- "-$SERVER" 2>/dev/null || kill "$SERVER" 2>/dev/null || true
         wait "$SERVER" 2>/dev/null || true
-        while curl -s -o /dev/null localhost:8080/; do sleep 0.2; done
+        while curl -s -o /dev/null localhost:$PORT/; do sleep 0.2; done
         SERVER=
     fi
 }
@@ -113,7 +117,7 @@ api() {
     [ -n "$token" ] && args+=(-H "Authorization: Bearer $token")
     [ -n "$body" ] && args+=(-H 'Content-Type: application/json' -d "$body")
     local answer
-    answer=$(curl "${args[@]}" "localhost:8080$path")
+    answer=$(curl "${args[@]}" "localhost:$PORT$path")
     {
         echo "$method $path${body:+ $body}"
         echo "status: ${answer##*$'\n'}"
@@ -375,5 +379,8 @@ sed -i 's/\x1b\[[0-9;]*m//g' out/*.txt
 # The checkout's path, in the compiler's messages, is a neutral one: a
 # replay from any folder writes the same files.
 { grep -rlF "$ZESTE" out || true; } | xargs -r sed -i "s|$ZESTE|/home/you/zeste|g"
+if [ "$PORT" != 8080 ]; then
+    { grep -rlF ":$PORT" out || true; } | xargs -r sed -i "s|:$PORT|:8080|g"
+fi
 
 echo "done: out/" >&2
