@@ -55,6 +55,7 @@
     - [Scopes and scoped models](models/scopes.md)
     - [Sharing fields](models/field-groups.md)
     - [Translated fields](models/translated-fields.md)
+    - [Tables in a text](models/tables.md)
     - [Writing objects](models/writing.md)
     - [Behaviours and hooks](models/behaviours-and-hooks.md)
     - [Reference](models/reference.md)

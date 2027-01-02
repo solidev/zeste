@@ -5036,6 +5036,7 @@ dependencies = [
  "zeste-metrics",
  "zeste-pages",
  "zeste-storage",
+ "zeste-table",
  "zeste-translate",
 ]
 
@@ -5368,6 +5369,17 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "zeste-core",
+]
+
+[[package]]
+name = "zeste-table"
+version = "0.0.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "zeste",
+ "zeste-core",
+ "zeste-query",
 ]
 
 [[package]]

@@ -233,6 +233,8 @@ A `jsonb` column is a [`Json<T>`](api:zeste::db::types::Json): Django's
 `JSONField`, with a type. `T` is what serde reads and writes: a struct
 of the application, a `Vec`, a map, an enum. `Json` alone is
 `Json<serde_json::Value>`, any JSON, sent to the client as it is.
+A table composed by an editor is a type of zeste's
+([Tables in a text](tables.md)).
 Changing `T` needs no migration: the column stays a `jsonb`
 (`#[column(sql = "json")]` for a `json` one).
 

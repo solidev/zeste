@@ -101,7 +101,7 @@ You depend on `zeste`; it re-exports the others.
 | [`zeste-db`](api:zeste_db) | PostgreSQL: running queries, migrations, replicas, reading a database's schema |
 | [`zeste-api`](api:zeste_api) | resources, serializers, permissions, the two web adapters, the hooks plugins add |
 | [`zeste-macros`](api:zeste_macros) | the derives: [`Model`](api:derive@zeste::Model), [`Resource`](api:derive@zeste::Resource), [`Serializer`](api:derive@zeste::Serializer), [`Input`](api:derive@zeste::Input), [`FilterSet`](api:derive@zeste::FilterSet)… |
-| `zeste-audit`, `zeste-metrics`, `zeste-docs`, `zeste-jobs`, `zeste-mail`, `zeste-events`, `zeste-embed`, `zeste-storage`, `zeste-images`, `zeste-cache`, `zeste-pages`, `zeste-diagram`, `zeste-django` | plugins in crates of their own, re-exported by `zeste` behind their features (`zeste::audit`…) |
+| `zeste-audit`, `zeste-metrics`, `zeste-docs`, `zeste-jobs`, `zeste-mail`, `zeste-events`, `zeste-embed`, `zeste-storage`, `zeste-images`, `zeste-cache`, `zeste-pages`, `zeste-diagram`, `zeste-table`, `zeste-django` | plugins in crates of their own, re-exported by `zeste` behind their features (`zeste::audit`…) |
 | `zeste-pages-cli` | `zeste add pages` (`zeste-add-pages`, which the tool runs from the `PATH`) |
 | `zeste-cli` | the `zeste` tool: new projects, domains, models, resources, a project written from a database |
 | [`zeste-auth`](api:zeste_auth) | signing in: tokens, passwords, password reset, sign-in codes. A separate dependency, not re-exported by `zeste` ([Signing in](signing-in.md)) |

@@ -6,4 +6,5 @@
 <h1>{{ title }}</h1>
 {% if untranslated %}<p class="error">{{ tr!(self.frame, "Cet article n'est pas traduit.") }}</p>{% endif %}
 <p>{{ body }}</p>
+{% for table in tables %}{{ table|safe }}{% endfor %}
 {% endblock %}

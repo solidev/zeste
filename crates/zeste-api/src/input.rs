@@ -443,24 +443,10 @@ fn invalid(error: &serde_json::Error) -> crate::Message {
     if let Some(date) = crate::dates::refused(&message) {
         return date.into();
     }
-    let Some(at) = message.find(zeste_query::FOR_THE_CLIENT) else {
-        return crate::Msg::Invalid.into();
-    };
-    let message = &message[at + zeste_query::FOR_THE_CLIENT.len()..];
-    let message = match message.rfind(" at line ") {
-        Some(at) => &message[..at],
-        None => message,
-    };
-    let mut chars = message.chars();
-    let first: String = chars
-        .next()
-        .map(|c| c.to_uppercase().collect())
-        .unwrap_or_default();
-    let rest: String = chars.collect();
     // The type's own sentence (a geometry's), in English: zeste-query's.
-    match rest.ends_with('.') {
-        true => format!("{first}{rest}").into(),
-        false => format!("{first}{rest}.").into(),
+    match located::for_the_client(&message) {
+        Some(said) => said.into(),
+        None => crate::Msg::Invalid.into(),
     }
 }
 

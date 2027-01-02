@@ -1,0 +1,24 @@
+[package]
+name = "zeste-table"
+description = "Tables written by people, for zeste: headers, merged cells, a text per language, kept in a JSON column, checked as they are read, rendered to HTML"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["table", "json", "html", "cms", "zeste"]
+categories = ["data-structures", "web-programming"]
+
+[dependencies]
+# `Language` alone: the feature changes nothing else of zeste-query.
+zeste-query = { workspace = true, features = ["i18n"] }
+# `JsonSchema` and `JsonPaths`, which Rust wants written in the type's crate.
+zeste-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# The doctests write `zeste::table::…`: the facade.
+zeste = { path = "../zeste", features = ["table"] }

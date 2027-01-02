@@ -13,6 +13,7 @@ zeste = { workspace = true, features = [
     "translate",
     "cache",
     "embedded-assets",
+    "table",
 ] }
 # The readers' accounts, their cookies.
 zeste-auth.workspace = true

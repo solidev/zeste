@@ -1,7 +1,12 @@
 //! The library's news, in the site's languages.
 
+use std::collections::BTreeMap;
+
 use jiff::Timestamp;
 use zeste::prelude::*;
+use zeste::table::Table;
+
+use crate::Lang;
 
 // ANCHOR: i18n
 /// An article: its title, its address and its text in each language.
@@ -20,5 +25,8 @@ pub struct Article {
     pub body: String,
     #[column(db_default = "now()")]
     pub published: Timestamp,
+    /// The tables of its text, by number: one grid for every language.
+    #[column(default = Json::default(), db_default = "'{}'::jsonb")]
+    pub tables: Json<BTreeMap<String, Table<Lang>>>,
 }
 // ANCHOR_END: i18n

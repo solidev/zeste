@@ -33,6 +33,7 @@ zeste-images = { version = "=0.0.1", path = "crates/zeste-images" }
 zeste-cache = { version = "=0.0.1", path = "crates/zeste-cache" }
 zeste-pages = { version = "=0.0.1", path = "crates/zeste-pages" }
 zeste-diagram = { version = "=0.0.1", path = "crates/zeste-diagram" }
+zeste-table = { version = "=0.0.1", path = "crates/zeste-table" }
 zeste-django = { version = "=0.0.1", path = "crates/zeste-django" }
 zeste-auth = { version = "=0.0.1", path = "crates/zeste-auth" }
 zeste-cli = { version = "=0.0.1", path = "crates/zeste-cli" }

@@ -79,6 +79,9 @@ fn push_key(out: &mut String, key: &str) {
 /// `invalid type: string, expected i64`.
 pub(crate) fn reason(message: &str) -> String {
     let message = message.split(" at line ").next().unwrap_or_default();
+    let message = message
+        .strip_prefix(crate::FOR_THE_CLIENT)
+        .unwrap_or(message);
     match message.strip_prefix("invalid type: ") {
         Some(rest) => match rest.split_once(", expected ") {
             Some((got, expected)) => {

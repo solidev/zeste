@@ -31,6 +31,8 @@ mail-mailgun = ["mail", "zeste-mail/mailgun"]
 xlsx = ["zeste-core/xlsx"]
 # The models drawn, and `zeste diagram` (the crate `zeste-diagram`).
 diagram = ["cli", "dep:zeste-diagram"]
+# Tables written by people, kept in a JSON column (the crate `zeste-table`).
+table = ["dep:zeste-table"]
 jobs = ["dep:zeste-jobs", "zeste-mail?/jobs", "zeste-events?/jobs", "zeste-embed?/jobs"]
 health = ["zeste-core/health"]
 docs = ["dep:zeste-docs"]
@@ -74,6 +76,7 @@ zeste-images = { workspace = true, optional = true }
 zeste-cache = { workspace = true, optional = true }
 zeste-pages = { workspace = true, optional = true }
 zeste-diagram = { workspace = true, optional = true }
+zeste-table = { workspace = true, optional = true }
 zeste-django = { workspace = true, optional = true }
 zeste-translate = { workspace = true, optional = true }
 

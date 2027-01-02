@@ -46,11 +46,24 @@ fn missing(message: &str) -> Option<String> {
     Some(rest.strip_suffix('`')?.to_owned())
 }
 
-/// DRF's message for serde's `message`, a date's format, or serde's own
-/// made a sentence.
+/// What the type itself says for the client, when `message` is that
+/// ([`zeste_query::FOR_THE_CLIENT`]), as a sentence.
+pub(super) fn for_the_client(message: &str) -> Option<String> {
+    let at = message.find(zeste_query::FOR_THE_CLIENT)?;
+    let said = &message[at + zeste_query::FOR_THE_CLIENT.len()..];
+    Some(sentence(
+        said.rsplit_once(" at line ").map_or(said, |s| s.0),
+    ))
+}
+
+/// DRF's message for serde's `message`, a date's format, the type's own
+/// for the client, or serde's made a sentence.
 fn drf(message: &str) -> Message {
     if let Some(date) = crate::dates::refused(message) {
         return date.into();
+    }
+    if let Some(said) = for_the_client(message) {
+        return said.into();
     }
     if let Some(rest) = message.strip_prefix("invalid type: ")
         && let Some((got, expected)) = rest.split_once(", expected ")
@@ -176,5 +189,16 @@ mod tests {
         );
         // The field's value itself: its own message.
         assert_eq!(told(json!("x")), None);
+    }
+
+    /// A type that checks itself says why: its sentence, its mark left out.
+    #[test]
+    fn a_type_s_own_sentence_is_the_client_s() {
+        let marked = format!(
+            "{}the door is shut at line 3 column 2",
+            zeste_query::FOR_THE_CLIENT
+        );
+        assert_eq!(super::drf(&marked).to_string(), "The door is shut.");
+        assert_eq!(super::for_the_client("unknown field `x`"), None);
     }
 }

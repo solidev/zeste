@@ -812,10 +812,12 @@ pub fn own_pages(_args: TokenStream, item: TokenStream) -> TokenStream {
 ///     let query = Query::<Article>::new().filter(Article::i18n().slug(lang).eq(slug));
 ///     let found = page.ctx.db.first(&query).await?;
 ///     let article = found.ok_or(PageError::NotFound)?;
+///     let tables = article.tables.values();
 ///     Html::of(ArticlePage {
 ///         frame: frame::frame(&page).await?,
 ///         title: article.title(lang).to_owned(), // in that language, else in French
 ///         body: article.body(lang).to_owned(),
+///         tables: tables.map(|table| table.html_with(lang, cell)).collect(),
 ///         untranslated: article.title_only(lang).is_none(), // in that language, or None
 ///     })
 /// }
@@ -1207,6 +1209,9 @@ pub fn derive_levels(input: TokenStream) -> TokenStream {
 ///     pub body: String,
 ///     #[column(db_default = "now()")]
 ///     pub published: Timestamp,
+///     /// The tables of its text, by number: one grid for every language.
+///     #[column(default = Json::default(), db_default = "'{}'::jsonb")]
+///     pub tables: Json<BTreeMap<String, Table<Lang>>>,
 /// }
 ///
 /// # // from: examples/site/src/home.rs#title

@@ -154,6 +154,12 @@ pub use zeste_pages::template;
 #[doc(inline)]
 pub use zeste_diagram as diagram;
 
+/// Tables written by people, kept in a JSON column (feature `table`): the
+/// crate `zeste-table`.
+#[cfg(feature = "table")]
+#[doc(inline)]
+pub use zeste_table as table;
+
 // The application's command line, with the plugin crates' commands.
 #[cfg(feature = "cli")]
 pub mod cli;

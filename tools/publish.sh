@@ -37,7 +37,7 @@ INDEX=${INDEX:-https://index.crates.io}
 # comes first. `order_is_right` holds this list to the manifests.
 CRATES=(
     zeste-po zeste-query zeste-macros zeste-db zeste-api zeste-core
-    zeste-jobs zeste-cache zeste-storage zeste-docs zeste-diagram
+    zeste-jobs zeste-cache zeste-storage zeste-docs zeste-diagram zeste-table
     zeste-audit zeste-metrics zeste-mail zeste-events zeste-embed
     zeste-images zeste-pages zeste-translate zeste-django
     zeste

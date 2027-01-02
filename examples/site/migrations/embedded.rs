@@ -2,6 +2,7 @@
 (
     &[
         ("0001_initial", include_str!("0001_initial.sql")),
+        ("0002_add_library_article_tables", include_str!("0002_add_library_article_tables.sql")),
     ],
-    include_str!("0001_initial.state.json"),
+    include_str!("0002_add_library_article_tables.state.json"),
 )

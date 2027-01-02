@@ -29,6 +29,14 @@ async fn the_pages_in_each_language(t: Test) {
 
     let article = client.get("/en/article/open-on-sundays").await.text();
     assert!(article.contains("From January."), "{article}");
+    // Its table, in English; a cell's text escaped, an address a link.
+    for cell in [
+        r#"<th scope="colgroup" colspan="2" class="align-right">Opening hours</th>"#,
+        r#"<td>Sunday</td><td class="align-right">10:00</td><td class="align-right">&lt; 13:00</td>"#,
+        r#"<a href="https://library.example/map">https://library.example/map</a>"#,
+    ] {
+        assert!(article.contains(cell), "{article}");
+    }
     // Not translated: in French, and the page says so.
     let article = client.get("/es/articulo/ouvert-le-dimanche").await.text();
     assert!(article.contains("Dès janvier."), "{article}");

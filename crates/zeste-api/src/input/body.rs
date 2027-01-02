@@ -23,6 +23,9 @@ pub fn body_as<T: DeserializeOwned>(body: &Value) -> Result<T, ApiError> {
         _ if let Some(date) = crate::dates::refused(&error.inner().to_string()) => {
             Err(ApiError::BadRequest(date.into()))
         }
+        _ if let Some(said) = super::located::for_the_client(&error.inner().to_string()) => {
+            Err(ApiError::BadRequest(said.into()))
+        }
         _ if !body.is_object() => Err(ApiError::BadRequest(Msg::JsonObject.into())),
         _ => Err(ApiError::BadRequest(Msg::Invalid.into())),
     }

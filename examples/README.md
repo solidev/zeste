@@ -10,7 +10,7 @@ examples of zeste's API documentation are copied from them.
 | [`hello`](hello/src/main.rs) | the least: a model, its migration, its resource, the command line |
 | [`api`](api/src/lib.rs) | a railway's REST API: serializers, inputs, filters, ordering, pagination, permissions, actions, nested routes, exports, a server of its own |
 | [`queries`](queries/src/lib.rs) | queries without an API: paths, conditions, aggregates, rows, windows, unions, CTEs, upserts, raw statements, full-text and vector search |
-| [`site`](site/src/lib.rs) | a library's site in three languages: page sets, function pages, forms, translated fields, fragments, a feed, assets |
+| [`site`](site/src/lib.rs) | a library's site in three languages: page sets, function pages, forms, translated fields, a table in a text, fragments, a feed, assets |
 | [`services`](services/src/lib.rs) | a lab and zeste's plugins: accounts of its own, jobs, events, mail, storage, images, embeddings, behaviours, a cache, an audit log, metrics, health |
 
 Read `hello` first. A larger application, a workspace of several crates,
